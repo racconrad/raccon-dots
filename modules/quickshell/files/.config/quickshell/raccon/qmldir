@@ -91,6 +91,7 @@ WallFilter 1.0 WallFilter.qml
 WallStore 1.0 WallStore.qml
 BarBody 1.0 BarBody.qml
 SessionTile 1.0 SessionTile.qml
+CanvasMap 1.0 CanvasMap.qml
 Capture 1.0 Capture.qml
 CaptureFrame 1.0 CaptureFrame.qml
 CapturePreview 1.0 CapturePreview.qml

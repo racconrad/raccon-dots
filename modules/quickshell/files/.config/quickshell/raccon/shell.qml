@@ -122,6 +122,9 @@ ShellRoot {
     Bar { musicOpen: music.active; hidden: wallpaper.active; onCloseRequested: bar.active = false }
   }
 
+  // Resident but invisible: it only appears while hypr-canvas moves the camera.
+  CanvasMap {}
+
   readonly property var widgets: ({ music, wallpaper, session, display, clipboard, emoji, schemes, overview, profiles, capture, captureframe, capturepreview, countdown, menu, bar })
 
   IpcHandler {
