@@ -7,6 +7,9 @@ hl.bind(mod .. " + T",      hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mod .. " + F",      hl.dsp.window.fullscreen())
 hl.bind(mod .. " + M",      hl.dsp.window.fullscreen({ mode = "maximized" }))
 hl.bind(mod .. " + J",      hl.dsp.layout("togglesplit"))
+hl.bind(mod .. " + K",      hl.dsp.layout("swapsplit"))
+hl.bind(mod .. " + G",      hl.dsp.group.toggle())
+hl.bind(mod .. " + SHIFT + Q", hl.dsp.exec_cmd("hyprctl activewindow -j | jq -r .pid | xargs -r kill"))
 hl.bind(mod .. " + CTRL + P", hl.dsp.window.pseudo())
 
 -- Pin keeps a floating window on top and on every workspace.
@@ -17,9 +20,7 @@ hl.bind(mod .. " + SHIFT + O", hl.dsp.window.pin())
 hl.bind(mod .. " + SHIFT + H", hl.dsp.window.move({ workspace = "special:hidden" }))
 hl.bind(mod .. " + H",         hl.dsp.workspace.toggle_special("hidden"))
 
--- Cycle focus through the windows of the workspace (the tab key walks them, Shift walks back).
-hl.bind(mod .. " + Tab",         hl.dsp.window.cycle_next())
-hl.bind(mod .. " + SHIFT + Tab", hl.dsp.window.cycle_next({ next = false }))
+-- Alt+Tab cycles the windows of the workspace (Super+Tab steps workspaces).
 hl.bind("ALT + Tab",             hl.dsp.window.cycle_next())
 hl.bind("ALT + SHIFT + Tab",     hl.dsp.window.cycle_next({ next = false }))
 

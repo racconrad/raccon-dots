@@ -7,20 +7,16 @@ for i = 1, 10 do
     hl.bind(mod .. " + SHIFT + " .. key,   hl.dsp.window.move({ workspace = i }))
 end
 
--- Z and X step through workspaces; Shift sends the window without following it.
+-- Z and X step through workspaces; Alt sends the window without following it.
 hl.bind(mod .. " + Z",         hl.dsp.focus({ workspace = "-1" }))
 hl.bind(mod .. " + X",         hl.dsp.focus({ workspace = "+1" }))
-hl.bind(mod .. " + SHIFT + Z", hl.dsp.window.move({ workspace = "-1" }))
-hl.bind(mod .. " + SHIFT + X", hl.dsp.window.move({ workspace = "+1" }))
+hl.bind(mod .. " + ALT + Z",   hl.dsp.window.move({ workspace = "-1" }))
+hl.bind(mod .. " + ALT + X",   hl.dsp.window.move({ workspace = "+1" }))
 
--- Ctrl+Left/Right also step through workspaces; adding Shift carries the window along.
-for key, step in pairs({ Left = "-1", Right = "+1" }) do
-    hl.bind(mod .. " + CTRL + " .. key, hl.dsp.focus({ workspace = step }))
-    hl.bind(mod .. " + CTRL + SHIFT + " .. key, function()
-        hl.dispatch(hl.dsp.window.move({ workspace = step }))
-        hl.dispatch(hl.dsp.focus({ workspace = step }))
-    end)
-end
+-- Tab steps through workspaces, Alt+Space jumps to the first empty one.
+hl.bind(mod .. " + Tab",         hl.dsp.focus({ workspace = "m+1" }))
+hl.bind(mod .. " + SHIFT + Tab", hl.dsp.focus({ workspace = "m-1" }))
+hl.bind(mod .. " + ALT + space", hl.dsp.focus({ workspace = "empty" }))
 
 hl.bind(mod .. " + SHIFT + BackSpace", hl.dsp.focus({ workspace = "previous" }))
 
