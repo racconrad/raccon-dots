@@ -33,7 +33,7 @@ def build_status(config, battery, previous, preference):
             'battery': battery, 'level': battery_level(battery['percent'], config['automation']),
             'transition': False,
             'automation': config['automation'],
-            'policy': {key: profile[key] for key in ('widgets', 'animation_factor', 'ambient_effects', 'animated_wallpaper')},
+            'policy': {key: profile[key] for key in ('animation_factor', 'ambient_effects', 'animated_wallpaper')},
             'errors': dict(previous.get('errors', {})), 'notification_flags': dict(previous.get('notification_flags', {}))}
 
 
@@ -46,12 +46,6 @@ def fingerprint(config, status):
 
 def publish(status, config):
     write_json(STATUS, status)
-
-
-def widget_visibility(status):
-    if status['mode']=='complete' and status['policy']['widgets']:
-        from .occlusion import suspended
-        status['policy']['widgets']=not suspended()
 
 
 def poll_interval(config,status,previous):
@@ -72,21 +66,16 @@ def reconcile(previous, last_fingerprint=None, apply=True, retry=False):
     status['notification_flags'] = flags
     if not alerts and not flags:
         status['errors'].pop('notification', None)
-    if apply:widget_visibility(status)
-    visibility_changed=status['policy']['widgets']!=previous.get('policy',{}).get('widgets')
     current_fingerprint = fingerprint(config, status)
     profile_changed = current_fingerprint != last_fingerprint or retry
     status['transition'] = bool(apply and (profile_changed or previous.get('source') != status['source']))
-    publish(status, config)  # Widget/menu consumers see the policy before adapters run.
+    publish(status, config)  # Menu consumers see the policy before adapters run.
     if apply:
-        profile = dict(config['profiles'][status['mode']], widgets=status['policy']['widgets'])
+        profile = config['profiles'][status['mode']]
         for retired in ('focus', 'transition'):
             status['errors'].pop(retired, None)
         if profile_changed:
-            adapters = [('widgets-policy', effects.widget_policy), ('hyprland', lambda: effects.hyprland(profile)),
-                        ('cpu', lambda: effects.cpu(profile))]
-            if profile['widgets']:
-                adapters.append(('widgets', lambda: effects.widgets(profile)))
+            adapters = [('hyprland', lambda: effects.hyprland(profile)), ('cpu', lambda: effects.cpu(profile))]
             for name, function in adapters:
                 if current_fingerprint == last_fingerprint and name not in status['errors']:
                     continue
@@ -95,20 +84,6 @@ def reconcile(previous, last_fingerprint=None, apply=True, retry=False):
                     status['errors'].pop(name, None)
                 except Exception as exc:
                     status['errors'][name] = str(exc)
-        if visibility_changed and not profile_changed:
-            try:
-                effects.widget_policy()
-                status['errors'].pop('widgets-policy',None)
-            except Exception as exc:
-                status['errors']['widgets-policy']=str(exc)
-        if not profile['widgets'] or visibility_changed and not profile_changed or 'widgets' in status['errors'] or effects.widgets_need_install():
-            # Editing is an explicit temporary exception. Reconcile its exit even
-            # when the battery/profile itself has not changed.
-            try:
-                effects.widgets(profile)
-                status['errors'].pop('widgets', None)
-            except Exception as exc:
-                status['errors']['widgets'] = str(exc)
         # Newly chosen video backgrounds must also obey an unchanged savings mode.
         try:
             effects.wallpaper(profile, config)

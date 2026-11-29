@@ -8,12 +8,6 @@ import subprocess
 from .storage import STATE, read_json, write_json, write_text
 
 HOME = Path.home()
-WIDGET_REVISION = '1'
-
-
-def widgets_need_install():
-    path = STATE / 'eww-revision'
-    return not path.exists() or path.read_text().strip() != WIDGET_REVISION
 
 
 def run(argv):
@@ -35,33 +29,6 @@ def hyprland(profile):
         raise RuntimeError(result)
     config = Path(os.environ.get('XDG_CONFIG_HOME', HOME / '.config'))
     write_text(config / 'hypr/desktop-power.lua', code)
-
-
-def widget_policy():
-    """Explicit adapter for tinyWidgets; other profiles keep their own policy."""
-    ctl=HOME/'.local/bin/widgetctl'
-    status=STATE/'status.json'
-    if not ctl.is_file() or not status.is_file():return
-    command=[str(ctl),'--config',str(HOME/'.config/eww')]
-    general=json.loads(run([*command,'style']))
-    if isinstance(general,dict) and 'frame' in general:
-        run([*command,'policy',str(status)])
-
-
-def widgets(profile):
-    if not (HOME / '.local/bin/widgetctl').is_file():
-        return
-    # Only the desktop profile is affected; other Eww projects have separate daemons.
-    import hashlib
-    config = str((HOME / '.config/eww').resolve())
-    key = hashlib.sha256(config.encode()).hexdigest()[:12]
-    editing = Path(os.environ.get('XDG_RUNTIME_DIR', f'/run/user/{os.getuid()}')) / 'randly-widgets' / key / 'eww-widgets-editing'
-    command = [str(HOME / '.local/bin/widgetctl'), '--config', config]
-    if not profile['widgets'] and not editing.exists():
-        run([*command, 'stop'])
-    elif profile['widgets']:
-        run([*command, 'start'])
-    write_text(STATE / 'eww-revision', WIDGET_REVISION)
 
 
 def cpu(profile):

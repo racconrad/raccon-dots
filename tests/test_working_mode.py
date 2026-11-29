@@ -38,7 +38,7 @@ class WorkingModeTests(unittest.TestCase):
             self.assertFalse(policy.should_suspend({'plugged': True, 'batteries': 1}, {'mode': mode}))
             self.assertFalse(policy.should_suspend({'plugged': None, 'batteries': 0}, {'mode': mode}))
 
-    def test_working_reconcile_disables_hyprland_animations_and_updates_widgets(self):
+    def test_working_reconcile_disables_hyprland_animations(self):
         battery = {'plugged': False, 'percent': 20, 'batteries': 1}
         with (
             tempfile.TemporaryDirectory() as directory,
@@ -47,10 +47,7 @@ class WorkingModeTests(unittest.TestCase):
             patch.object(controller, 'read_battery', return_value=battery),
             patch.object(controller, 'read_json', return_value={'mode': 'working'}),
             patch.object(controller, 'publish'),
-            patch.object(controller.effects, 'widget_policy'),
             patch.object(controller.effects, 'cpu'),
-            patch.object(controller.effects, 'widgets') as widgets,
-            patch.object(controller.effects, 'widgets_need_install', return_value=False),
             patch.object(controller.effects, 'wallpaper'),
             patch.object(controller.effects, 'run', return_value='ok') as run,
         ):
@@ -59,7 +56,6 @@ class WorkingModeTests(unittest.TestCase):
             commands = [call.args[0] for call in run.call_args_list if call.args[0][0] != 'notify-send']
             self.assertEqual(commands, [['hyprctl', 'eval', code]])
             self.assertEqual(code.splitlines()[0], 'require("conf.animations")(0.0)')
-            widgets.assert_called_once()
             self.assertEqual(state['errors'], {})
 
 

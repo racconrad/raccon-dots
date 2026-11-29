@@ -12,8 +12,7 @@ notification_reset = 5
 [profiles.performance]
 label = "Ahorro"
 bar_label = "Ahorro"
-description = "Sin animaciones ni widgets; efectos mínimos y fondos animados pausados."
-widgets = false
+description = "Sin animaciones; efectos mínimos y fondos animados pausados."
 animation_factor = 0.0
 ambient_effects = false
 animated_wallpaper = false
@@ -24,8 +23,7 @@ shadow = false
 [profiles.balanced]
 label = "Equilibrado"
 bar_label = "Equilibrado"
-description = "Escritorio completo con transiciones breves, blur ligero y sin efectos continuos en widgets."
-widgets = true
+description = "Escritorio completo con transiciones breves, blur ligero y sin efectos continuos."
 animation_factor = 0.45
 ambient_effects = false
 animated_wallpaper = true
@@ -34,8 +32,7 @@ cpu_profile = "balanced"
 [profiles.complete]
 label = "Completo"
 bar_label = "Completo"
-description = "Todos tus widgets, animaciones y efectos originales."
-widgets = true
+description = "Todas tus animaciones y efectos originales."
 animation_factor = 1.0
 ambient_effects = true
 animated_wallpaper = true
@@ -46,7 +43,6 @@ cpu_profile = "balanced"
 label = "Trabajo"
 bar_label = "Trabajo"
 description = "Trabajo con agentes: sin bloqueo ni suspensión por inactividad, sin animaciones; energía balanceada."
-widgets = true
 animation_factor = 0.0
 ambient_effects = false
 animated_wallpaper = false
