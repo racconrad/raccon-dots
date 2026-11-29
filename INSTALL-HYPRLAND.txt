@@ -3,7 +3,7 @@ Arch / CachyOS, Hyprland 0.57 (Lua config). Run in order. Wayfire has been retir
 (the `rad-dots-wayfire-old` branch preserves the previous Wayfire setup).
 
 1. Get the branch
-   git clone https://github.com/racconrad/rad-dotfiles.git raccon-dots
+   git clone https://github.com/racconrad/raccon-dots.git
    cd raccon-dots
    git checkout raccon-dots
 

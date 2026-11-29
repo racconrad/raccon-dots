@@ -103,7 +103,7 @@ fn repo_root() -> PathBuf {
             return ancestor.to_path_buf();
         }
     }
-    PathBuf::from("/mnt/code/projects/rad-dotfiles")
+    PathBuf::from("/mnt/code/projects/raccon-dots")
 }
 
 fn resolve_wallpaper_dir() -> PathBuf {
