@@ -106,6 +106,7 @@ Singleton {
 
   // User preferences shared with the menu's Config page.
   property bool avatarShown: true
+  property bool musicShown: true
   property string avatarPath: ""
   property var settings: ({})
 
@@ -119,6 +120,7 @@ Singleton {
   function applySettings(cfg) {
     root.settings = cfg;
     root.avatarShown = typeof cfg.avatar_shown === "boolean" ? cfg.avatar_shown : true;
+    root.musicShown = typeof cfg.music_shown === "boolean" ? cfg.music_shown : true;
     root.avatarPath = typeof cfg.avatar_path === "string" ? cfg.avatar_path : "";
   }
 

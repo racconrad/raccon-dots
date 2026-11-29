@@ -145,6 +145,8 @@ ShellRoot {
       if (w) w.active = false;
     }
 
+    function toggleMusicPill(): void { Theme.setting("music_shown", !Theme.musicShown); }
+
     function openMenu(page: int): void {
       if (page < 0 || page > 10) return;
       menu.active = true;

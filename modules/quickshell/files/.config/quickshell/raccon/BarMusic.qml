@@ -16,7 +16,7 @@ Item {
   readonly property bool isPlaying: Boolean(player && player.isPlaying)
   readonly property var colors: Theme.tone("tertiary")
 
-  visible: !cardOpen
+  visible: !cardOpen && Theme.musicShown
   implicitWidth: isPlaying ? content.implicitWidth + 16 : 30
   implicitHeight: 30
   width: implicitWidth

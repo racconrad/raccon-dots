@@ -14,3 +14,6 @@ hl.bind("XF86AudioPlay",  run("playerctl play-pause"), once)
 hl.bind("XF86AudioPause", run("playerctl play-pause"), once)
 hl.bind("XF86AudioNext",  run("playerctl next"),       once)
 hl.bind("XF86AudioPrev",  run("playerctl previous"),   once)
+
+-- Hide or show the music pill in the bar.
+hl.bind("SUPER + SHIFT + M", run("qs -c raccon ipc call raccon toggleMusicPill"), once)
