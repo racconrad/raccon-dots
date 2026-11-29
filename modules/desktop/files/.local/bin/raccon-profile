@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+"""Save and load named desktop profiles: wallpaper, colour scheme, power mode and display mode."""
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+HOME = Path.home()
+NAME = re.compile(r'^[A-Za-z0-9_-]{1,32}$')
+
+
+def xdg(var, default):
+    return Path(os.environ.get(var) or HOME / default)
+
+
+PROFILES = xdg('XDG_CONFIG_HOME', '.config') / 'raccon/profiles'
+
+
+def read(path):
+    try:
+        return Path(path).read_text().strip()
+    except OSError:
+        return ''
+
+
+def run(argv):
+    try:
+        return subprocess.run(argv, capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.SubprocessError) as error:
+        return subprocess.CompletedProcess(argv, 1, '', str(error))
+
+
+def capture():
+    power = ''
+    status = run(['desktop-power', 'status'])
+    if status.returncode == 0:
+        try:
+            power = json.loads(status.stdout).get('source', '')
+        except ValueError:
+            pass
+    return {
+        'wallpaper': read(xdg('XDG_CACHE_HOME', '.cache') / 'current-wallpaper'),
+        'scheme': read(xdg('XDG_CONFIG_HOME', '.config') / 'matugen/scheme'),
+        'power': power,
+        'display': read(xdg('XDG_STATE_HOME', '.local/state') / 'raccon/display-mode'),
+    }
+
+
+def path_of(name):
+    if not NAME.match(name):
+        raise SystemExit(f'invalid profile name: {name!r} (use letters, digits, - and _)')
+    return PROFILES / f'{name}.json'
+
+
+def load_profile(name):
+    try:
+        return json.loads(path_of(name).read_text())
+    except (OSError, ValueError):
+        raise SystemExit(f'profile not found: {name}')
+
+
+def apply(profile):
+    steps = []
+    if profile.get('wallpaper'):
+        steps.append(('wallpaper', ['wallpaper-set', profile['wallpaper']]))
+    if profile.get('scheme'):
+        steps.append(('scheme', ['wallpaper-scheme', profile['scheme']]))
+    if profile.get('power'):
+        steps.append(('power', ['desktop-power', 'set', profile['power']]))
+    if profile.get('display'):
+        steps.append(('display', ['display-mode', profile['display']]))
+    return {part: ('ok' if (done := run(argv)).returncode == 0 else (done.stderr.strip() or 'failed'))
+            for part, argv in steps}
+
+
+def main(argv):
+    command, args = (argv[0], argv[1:]) if argv else ('list', [])
+    if command == 'save' and len(args) == 1:
+        target = path_of(args[0])
+        target.parent.mkdir(parents=True, exist_ok=True)
+        tmp = target.with_suffix('.tmp')
+        tmp.write_text(json.dumps(capture(), indent=2) + '\n')
+        tmp.replace(target)
+    elif command == 'list':
+        rows = []
+        for file in sorted(PROFILES.glob('*.json')):
+            try:
+                rows.append({'name': file.stem, **json.loads(file.read_text())})
+            except ValueError:
+                continue
+        print(json.dumps(rows))
+    elif command == 'load' and len(args) == 1:
+        report = apply(load_profile(args[0]))
+        print(json.dumps(report))
+        return 0 if all(v == 'ok' for v in report.values()) else 1
+    elif command == 'delete' and len(args) == 1:
+        path_of(args[0]).unlink(missing_ok=True)
+    else:
+        print('usage: raccon-profile save|load|delete <name> | list', file=sys.stderr)
+        return 2
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))

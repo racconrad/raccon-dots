@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""Sample network throughput and active interface.
+
+Outputs: <down_Bps> <up_Bps> <iface> <down_fmt> <up_fmt>
+State is cached in $XDG_RUNTIME_DIR/raccon-netspeed.json between samples.
+"""
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+
+def get_default_interface(route_file="/proc/net/route"):
+    try:
+        with open(route_file, "r") as f:
+            for line in f:
+                parts = line.strip().split()
+                if len(parts) >= 4 and parts[1] == "00000000":
+                    flags = int(parts[3], 16)
+                    # RTF_UP (0x1) and RTF_GATEWAY (0x2)
+                    if flags & 0x2:
+                        return parts[0]
+    except OSError:
+        pass
+    return None
+
+
+def read_net_dev(dev_file="/proc/net/dev"):
+    stats = {}
+    try:
+        with open(dev_file, "r") as f:
+            for line in f:
+                if ":" not in line:
+                    continue
+                iface, sep, data = line.partition(":")
+                iface = iface.strip()
+                fields = data.strip().split()
+                if len(fields) >= 9:
+                    rx_bytes = int(fields[0])
+                    tx_bytes = int(fields[8])
+                    stats[iface] = (rx_bytes, tx_bytes)
+    except OSError:
+        pass
+    return stats
+
+
+def calculate_speed(prev_state, current_stats, current_iface, current_time):
+    if not current_iface or current_iface not in current_stats:
+        return 0, 0, current_iface or "lo"
+
+    rx, tx = current_stats[current_iface]
+
+    if not prev_state or prev_state.get("iface") != current_iface:
+        return 0, 0, current_iface
+
+    dt = current_time - prev_state.get("time", 0)
+    prev_rx = prev_state.get("rx", 0)
+    prev_tx = prev_state.get("tx", 0)
+
+    if dt <= 0 or rx < prev_rx or tx < prev_tx:
+        return 0, 0, current_iface
+
+    down_bps = int((rx - prev_rx) / dt)
+    up_bps = int((tx - prev_tx) / dt)
+    return down_bps, up_bps, current_iface
+
+
+def format_speed(bps):
+    b = max(0, int(bps))
+    if b < 1000:
+        return f"{b}B"
+    if b < 1000000:
+        k = b / 1000
+        return f"{k:.0f}K" if k >= 100 else f"{k:.1f}K"
+    m = b / 1000000
+    return f"{m:.0f}M" if m >= 100 else f"{m:.1f}M"
+
+
+def main():
+    runtime_dir = Path(os.environ.get("XDG_RUNTIME_DIR", f"/tmp/runtime-{os.getuid()}"))
+    state_file = runtime_dir / "raccon-netspeed.json"
+
+    now = time.time()
+    iface = get_default_interface()
+    stats = read_net_dev()
+
+    # If no default route, fall back to first non-lo active iface or lo
+    if not iface:
+        candidates = [dev for dev in stats if dev != "lo"]
+        iface = candidates[0] if candidates else "lo"
+
+    prev_state = None
+    if state_file.is_file():
+        try:
+            prev_state = json.loads(state_file.read_text())
+        except (OSError, ValueError):
+            prev_state = None
+
+    down_bps, up_bps, active_iface = calculate_speed(prev_state, stats, iface, now)
+
+    if active_iface in stats:
+        rx_curr, tx_curr = stats[active_iface]
+        new_state = {
+            "iface": active_iface,
+            "rx": rx_curr,
+            "tx": tx_curr,
+            "time": now,
+        }
+        try:
+            state_file.parent.mkdir(parents=True, exist_ok=True)
+            state_file.write_text(json.dumps(new_state))
+        except OSError:
+            pass
+
+    down_fmt = format_speed(down_bps)
+    up_fmt = format_speed(up_bps)
+    print(f"{down_bps} {up_bps} {active_iface} {down_fmt} {up_fmt}")
+
+
+if __name__ == "__main__":
+    main()

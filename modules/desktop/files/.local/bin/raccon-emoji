@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+menu="$HOME/.local/bin/desktop-menu"
+case "${1:-toggle}" in
+    toggle|open|close) exec "$menu" ipc "${1:-toggle}" emoji ;;
+    prepare) exec "$menu" prepare ;;
+    refresh) exit 0 ;;
+    *) echo "usage: raccon-emoji [toggle|open|close|prepare|refresh]" >&2; exit 2 ;;
+esac

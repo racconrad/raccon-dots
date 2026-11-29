@@ -1,11 +1,12 @@
 #!/bin/sh
 menu="$HOME/.local/bin/desktop-menu"
 case "${1:-}" in
-    wallpaper|session) exec "$menu" ipc toggle "$1" ;;
+    wallpaper|session|display) exec "$menu" ipc toggle "$1" ;;
     close)
         "$menu" ipc close wallpaper
+        "$menu" ipc close display
         exec "$menu" ipc close session ;;
     prepare) exec "$menu" prepare ;;
     refresh) exit 0 ;;
-    *) echo "usage: raccon-float wallpaper|session|close|prepare" >&2; exit 2 ;;
+    *) echo "usage: raccon-float wallpaper|session|display|close|prepare" >&2; exit 2 ;;
 esac
