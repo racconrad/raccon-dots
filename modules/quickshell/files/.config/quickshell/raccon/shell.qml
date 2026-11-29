@@ -124,6 +124,7 @@ ShellRoot {
 
   // Resident but invisible: it only appears while hypr-canvas moves the camera.
   CanvasMap {}
+  CanvasDots {}
 
   readonly property var widgets: ({ music, wallpaper, session, display, clipboard, emoji, schemes, overview, profiles, capture, captureframe, capturepreview, countdown, menu, bar })
 
@@ -149,6 +150,7 @@ ShellRoot {
     }
 
     function toggleMusicPill(): void { Theme.setting("music_shown", !Theme.musicShown); }
+    function toggleCanvasDots(): void { Theme.setting("canvas_dots", !Theme.canvasDots); }
 
     function openMenu(page: int): void {
       if (page < 0 || page > 10) return;

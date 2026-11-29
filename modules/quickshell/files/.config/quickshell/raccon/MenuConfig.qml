@@ -104,6 +104,32 @@ Item {
       }
     }
 
+    // Parallax dots behind the windows, following the canvas camera.
+    RowLayout {
+      width: col.width
+      spacing: 10
+
+      ColumnLayout {
+        Layout.fillWidth: true
+        spacing: 2
+        Text { text: "Canvas dots"; color: Theme.on_surface; font { family: Theme.fontDisplay; pixelSize: 16; weight: 800 } }
+        Text {
+          text: Theme.canvasDots ? "Dots follow the camera" : "Off"
+          color: Theme.on_surface_variant
+          font { family: Theme.fontTag; pixelSize: 12 }
+        }
+      }
+
+      SessionTile {
+        Layout.preferredWidth: 46; Layout.preferredHeight: 46
+        iconOnly: true; shape: 1
+        icon: "󰇘"
+        title: Theme.canvasDots ? "Hide canvas dots" : "Show canvas dots"
+        tone: Theme.canvasDots ? "primary" : "paper"
+        onTriggered: Theme.setting("canvas_dots", !Theme.canvasDots)
+      }
+    }
+
     // Avatar image path; only a readable image can be applied.
     RowLayout {
       width: col.width
