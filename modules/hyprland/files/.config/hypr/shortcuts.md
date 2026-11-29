@@ -17,6 +17,8 @@
 | Super+P | Choose a display mode |
 | Super+W | Browse wallpapers |
 | Super+Alt+W | Choose a palette style |
+| Super+Alt+N | Toggle the night light |
+| Super+Shift+Escape | Open the system monitor (btop) |
 | Super+Shift+L | Lock the session |
 | Super+Ctrl+Q | Open session controls |
 | Super+Shift+S | Capture manager (screenshots and recordings) |
@@ -39,6 +41,9 @@
 | Super+1…9 | Switch to a workspace |
 | Super+Alt+1…9 | Move the focused window to a workspace |
 | Super+Z / Super+X | Switch to the previous or next workspace |
+| Super+Shift+Z / Super+Shift+X | Send the focused window to the previous or next workspace |
+| Super+scroll | Switch to the next or previous workspace |
+| Super+Delete | Exit Hyprland |
 | Super+S | Toggle the scratch workspace |
 | Super+Alt+S | Move the focused window to the scratch workspace |
 
@@ -55,4 +60,6 @@
 | Super+R | Return to the origin |
 | Super+Backspace | Return to the previous camera position |
 | Super+Alt+Left drag | Pan by dragging the desktop |
+| Super+Alt+scroll | Pan the canvas with the touchpad or wheel |
+| Super+= / Super+- / Super+0 | Zoom in, zoom out, reset the zoom (needs the hypr-canvas plugin) |
 | Super+Shift+C | Switch the canvas off or on for the focused workspace (off: its windows tile, and Super+Arrows focus and move them) |

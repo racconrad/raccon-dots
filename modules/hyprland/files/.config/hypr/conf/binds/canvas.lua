@@ -3,11 +3,6 @@ local mod = "SUPER"
 local bin = "~/.local/bin/raccon-canvas"
 local function canvas(args) return hl.dsp.exec_cmd(bin .. " " .. args) end
 
-hl.bind(mod .. " + Z",         hl.dsp.focus({ workspace = "-1" }))
-hl.bind(mod .. " + X",         hl.dsp.focus({ workspace = "+1" }))
-hl.bind(mod .. " + SHIFT + Z", hl.dsp.window.move({ workspace = "-1" }))
-hl.bind(mod .. " + SHIFT + X", hl.dsp.window.move({ workspace = "+1" }))
-
 hl.bind(mod .. " + C",         canvas("center"))
 -- Canvas off or on for the focused workspace (off: its windows tile).
 hl.bind(mod .. " + SHIFT + C", canvas("toggle"))

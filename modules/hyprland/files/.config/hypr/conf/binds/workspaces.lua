@@ -5,6 +5,12 @@ for i = 1, 9 do
     hl.bind(mod .. " + ALT + " .. i,     hl.dsp.window.move({ workspace = i }))
 end
 
+-- Z and X step through workspaces; Shift sends the window without following it.
+hl.bind(mod .. " + Z",         hl.dsp.focus({ workspace = "-1" }))
+hl.bind(mod .. " + X",         hl.dsp.focus({ workspace = "+1" }))
+hl.bind(mod .. " + SHIFT + Z", hl.dsp.window.move({ workspace = "-1" }))
+hl.bind(mod .. " + SHIFT + X", hl.dsp.window.move({ workspace = "+1" }))
+
 -- Send the focused window to the previous or next workspace and follow it.
 for key, step in pairs({ Left = "-1", Right = "+1" }) do
     hl.bind(mod .. " + CTRL + SHIFT + " .. key, function()
