@@ -74,5 +74,12 @@ case "${1:-}" in
         hyprctl dispatch "hl.dsp.window.move({ x = $x, y = $y, window = \"address:$address\" })" >/dev/null
       done
     ;;
-  *) exec "$canvas" "$@" ;;
+  *)
+    # exec_cmd binds discard stderr, so a refused command (daemon down, unknown command) would fail silently.
+    if ! reply="$("$canvas" "$@" 2>&1)"; then
+      notify-send -u low -a canvas -h string:x-canonical-private-synchronous:canvas-error "Canvas: ${1:-command} failed" "$reply" || true
+      exit 1
+    fi
+    [ -z "$reply" ] || printf '%s\n' "$reply"
+    ;;
 esac
