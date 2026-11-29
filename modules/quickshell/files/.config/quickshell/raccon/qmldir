@@ -10,6 +10,10 @@ Float 1.0 Float.qml
 FloatBody 1.0 FloatBody.qml
 FloatSession 1.0 FloatSession.qml
 Lock 1.0 Lock.qml
+LockChits 1.0 LockChits.qml
+LockFace 1.0 LockFace.qml
+LockMask 1.0 LockMask.qml
+LockTape 1.0 LockTape.qml
 Menu 1.0 Menu.qml
 MosaicTile 1.0 MosaicTile.qml
 Panel 1.0 Panel.qml
