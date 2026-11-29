@@ -30,6 +30,7 @@
 | Super+Alt+G | Game mode: no animations, blur, shadows or gaps (press again to restore) |
 | Super+L / Super+Ctrl+Q | Open session controls |
 | Super+Shift+L / Super+Ctrl+L | Lock the session |
+| Super+Alt+L | Lock the session with the Quickshell lock screen |
 | Super+Shift+S | Capture manager (screenshots and recordings) |
 | Super+Ctrl+S / Super+Alt+S | Capture a region |
 | Print / Super+Alt+F | Capture the full screen |

@@ -35,6 +35,8 @@ hl.bind(mod .. " + SHIFT + W",               run("~/.local/bin/wallpaper-pick --
 
 hl.bind(mod .. " + SHIFT + L",               run(p.lock))
 hl.bind(mod .. " + CTRL + L",                run(p.lock))
+-- Quickshell lock screen, an opt-in alternative to gtklock.
+hl.bind(mod .. " + ALT + L",                 run("qs -c raccon ipc call raccon lock"))
 hl.bind(mod .. " + CTRL + Q",                run(p.session))
 hl.bind(mod .. " + L",                       run(p.session))
 
