@@ -14,7 +14,11 @@ hl.bind(mod .. " + CTRL + Return",           run(p.search))
 hl.bind(mod .. " + SHIFT + Escape",          run(p.terminal .. " -e btop"))
 hl.bind(mod .. " + V",                       run("~/.local/bin/raccon-clip"))
 hl.bind(mod .. " + N",                       run("swaync-client -t -sw"))
-hl.bind(mod .. " + Tab",                     run("qs -c raccon ipc call raccon toggle overview"))
+-- Overview of every workspace and window; Tab itself cycles windows (windows.lua).
+hl.bind(mod .. " + S",                       run("qs -c raccon ipc call raccon toggle overview"))
+hl.bind(mod .. " + space",                   run("qs -c raccon ipc call raccon toggle overview"))
+hl.bind(mod .. " + CTRL + Tab",              run("qs -c raccon ipc call raccon toggle overview"))
+hl.bind(mod .. " + slash",                   run("qs -c raccon ipc call raccon openMenu 8"))
 hl.bind(mod .. " + period",                  run("qs -c raccon ipc call raccon toggle emoji"))
 hl.bind(mod .. " + ALT + P",                 run("~/.local/bin/raccon-profiles"))
 hl.bind(mod .. " + ALT + N",                 run("~/.local/bin/raccon-nightlight toggle"))
@@ -24,6 +28,7 @@ hl.bind(mod .. " + ALT + W",                 run("qs -c raccon ipc call raccon t
 
 hl.bind(mod .. " + SHIFT + L",               run(p.lock))
 hl.bind(mod .. " + CTRL + Q",                run(p.session))
+hl.bind(mod .. " + L",                       run(p.session))
 
 -- Capture manager panel, quick area shot, full screen, and recording toggle.
 hl.bind(mod .. " + SHIFT + S",               run("qs -c raccon ipc call raccon toggle capture"))
