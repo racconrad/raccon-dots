@@ -1,22 +1,30 @@
 import QtQuick
 import Quickshell
+import Quickshell.Bluetooth
 import Quickshell.Services.Pipewire
 
 Row {
   id: root
   property string iconFont: "Eva-Icons"
   spacing: 5
-  height: 38
+  height: 30
 
   readonly property var sink: Pipewire.defaultAudioSink
+  // Without a tracker the sink's audio object stays null and the volume reads as a fixed 100%.
+  PwObjectTracker { objects: [root.sink] }
   readonly property int volume: Math.round(((sink && sink.audio) ? sink.audio.volume : 1.0) * 100)
   readonly property bool muted: Boolean(sink && sink.audio && sink.audio.muted)
   readonly property var volumeColors: root.muted ? Theme.tone("error") : Theme.tone("paper")
   readonly property var paperColors: Theme.tone("paper")
+  readonly property var primaryColors: Theme.tone("primary")
+  readonly property var adapter: Bluetooth.defaultAdapter
+  readonly property bool btOn: Boolean(adapter && adapter.enabled)
+  readonly property bool btConnected: btOn && adapter.devices.values.some(device => device.connected)
+  readonly property string volumeGlyph: muted ? "\uebe2" : (volume < 40 ? "\uebe0" : "\uebe6")
 
   Paper {
-    width: 52
-    height: 34
+    width: 54
+    height: 30
     implicitWidth: width
     implicitHeight: height
     fill: root.volumeColors.bg
@@ -25,11 +33,11 @@ Row {
     border: Theme.border
     shadowOffset: 4
     radius: height / 2
-    bare: true
+    bare: !root.muted
     tilt: 0
     Text {
       anchors.centerIn: parent
-      text: (root.muted ? "\uebe2 " : "\uebe6 ") + root.volume + "%"
+      text: root.volumeGlyph + " " + root.volume + "%"
       font.family: root.iconFont
       font.pixelSize: 13
       color: root.volumeColors.fg
@@ -55,23 +63,24 @@ Row {
 
   Paper {
     width: 30
-    height: 34
+    height: 30
     implicitWidth: width
     implicitHeight: height
-    fill: root.paperColors.bg
+    fill: root.btConnected ? root.primaryColors.bg : root.paperColors.bg
     ink: Theme.ink
-    shadowColor: Theme.shadowColor
+    shadowColor: root.btConnected ? Theme.primary : Theme.shadowColor
     border: Theme.border
     shadowOffset: 4
     radius: height / 2
-    bare: true
+    bare: !root.btConnected
     tilt: 0
     Text {
       anchors.centerIn: parent
       text: "\uea48"
       font.family: root.iconFont
       font.pixelSize: 15
-      color: root.paperColors.fg
+      opacity: root.btOn ? 1 : 0.45
+      color: root.btConnected ? root.primaryColors.fg : root.paperColors.fg
     }
     MouseArea {
       anchors.fill: parent
@@ -82,7 +91,7 @@ Row {
 
   Paper {
     width: 30
-    height: 34
+    height: 30
     implicitWidth: width
     implicitHeight: height
     fill: root.paperColors.bg

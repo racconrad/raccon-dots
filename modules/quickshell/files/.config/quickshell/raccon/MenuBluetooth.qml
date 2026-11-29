@@ -12,7 +12,7 @@ MenuControlPage {
   tone: "secondary"
   kind: "bluetooth"
   loadingText: "Loading Bluetooth devices…"
-  initialFocusItem: details.visible ? details.backButton : power.enabled ? power : null
+  initialFocusItem: details.visible ? details.applyButton : power.enabled ? power : null
 
   function deviceGlyph(icon) {
     switch (icon) {
@@ -74,8 +74,14 @@ MenuControlPage {
     describe: row => ({
       token: row.token, title: row.title, selected: row.connected, glyph: root.deviceGlyph(row.icon),
       subtitle: row.connected ? "Connected" : (row.paired ? "Paired" : "Available"),
-      trailing: row.battery ?? ""
+      trailing: row.battery ?? "",
+      action: row.connected ? "󰌙" : (row.paired ? "󰌘" : ""),
+      actionTip: row.connected ? "Disconnect" : "Connect"
     })
+    onActionRequested: token => {
+      const row = (root.model.rows ?? []).find(r => r.token === token);
+      if (row) root.commandRequested(["bt-device", token], row.connected ? "Disconnecting…" : "Connecting…");
+    }
     onRowRequested: token => root.commandRequested(["bt-select", token], "Loading Bluetooth device…")
     onPageRequested: direction => root.commandRequested(["bt-page", direction], "Loading Bluetooth devices…")
   }

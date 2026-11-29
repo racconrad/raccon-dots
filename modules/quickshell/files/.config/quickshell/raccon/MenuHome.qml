@@ -13,7 +13,7 @@ ColumnLayout {
   signal browseRequested()
   signal pageRequested(int page)
 
-  spacing: 8
+  spacing: 6
 
   function tileAt(index) {
     const loader = tiles.itemAt(index) as TileLoader;
@@ -26,7 +26,6 @@ ColumnLayout {
     Layout.fillWidth: true
     onBrowseRequested: root.browseRequested()
     onPageRequested: p => root.pageRequested(p)
-    onCommandRequested: args => root.commandRequested(args)
   }
 
   GridLayout {
@@ -67,7 +66,7 @@ ColumnLayout {
   }
 
   MenuRecents {
-    visible: root.editing || (root.catalogue.recent_enabled ?? false)
+    visible: !root.editing
     Layout.fillWidth: true
     catalogue: root.catalogue
     onActivated: app => root.activated(app)

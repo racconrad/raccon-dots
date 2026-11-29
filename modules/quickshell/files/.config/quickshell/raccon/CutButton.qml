@@ -20,6 +20,11 @@ Item {
 
   signal clicked()
 
+  activeFocusOnTab: root.enabled
+  Keys.onReturnPressed: event => { if (!event.isAutoRepeat) root.clicked(); }
+  Keys.onEnterPressed: event => { if (!event.isAutoRepeat) root.clicked(); }
+  Keys.onSpacePressed: event => { if (!event.isAutoRepeat) root.clicked(); }
+
   readonly property var colors: Theme.tone(root.active ? (root.tone === "paper" ? "primary" : root.tone) : root.tone)
   readonly property bool hovered: area.containsMouse && !area.pressed
   readonly property bool pressed: area.pressed && area.containsMouse
@@ -58,7 +63,7 @@ Item {
     color: root.colors.bg
     radius: root.radius
     border.width: Theme.border
-    border.color: root.active ? Theme.primary : root.outline
+    border.color: root.activeFocus || root.active ? Theme.primary : root.outline
 
     Behavior on x { enabled: Theme.animations; NumberAnimation { duration: Theme.motionFast } }
     Behavior on y { enabled: Theme.animations; NumberAnimation { duration: Theme.motionFast } }

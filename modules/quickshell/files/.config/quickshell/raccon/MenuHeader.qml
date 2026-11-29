@@ -6,20 +6,23 @@ RowLayout {
 
   property string title: ""
   property string avatar: ""
+  property bool avatarShown: true
+  property string initial: ""
   property bool canEdit: true
   property bool editing: false
   signal editRequested()
   signal closeRequested()
+  signal pageRequested(int page)
 
-  spacing: 12
+  spacing: 10
 
   // Sharp square avatar frame with thick ink border
   Item {
     id: avatar
     readonly property bool canMask: GraphicsInfo.api !== GraphicsInfo.Software
-    Layout.preferredWidth: 42
-    Layout.preferredHeight: 42
-    visible: root.avatar.length > 0
+    Layout.preferredWidth: 34
+    Layout.preferredHeight: 34
+    visible: root.avatarShown
 
     // Hard accent shadow
     Rectangle {
@@ -38,65 +41,89 @@ RowLayout {
       border.color: Theme.ink
       radius: Theme.radius
 
+      Text {
+        anchors.centerIn: parent
+        visible: img.status !== Image.Ready
+        text: root.initial
+        color: Theme.on_surface; font.family: Theme.fontDisplay; font.pixelSize: 18; font.weight: 800
+      }
+
       Image {
+        id: img
         anchors.fill: parent
         anchors.margins: Theme.border
         source: root.avatar ? "file://" + encodeURI(root.avatar).replace(/#/g, "%23").replace(/\?/g, "%3F") : ""
-        sourceSize.width: 42
-        sourceSize.height: 42
+        sourceSize.width: 34
+        sourceSize.height: 34
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
+      }
+
+      MouseArea {
+        anchors.fill: parent; cursorShape: Qt.PointingHandCursor
+        onClicked: root.pageRequested(10)
       }
     }
   }
 
-  // Heading with bold 28px display type, tag and pixel spark
-  ColumnLayout {
+  // Heading on one line: name, then the editing tag.
+  RowLayout {
     Layout.fillWidth: true
-    spacing: 2
-
-    RowLayout {
-      spacing: 6
-      Tag {
-        visible: root.editing
-        text: "EDITING"
-        tone: root.editing ? "tertiary" : "primary"
-        tilt: -1
-      }
-      Spark {
-        size: 18
-        color: Theme.primary
-        tilt: 15
-      }
+    spacing: 8
+    Text {
+      Layout.maximumWidth: 180
+      text: root.title
+      textFormat: Text.PlainText
+      elide: Text.ElideRight
+      color: Theme.on_surface
+      font.family: Theme.fontDisplay
+      font.pixelSize: 22
+      font.weight: 800
+      font.letterSpacing: -0.4
     }
+    Tag { visible: root.editing; text: "EDITING"; tone: "tertiary" }
+    Item { Layout.fillWidth: true }
+  }
 
-    RowLayout {
-      spacing: 6
-      Text {
-        text: root.title
-        textFormat: Text.PlainText
-        elide: Text.ElideRight
-        color: Theme.on_surface
-        font.family: Theme.fontDisplay
-        font.pixelSize: 28
-        font.weight: 800
-        font.letterSpacing: -0.5
-      }
-    }
+  // Corner icons: power modes and session replace their old home tiles.
+  MenuButton {
+    glyphSize: 20
+    glyphFont: Theme.iconFont
+    glyph: ""
+    hint: "Power modes"
+    onClicked: root.pageRequested(2)
+  }
+
+  MenuButton {
+    glyphSize: 20
+    glyphFont: Theme.iconFont
+    glyph: ""
+    hint: "Session"
+    onClicked: root.pageRequested(3)
+  }
+
+  MenuButton {
+    glyphSize: 20
+    glyphFont: Theme.iconFont
+    glyph: ""
+    hint: "Config"
+    onClicked: root.pageRequested(10)
   }
 
   MenuButton {
     visible: root.canEdit
     selected: root.editing
-    muted: true
-    glyph: root.editing ? "󰄬" : "󰏫"
+    glyphSize: 20
+    glyphFont: Theme.iconFont
+    glyph: root.editing ? "" : ""
     hint: root.editing ? "Finish editing Home" : "Edit Home apps"
     onClicked: root.editRequested()
   }
 
   MenuButton {
-    muted: true
-    glyph: "󰅖"
+    glyphSize: 20
+    glyphFont: Theme.iconFont
+    glyph: ""
     hint: "Close · Esc"
     onClicked: root.closeRequested()
   }

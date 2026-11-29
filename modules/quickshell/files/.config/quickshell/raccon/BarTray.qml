@@ -32,7 +32,7 @@ Paper {
         Image {
           id: trayIcon
           anchors.fill: parent
-          source: Quickshell.iconPath(modelData.icon, true)
+          source: modelData.icon.startsWith("image://") ? modelData.icon : Quickshell.iconPath(modelData.icon, true)
           fillMode: Image.PreserveAspectFit
         }
 

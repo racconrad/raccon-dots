@@ -24,7 +24,7 @@ Item {
 
     Rectangle {
       antialiasing: true
-      Layout.fillWidth: true; Layout.minimumHeight: 38
+      Layout.fillWidth: true; Layout.minimumHeight: 46
       color: Theme.tone("paper").bg
       border.width: Theme.border; border.color: Theme.ink; radius: Theme.radius
 
@@ -37,7 +37,7 @@ Item {
         id: launch
         anchors.fill: parent; anchors.leftMargin: 8
         objectName: "menuAppResult" + row.index
-        leftPadding: 8; rightPadding: 8; glyphSize: 22
+        leftPadding: 8; rightPadding: 8; glyphSize: 32
         artwork: row.modelData
         glyph: row.modelData.category === "Setting" ? "󰒓" : row.modelData.category === "Action" ? "󰓥" : "󰀻"
         text: row.modelData.name; detail: row.modelData.category ?? ""; hint: row.modelData.name

@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Controls as Controls
 
 // Collage list rows with AccentBar, status Stickers, and ink borders.
 Column {
@@ -13,6 +14,7 @@ Column {
   property var describe
   property string tone: "primary"
   signal rowRequested(string token)
+  signal actionRequested(string token)
   signal pageRequested(string direction)
   spacing: 6
 
@@ -31,7 +33,11 @@ Column {
         readonly property var row: root.describe(root.rows[index])
         width: root.width
         height: Math.max(34, contentRow.implicitHeight + 10)
-        readonly property bool hovered: rowArea.containsMouse
+        readonly property bool hovered: rowArea.containsMouse || actionArea.containsMouse
+        activeFocusOnTab: root.available
+        Keys.onReturnPressed: event => { if (!event.isAutoRepeat) root.rowRequested(row.token); }
+        Keys.onEnterPressed: event => { if (!event.isAutoRepeat) root.rowRequested(row.token); }
+        Keys.onSpacePressed: event => { if (!event.isAutoRepeat) root.rowRequested(row.token); }
         readonly property bool selected: Boolean(row.selected)
         readonly property var rowColors: selected || hovered ? Theme.tone(root.tone) : Theme.tone("paper")
 
@@ -45,7 +51,8 @@ Column {
           antialiasing: true
           anchors.fill: parent
           radius: Theme.radius
-          border.width: Theme.border; border.color: Theme.ink
+          border.width: itemRow.activeFocus ? 2 : Theme.border
+          border.color: itemRow.activeFocus ? Theme.primary : Theme.ink
           color: itemRow.rowColors.bg
 
           AccentBar { tone: root.tone; grow: itemRow.hovered || itemRow.selected }
@@ -81,6 +88,27 @@ Column {
               visible: (itemRow.row.trailing ?? "").length > 0
               text: itemRow.row.trailing ?? ""
               tone: itemRow.selected ? "tertiary" : "paper"
+            }
+
+            // One-tap action (connect or disconnect) so the common case skips the details page.
+            Rectangle {
+              visible: (itemRow.row.action ?? "").length > 0
+              Layout.preferredWidth: 26; Layout.preferredHeight: 26; radius: 13; antialiasing: true
+              color: actionArea.containsMouse ? Theme.primary : Qt.alpha(Theme.on_surface, 0.12)
+              Text {
+                anchors.centerIn: parent; text: itemRow.row.action ?? ""
+                color: actionArea.containsMouse ? Theme.on_primary : itemRow.rowColors.fg
+                font { family: Theme.fontMono; pixelSize: 14 }
+              }
+              MouseArea {
+                id: actionArea
+                anchors.fill: parent; hoverEnabled: root.available; enabled: root.available
+                cursorShape: Qt.PointingHandCursor
+                onClicked: root.actionRequested(itemRow.row.token)
+              }
+              Controls.ToolTip.visible: actionArea.containsMouse
+              Controls.ToolTip.text: itemRow.row.actionTip ?? ""
+              Controls.ToolTip.delay: 400
             }
           }
 

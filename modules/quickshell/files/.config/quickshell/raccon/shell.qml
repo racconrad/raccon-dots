@@ -23,6 +23,36 @@ ShellRoot {
   }
 
   LazyLoader {
+    id: clipboard
+    Clipboard { onCloseRequested: clipboard.active = false }
+  }
+
+  LazyLoader {
+    id: overview
+    Overview { onCloseRequested: overview.active = false }
+  }
+
+  LazyLoader {
+    id: profiles
+    Profiles { onCloseRequested: profiles.active = false }
+  }
+
+  LazyLoader {
+    id: emoji
+    Emoji { onCloseRequested: emoji.active = false }
+  }
+
+  LazyLoader {
+    id: schemes
+    Schemes { onCloseRequested: schemes.active = false }
+  }
+
+  LazyLoader {
+    id: display
+    Float { kind: "display"; onCloseRequested: display.active = false }
+  }
+
+  LazyLoader {
     id: capture
     Capture { onCloseRequested: capture.active = false }
   }
@@ -89,10 +119,10 @@ ShellRoot {
   LazyLoader {
     id: bar
     active: true
-    Bar { onCloseRequested: bar.active = false }
+    Bar { musicOpen: music.active; hidden: wallpaper.active; onCloseRequested: bar.active = false }
   }
 
-  readonly property var widgets: ({ music, wallpaper, session, capture, captureframe, capturepreview, countdown, menu, bar })
+  readonly property var widgets: ({ music, wallpaper, session, display, clipboard, emoji, schemes, overview, profiles, capture, captureframe, capturepreview, countdown, menu, bar })
 
   IpcHandler {
     target: "raccon"
@@ -116,7 +146,7 @@ ShellRoot {
     }
 
     function openMenu(page: int): void {
-      if (page < 0 || page > 9) return;
+      if (page < 0 || page > 10) return;
       menu.active = true;
       menu.item.openPage(page);
     }

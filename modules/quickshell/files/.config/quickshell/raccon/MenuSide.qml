@@ -64,67 +64,26 @@ Item {
   function focusFirstAction() { if (page === 3) { const s = load.item as MenuSession; if (s) s.restoreFocus(); } }
   function clearShortcutQuery() { return page === 8 && (keyboardPage ? keyboardPage.clearQuery() : false); }
 
-  readonly property real sheetW: root.panelWidth - 10
-  readonly property real sheetH: root.height - 10
+  readonly property real sheetW: root.panelWidth - 14
+  readonly property real sheetH: root.height - 14
 
-  // One sheet with uneven corners (big top-left and bottom-right) and a hard soft-purple shadow.
-  Rectangle {
-    antialiasing: true
-    x: 7; y: 7
-    width: root.sheetW; height: root.sheetH
-    color: Theme.toneAt(root.renderedPage).bg
-    radius: 10
-    topLeftRadius: 34; bottomRightRadius: 34
-  }
-
-  Rectangle {
+  Panel {
     id: sheet
-    antialiasing: true
-    x: 0; y: 0
     width: root.sheetW
     height: root.sheetH
-    radius: 10
-    topLeftRadius: 34; bottomRightRadius: 34
-    color: Theme.tone("paper").bg
-
-    // Soft colour shapes behind the content, kept inside the corners.
-    Rectangle {
-      width: 70; height: 70; radius: 35
-      x: parent.width - width - 14; y: 14
-      color: Theme.tone("tertiary").bg; opacity: 0.55
-      SequentialAnimation on y {
-        running: Theme.animations && root.width > 0; loops: Animation.Infinite
-        NumberAnimation { to: 20; duration: 2600; easing.type: Easing.InOutSine }
-        NumberAnimation { to: 14; duration: 2600; easing.type: Easing.InOutSine }
-      }
-    }
-    Rectangle {
-      width: 90; height: 34; radius: 17
-      x: 14; y: parent.height - height - 16
-      color: Theme.tone("secondary").bg; opacity: 0.5
-      SequentialAnimation on x {
-        running: Theme.animations && root.width > 0; loops: Animation.Infinite
-        NumberAnimation { to: 26; duration: 3200; easing.type: Easing.InOutSine }
-        NumberAnimation { to: 14; duration: 3200; easing.type: Easing.InOutSine }
-      }
-    }
-
-    Ridge { x: 34; width: parent.width - 68 }
 
     Loader {
       id: load
-      anchors.fill: parent
-      anchors.margins: 14
+      x: 14; y: 14
+      width: parent.width - 28; height: parent.height - 28
       sourceComponent: [null, null, power, session, root.audioPage, root.wifiPage, root.bluetoothPage,
-        root.calendarPage, keys, root.timerPage][root.renderedPage] ?? null
-      onLoaded: {
-        if (Theme.animations)
-          stampAnim.restart();
-      }
+        root.calendarPage, keys, root.timerPage, config][root.renderedPage] ?? null
+      onLoaded: fadeIn.restart()
+      // The page slides in from the left edge of the panel and settles with a bounce.
       ParallelAnimation {
-        id: stampAnim
-        NumberAnimation { target: load; property: "scale"; from: 0.9; to: 1.0; duration: Theme.motionSlap; easing.type: Easing.OutBack; easing.overshoot: Theme.overshoot }
-        NumberAnimation { target: load; property: "opacity"; from: 0; to: 1; duration: Theme.motionBase; easing.type: Easing.OutQuad }
+        id: fadeIn
+        NumberAnimation { target: load; property: "opacity"; from: 0; to: 1; duration: 200; easing.type: Easing.OutQuad }
+        NumberAnimation { target: load; property: "x"; from: -36; to: 14; duration: 420; easing.type: Easing.OutBack; easing.overshoot: 1.5 }
       }
     }
   }
@@ -149,6 +108,10 @@ Item {
       onConfirmRequested: action => root.confirmRequested(action)
       onCommandRequested: args => root.commandRequested(args)
     }
+  }
+  Component {
+    id: config
+    MenuConfig { desktop: root.desktop }
   }
   Component {
     id: keys

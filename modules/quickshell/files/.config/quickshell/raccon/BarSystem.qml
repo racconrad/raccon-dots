@@ -7,7 +7,7 @@ Row {
   id: root
   property string iconFont: "Eva-Icons"
   spacing: 5
-  height: 38
+  height: 30
 
   property int updateCount: 0
 
@@ -32,8 +32,8 @@ Row {
   readonly property var primaryColors: Theme.tone("primary")
 
   Paper {
-    width: root.updateCount > 0 ? 48 : 0
-    height: 34
+    width: root.updateCount > 0 ? 46 : 0
+    height: 30
     implicitWidth: width
     implicitHeight: height
     visible: root.updateCount > 0
@@ -59,6 +59,8 @@ Row {
     }
   }
 
+  BarBattery { iconFont: root.iconFont }
+
   IdleInhibitor {
     id: inhibitor
     enabled: false
@@ -66,7 +68,7 @@ Row {
 
   Paper {
     width: 30
-    height: 34
+    height: 30
     implicitWidth: width
     implicitHeight: height
     fill: inhibitor.enabled ? root.primaryColors.bg : root.paperColors.bg
@@ -75,11 +77,11 @@ Row {
     border: Theme.border
     shadowOffset: 4
     radius: height / 2
-    bare: true
+    bare: !inhibitor.enabled
     tilt: 0
     Text {
       anchors.centerIn: parent
-      text: inhibitor.enabled ? "\uebb6" : "\ueb33"
+      text: inhibitor.enabled ? "\ueac4" : "\ueb33"
       font.family: root.iconFont
       font.pixelSize: 15
       color: inhibitor.enabled ? root.primaryColors.fg : root.paperColors.fg
@@ -93,7 +95,7 @@ Row {
 
   Paper {
     width: 30
-    height: 34
+    height: 30
     implicitWidth: width
     implicitHeight: height
     fill: root.paperColors.bg

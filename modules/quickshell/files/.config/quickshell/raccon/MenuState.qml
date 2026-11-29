@@ -11,7 +11,7 @@ QtObject {
   property bool browsingApps: false
 
   readonly property var pages: ["home", "apps", "modes", "session", "audio",
-    "connections", "bluetooth", "calendar", "shortcuts", "timer"]
+    "connections", "bluetooth", "calendar", "shortcuts", "timer", "config"]
 
   function openPage(index) {
     if (!Number.isInteger(index) || index < 0 || index >= pages.length)

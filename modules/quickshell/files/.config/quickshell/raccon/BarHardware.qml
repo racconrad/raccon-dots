@@ -15,8 +15,8 @@ Item {
 
   readonly property var colors: Theme.tone("paper")
 
-  implicitWidth: open ? (drawerRow.width + 48) : 34
-  implicitHeight: 34
+  implicitWidth: open ? (drawerRow.width + 46) : 30
+  implicitHeight: 30
   width: implicitWidth
   height: implicitHeight
   Behavior on implicitWidth {
@@ -73,7 +73,7 @@ Item {
       spacing: 8
 
       Text {
-        text: "\ueb91"
+        text: "\uea02"
         font.family: root.iconFont
         font.pixelSize: 15
         color: root.colors.fg
@@ -95,41 +95,11 @@ Item {
           NumberAnimation { duration: Theme.motionFast }
         }
 
-        Text {
-          text: "\uea02 " + root.cpuPercent + "%"
-          font.family: Theme.fontMono
-          font.pixelSize: 12
-          color: root.colors.fg
-          MouseArea {
-            anchors.fill: parent
-            cursorShape: Qt.PointingHandCursor
-            onClicked: Quickshell.execDetached(["kitty", "-e", "btop"])
-          }
-        }
-        Text {
-          text: "\ueaf1 " + root.memPercent + "%"
-          font.family: Theme.fontMono
-          font.pixelSize: 12
-          color: root.colors.fg
-        }
-        Text {
-          text: "\uebc0 " + root.tempC + "°"
-          font.family: Theme.fontMono
-          font.pixelSize: 12
-          color: root.tempC > 80 ? Theme.tone("error").bg : root.colors.fg
-        }
-        Text {
-          text: "/ " + root.diskRoot + "%"
-          font.family: Theme.fontMono
-          font.pixelSize: 12
-          color: root.colors.fg
-        }
-        Text {
-          text: "~ " + root.diskHome + "%"
-          font.family: Theme.fontMono
-          font.pixelSize: 12
-          color: root.colors.fg
-        }
+        BarStat { iconFont: root.iconFont; glyph: "\uea02"; value: root.cpuPercent + "%"; onClicked: Quickshell.execDetached(["kitty", "-e", "btop"]) }
+        BarStat { iconFont: root.iconFont; glyph: "\ueb03"; value: root.memPercent + "%" }
+        BarStat { iconFont: root.iconFont; glyph: "\uebc0"; value: root.tempC + "°"; tint: root.tempC > 80 ? Theme.tone("error").bg : root.colors.fg }
+        BarStat { iconFont: root.iconFont; glyph: "\ueaf1"; value: root.diskRoot + "%" }
+        BarStat { iconFont: root.iconFont; glyph: "\ueaf9"; value: root.diskHome + "%" }
       }
     }
   }

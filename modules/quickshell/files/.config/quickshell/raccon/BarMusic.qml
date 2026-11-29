@@ -5,6 +5,8 @@ import Quickshell.Services.Mpris
 Item {
   id: root
   property string iconFont: "Eva-Icons"
+  // The floating music card replaces this pill while it is open.
+  property bool cardOpen: false
 
   readonly property var player: {
     const all = (Mpris.players && Mpris.players.values) ? Mpris.players.values : [];
@@ -14,11 +16,12 @@ Item {
   readonly property bool isPlaying: Boolean(player && player.isPlaying)
   readonly property var colors: Theme.tone("tertiary")
 
-  implicitWidth: isPlaying ? 220 : 34
-  implicitHeight: 34
+  visible: !cardOpen
+  implicitWidth: isPlaying ? content.implicitWidth + 16 : 30
+  implicitHeight: 30
   width: implicitWidth
   height: implicitHeight
-  Behavior on implicitWidth { enabled: Theme.animations; NumberAnimation { duration: Theme.motionBase; easing.type: Easing.OutBack } }
+  Behavior on implicitWidth { enabled: Theme.animations; NumberAnimation { duration: Theme.motionBase; easing.type: Easing.OutCubic } }
 
   Paper {
     id: musicPaper
@@ -43,8 +46,9 @@ Item {
 
 
     Row {
-      anchors.fill: parent
-      anchors.margins: 6
+      id: content
+      x: 8
+      anchors.verticalCenter: parent.verticalCenter
       spacing: 6
       visible: root.isPlaying
 
@@ -54,33 +58,8 @@ Item {
         height: 18
       }
 
-      Column {
-        anchors.verticalCenter: parent.verticalCenter
-        width: 100
-        clip: true
-
-        Text {
-          text: (root.player && root.player.trackTitle) ? root.player.trackTitle : "Music"
-          font.family: Theme.fontDisplay
-          font.pixelSize: 12
-          font.weight: 800
-          color: root.colors.fg
-          elide: Text.ElideRight
-          width: parent.width
-        }
-        Text {
-          text: (root.player && root.player.trackArtist) ? root.player.trackArtist : ""
-          font.family: Theme.fontTag
-          font.pixelSize: 12
-          color: Theme.on_surface_variant
-          elide: Text.ElideRight
-          width: parent.width
-          visible: text.length > 0
-        }
-      }
-
       Text {
-        text: "\ueba5"
+        text: "\ueba3"
         font.family: root.iconFont
         font.pixelSize: 16
         color: root.colors.fg
@@ -89,7 +68,7 @@ Item {
       }
 
       Text {
-        text: root.isPlaying ? "\ueb69" : "\ueb68"
+        text: root.isPlaying ? "\ueb4b" : "\ueb68"
         font.family: root.iconFont
         font.pixelSize: 16
         color: root.colors.fg
@@ -98,7 +77,7 @@ Item {
       }
 
       Text {
-        text: "\ueba8"
+        text: "\ueba5"
         font.family: root.iconFont
         font.pixelSize: 16
         color: root.colors.fg

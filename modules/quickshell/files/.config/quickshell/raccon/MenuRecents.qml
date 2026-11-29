@@ -1,105 +1,87 @@
 import QtQuick
 import QtQuick.Layouts
 
+// Recently launched apps as a strip of flat chips. The history is opt-in, so the strip also hosts the switch.
 ColumnLayout {
   id: root
 
   property var catalogue: ({})
+  readonly property bool enabled: catalogue.recent_enabled ?? false
+  readonly property var items: catalogue.recent ?? []
   signal activated(var app)
   signal commandRequested(var args)
 
-  spacing: 6
+  spacing: 4
 
   RowLayout {
     Layout.fillWidth: true
     spacing: 8
 
-    Tag {
-      text: "RECENT TICKETS"
-      tone: "tertiary"
-      tilt: -1
+    Text {
+      text: "RECENT"
+      color: Theme.on_surface_variant
+      font { family: Theme.fontDisplay; pixelSize: 12; weight: 800; letterSpacing: 1 }
     }
 
-    Item { Layout.fillWidth: true }
+    Text {
+      Layout.fillWidth: true
+      visible: !root.enabled || root.items.length === 0
+      text: root.enabled ? "Launch an app and it shows up here." : "History is off."
+      elide: Text.ElideRight
+      color: Theme.on_surface_variant
+      font.family: Theme.fontDisplay
+      font.pixelSize: 12
+    }
+
+    Item { Layout.fillWidth: true; visible: root.enabled && root.items.length > 0 }
 
     MenuButton {
-      text: root.catalogue.recent_enabled ? "Disable" : "Enable"
+      text: root.enabled ? "Off" : "Turn on"
       hint: "Toggle recording launches"
-      onClicked: root.commandRequested(["recent", root.catalogue.recent_enabled ? "disable" : "enable"])
+      onClicked: root.commandRequested(["recent", root.enabled ? "disable" : "enable"])
     }
 
     MenuButton {
+      visible: root.enabled
       glyph: "󰃢"
       hint: "Clear recent apps"
       onClicked: root.commandRequested(["recent", "clear"])
     }
   }
 
-  Text {
-    Layout.fillWidth: true
-    visible: (root.catalogue.recent_enabled ?? false) && !(root.catalogue.recent && root.catalogue.recent.length)
-    text: "No tickets punched yet. Launch an app to print a ticket."
-    wrapMode: Text.WordWrap
-    color: Theme.on_surface_variant
-    font.family: Theme.fontDisplay
-    font.pixelSize: 12
-  }
-
   RowLayout {
-    visible: (root.catalogue.recent_enabled ?? false) && root.catalogue.recent && root.catalogue.recent.length > 0
+    visible: root.enabled && root.items.length > 0
     Layout.fillWidth: true
     spacing: 8
 
     Repeater {
-      model: root.catalogue.recent ?? []
-      Item {
+      model: root.items
+
+      Rectangle {
+        id: chip
         required property var modelData
         required property int index
         Layout.fillWidth: true
-        Layout.minimumHeight: 36
+        Layout.minimumHeight: 38
+        Layout.preferredHeight: 38
+        antialiasing: true
+        radius: 19
+        color: chipButton.hovered ? Theme.toneAt(index).bg : Theme.surface_container_highest
+        scale: chipButton.down ? 0.97 : (chipButton.hovered ? 1.03 : 1)
+        Behavior on color { enabled: Theme.animations; ColorAnimation { duration: Theme.motionBase } }
+        Behavior on scale { enabled: Theme.animations; NumberAnimation { duration: 260; easing.type: Easing.OutBack; easing.overshoot: 1.5 } }
 
-        // Ticket hard shadow
-        Rectangle {
-          antialiasing: true
-          x: 2; y: 2
-          width: parent.width; height: parent.height
-          color: Theme.shadowColor
-          radius: Theme.radius
-        }
-
-        Rectangle {
-          antialiasing: true
+        MenuButton {
+          id: chipButton
           anchors.fill: parent
-          color: Theme.tone("tertiary").bg
-          border.width: Theme.border
-          border.color: Theme.ink
-          radius: Theme.radius
-
-          RowLayout {
-            anchors.fill: parent
-            anchors.leftMargin: 6
-            anchors.rightMargin: 6
-            spacing: 4
-
-            Text {
-              text: "|||"
-              color: Theme.tone("tertiary").fg
-              font.family: Theme.fontDisplay
-              font.pixelSize: 12
-              font.weight: 900
-              opacity: 0.6
-            }
-
-            MenuButton {
-              Layout.fillWidth: true
-              artwork: modelData
-              glyphSize: 18
-              text: modelData.name
-              fill: "transparent"
-              ink: Theme.tone("tertiary").fg
-              onClicked: root.activated(modelData)
-            }
-          }
+          anchors.leftMargin: 6; anchors.rightMargin: 6
+          artwork: chip.modelData
+          glyphSize: 26
+          text: chip.modelData.name
+          hint: chip.modelData.name
+          fill: "transparent"
+          ink: chipButton.hovered ? Theme.toneAt(chip.index).fg : Theme.on_surface
+          onClicked: root.activated(chip.modelData)
         }
       }
     }

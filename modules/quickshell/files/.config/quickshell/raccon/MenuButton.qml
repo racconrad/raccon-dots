@@ -16,6 +16,7 @@ T.Button {
   property bool result: false
   property bool muted: false
   property int glyphSize: 16
+  property string glyphFont: Theme.fontMono
   property int cornerRadius: Theme.radius
   property int iconAlignment: Qt.AlignLeft
   property color fill: "transparent"
@@ -56,6 +57,8 @@ T.Button {
       y: root.moveY
       width: parent.width
       height: parent.height
+      scale: root.down ? 0.97 : (root.hovered ? 1.03 : 1)
+      Behavior on scale { enabled: Theme.animations; NumberAnimation { duration: 240; easing.type: Easing.OutBack; easing.overshoot: 1.5 } }
       radius: root.cornerRadius
       color: root.selected && !root.result ? Theme.tone("primary").bg
         : (root.down ? Qt.alpha(Theme.primary, 0.28)
@@ -99,8 +102,8 @@ T.Button {
             return Quickshell.iconPath(art.icon, true);
           return "";
         }
-        sourceSize.width: root.glyphSize
-        sourceSize.height: root.glyphSize
+        sourceSize.width: root.glyphSize * 2
+        sourceSize.height: root.glyphSize * 2
         fillMode: Image.PreserveAspectFit
         asynchronous: true
       }
@@ -110,7 +113,7 @@ T.Button {
         visible: icon.status !== Image.Ready
         text: root.glyph || "󰀻"
         color: root.artwork ? Theme.primary : root.ink
-        font.family: Theme.fontMono
+        font.family: root.glyphFont
         font.pixelSize: root.glyphSize
       }
     }

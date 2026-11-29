@@ -13,43 +13,33 @@ ColumnLayout {
 
   spacing: 4
 
-  // Polaroid-style paper tile with corner tape and accent bar
+  // Favourite app: flat tile, the tone colour appears on hover
   Item {
+    id: tileBox
     Layout.fillWidth: true
-    Layout.minimumHeight: 64
-    Layout.preferredHeight: 68
+    Layout.minimumHeight: 66
+    Layout.preferredHeight: 70
 
-    // Hard offset shadow
-    Rectangle {
-      antialiasing: true
-      x: launch.down ? 2 : (launch.hovered ? 5 : 3)
-      y: launch.down ? 2 : (launch.hovered ? 5 : 3)
-      width: parent.width; height: parent.height
-      color: Theme.toneAt(root.index).bg
-      radius: Theme.radius
-    }
+    PopIn { target: tileBox; mode: "fly"; delay: 200 + root.index * 50; from: 0.9; dy: 30; spin: 0 }
 
     Rectangle {
-      antialiasing: true
       id: card
-      x: launch.down ? 2 : (launch.hovered ? -2 : 0)
-      y: launch.down ? 2 : (launch.hovered ? -2 : 0)
-      width: parent.width; height: parent.height
-      color: Theme.tone("paper").bg
-      border.width: Theme.border
-      border.color: Theme.ink
-      radius: Theme.radius
-      rotation: 0
+      anchors.fill: parent
+      antialiasing: true
+      radius: 14
+      color: launch.hovered ? Theme.toneAt(root.index).bg : Theme.surface_container_highest
+      scale: launch.down ? 0.97 : (launch.hovered ? 1.03 : 1)
+      Behavior on color { enabled: Theme.animations; ColorAnimation { duration: Theme.motionBase } }
+      Behavior on scale { enabled: Theme.animations; NumberAnimation { duration: 260; easing.type: Easing.OutBack; easing.overshoot: 1.5 } }
 
-      Behavior on rotation { enabled: Theme.animations; NumberAnimation { duration: Theme.motionFast } }
-      Behavior on x { enabled: Theme.animations; NumberAnimation { duration: Theme.motionFast } }
-      Behavior on y { enabled: Theme.animations; NumberAnimation { duration: Theme.motionFast } }
-
-      // Left AccentBar
-      AccentBar {
-        anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
-        barWidth: 4
-        color: [Theme.primary, Theme.secondary, Theme.tertiary][root.index % 3]
+      // Accent underline that stretches when the pointer arrives.
+      Rectangle {
+        antialiasing: true
+        height: 4; radius: 2
+        width: launch.hovered ? parent.width - 28 : 16
+        anchors { bottom: parent.bottom; bottomMargin: 4; horizontalCenter: parent.horizontalCenter }
+        color: Theme[["primary", "secondary", "tertiary"][root.index % 3]]
+        Behavior on width { enabled: Theme.animations; NumberAnimation { duration: 280; easing.type: Easing.OutBack; easing.overshoot: 1.5 } }
       }
 
       MenuButton {
@@ -59,13 +49,13 @@ ColumnLayout {
         enabled: root.app.available !== false
         artwork: root.app
         glyph: ({ browser: "󰖟", files: "󰉋", terminal: "󰆍" })[root.app.value] ?? "󰀻"
-        glyphSize: 28
+        glyphSize: 36
         iconAlignment: Qt.AlignHCenter
         text: root.app.name
         hint: root.app.name + (enabled ? "" : " · Not installed")
         stacked: true
         fill: "transparent"
-        ink: Theme.on_surface
+        ink: launch.hovered ? Theme.toneAt(root.index).fg : Theme.on_surface
         onClicked: root.activated(root.app)
       }
     }

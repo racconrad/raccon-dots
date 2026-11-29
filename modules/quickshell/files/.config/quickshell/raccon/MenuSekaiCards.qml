@@ -1,29 +1,24 @@
 import QtQuick
 import QtQuick.Layouts
 
-// Home mosaic: tiles of different sizes, one loud tile (Apps), the rest paper with an accent bar.
+// Home mosaic in the bar style: flat rounded tiles, one filled primary tile as the anchor, accent only on hover.
 GridLayout {
   id: root
 
   columns: 4
-  columnSpacing: 8
-  rowSpacing: 8
+  columnSpacing: 6
+  rowSpacing: 6
 
   signal browseRequested()
   signal pageRequested(int page)
-  signal commandRequested(var args)
 
+  // loud: filled with the primary container; big: large type. The right half packs a 2x2 block.
   readonly property var tiles: [
-    { page: 1,  label: "APPS",       glyph: "󰀻", accent: "primary",   cols: 2, rows: 2, loud: true },
-    { page: 4,  label: "AUDIO",      glyph: "󰕾", accent: "secondary", cols: 1, rows: 1 },
-    { page: 5,  label: "WI-FI",      glyph: "󰖩", accent: "tertiary",  cols: 1, rows: 1 },
-    { page: 6,  label: "BLUETOOTH",  glyph: "󰂯", accent: "primary",   cols: 2, rows: 1 },
-    { page: 7,  label: "CALENDAR",   glyph: "󰃭", accent: "tertiary",  cols: 2, rows: 1 },
-    { page: 9,  label: "TIMER",      glyph: "󰀠", accent: "secondary", cols: 1, rows: 1 },
-    { page: 2,  label: "POWER",      glyph: "󰠠", accent: "primary",   cols: 1, rows: 1 },
-    { page: 8,  label: "KEYS",       glyph: "󰌌", accent: "secondary", cols: 1, rows: 1 },
-    { page: -1, label: "WALLPAPERS", glyph: "󰸉", accent: "tertiary",  cols: 1, rows: 1 },
-    { page: 3,  label: "SESSION",    glyph: "󰐥", accent: "error",     cols: 2, rows: 1 }
+    { page: 1, label: "APPS",      glyph: "\ueaef", accent: "primary",   cols: 2, rows: 2, loud: true, big: true },
+    { page: 4, label: "AUDIO",     glyph: "\uebe6", accent: "secondary", cols: 1, rows: 1 },
+    { page: 5, label: "WI-FI",     glyph: "\uebea", accent: "tertiary",  cols: 1, rows: 1 },
+    { page: 6, label: "BLUETOOTH", glyph: "\uea48", accent: "primary",   cols: 1, rows: 1 },
+    { page: 7, label: "CALENDAR",  glyph: "\uea58", accent: "secondary", cols: 1, rows: 1 }
   ]
 
   Repeater {
@@ -32,72 +27,78 @@ GridLayout {
     Item {
       id: tile
       required property var modelData
+      required property int index
 
       Layout.columnSpan: modelData.cols
       Layout.rowSpan: modelData.rows
       Layout.fillWidth: true
       Layout.fillHeight: true
-      Layout.preferredHeight: 48 * modelData.rows + 8 * (modelData.rows - 1)
-      Layout.preferredWidth: 100 * modelData.cols
+      Layout.preferredHeight: 54 * modelData.rows + 6 * (modelData.rows - 1)
+      Layout.preferredWidth: 90 * modelData.cols
 
       readonly property color accent: Theme[modelData.accent]
       readonly property bool hovered: area.containsMouse && !area.pressed
       readonly property bool filled: modelData.loud === true || hovered
-      readonly property color ink: filled ? Theme.surface : Theme.on_surface
+      readonly property bool big: modelData.big === true
+      readonly property var tone: Theme.tone(modelData.accent)
+      readonly property color ink: filled ? tone.fg : Theme.on_surface
+
+      PopIn { target: tile; mode: "elastic"; delay: 40 + tile.index * 60; from: 0.8 }
 
       Rectangle {
+        id: face
+        anchors.fill: parent
         antialiasing: true
-        x: tile.hovered ? 5 : 3; y: tile.hovered ? 5 : 3
-        width: parent.width; height: parent.height
-        color: Theme.tone(tile.modelData.accent).bg; radius: Theme.radius
-        Behavior on x { enabled: Theme.animations; NumberAnimation { duration: Theme.motionFast } }
-        Behavior on y { enabled: Theme.animations; NumberAnimation { duration: Theme.motionFast } }
-      }
+        radius: 14
+        color: tile.filled ? tile.tone.bg : Theme.surface_container_highest
+        scale: area.pressed ? 0.97 : (tile.hovered ? 1.03 : 1)
+        Behavior on color { enabled: Theme.animations; ColorAnimation { duration: Theme.motionBase } }
+        Behavior on scale { enabled: Theme.animations; NumberAnimation { duration: 260; easing.type: Easing.OutBack; easing.overshoot: 1.5 } }
 
-      Rectangle {
-        antialiasing: true
-        x: area.pressed ? 2 : (tile.hovered ? -2 : 0)
-        y: area.pressed ? 2 : (tile.hovered ? -2 : 0)
-        width: parent.width; height: parent.height
-        color: tile.filled ? tile.accent : Theme.tone("paper").bg
-        border.width: Theme.border; border.color: Theme.ink; radius: Theme.radius
-        Behavior on x { enabled: Theme.animations; NumberAnimation { duration: Theme.motionFast } }
-        Behavior on y { enabled: Theme.animations; NumberAnimation { duration: Theme.motionFast } }
-        Behavior on color { enabled: Theme.animations; ColorAnimation { duration: Theme.motionFast } }
+        // Accent chip: every tile keeps its own colour even at rest.
+        Rectangle {
+          id: chip
+          antialiasing: true
+          width: tile.big ? 52 : 34; height: width; radius: width / 2
+          anchors { left: parent.left; leftMargin: 10; top: parent.top; topMargin: 8 }
+          color: tile.filled ? Qt.alpha(tile.tone.fg, 0.2) : tile.tone.bg
+          Behavior on color { enabled: Theme.animations; ColorAnimation { duration: Theme.motionBase } }
 
-        AccentBar {
-          visible: !tile.filled
-          anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
-          barWidth: 4
-          color: tile.accent
-        }
+          Text {
+            id: glyph
+            anchors.centerIn: parent
+            text: tile.modelData.glyph; color: tile.tone.fg
+            font.family: Theme.iconFont; font.pixelSize: tile.big ? 30 : 20
 
-        Text {
-          id: glyph
-          anchors { left: parent.left; leftMargin: 14; verticalCenter: tile.modelData.loud ? undefined : parent.verticalCenter; top: tile.modelData.loud ? parent.top : undefined; topMargin: 12 }
-          text: tile.modelData.glyph; color: tile.filled ? tile.ink : tile.accent
-          font.family: Theme.fontMono; font.pixelSize: tile.modelData.loud ? 44 : 24
+            // A quick wiggle when the pointer arrives.
+            SequentialAnimation on rotation {
+              id: wiggle
+              running: tile.hovered
+              NumberAnimation { to: -8; duration: 90; easing.type: Easing.OutQuad }
+              NumberAnimation { to: 6; duration: 120; easing.type: Easing.InOutQuad }
+              NumberAnimation { to: -3; duration: 110; easing.type: Easing.InOutQuad }
+              NumberAnimation { to: 0; duration: 140; easing.type: Easing.OutBack }
+            }
+          }
         }
 
         Text {
           anchors {
-            left: tile.modelData.loud ? parent.left : glyph.right; leftMargin: tile.modelData.loud ? 14 : 10
-            bottom: tile.modelData.loud ? parent.bottom : undefined; bottomMargin: 12
-            verticalCenter: tile.modelData.loud ? undefined : parent.verticalCenter
+            left: parent.left; leftMargin: 14
+            bottom: parent.bottom; bottomMargin: tile.big ? 12 : 7
           }
           text: tile.modelData.label; color: tile.ink
-          font.family: Theme.fontDisplay; font.weight: 800; font.pixelSize: tile.modelData.loud ? 28 : 14
+          font.family: Theme.fontDisplay; font.weight: 800; font.pixelSize: tile.big ? 20 : 11
+          font.letterSpacing: 0.6
         }
+      }
 
-        MouseArea {
-          id: area
-          anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-          onClicked: {
-            const page = tile.modelData.page;
-            if (page === 1) root.browseRequested();
-            else if (page === -1) root.commandRequested(["shortcut", "wallpaper"]);
-            else root.pageRequested(page);
-          }
+      MouseArea {
+        id: area
+        anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+        onClicked: {
+          if (tile.modelData.page === 1) root.browseRequested();
+          else root.pageRequested(tile.modelData.page);
         }
       }
     }

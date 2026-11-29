@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Templates as T
+import QtQuick.Controls as Controls
 
 MenuControlPage {
   id: root
@@ -20,7 +21,7 @@ MenuControlPage {
   tone: "secondary"
   kind: "connections"
   loadingText: "Loading networks…"
-  initialFocusItem: details.visible ? (needsPassword ? passwordField : details.backButton) : power.enabled ? power : null
+  initialFocusItem: details.visible ? (needsPassword ? passwordField : details.applyButton) : power.enabled ? power : null
 
   function clearSelection() { root.selectedToken = ""; root.pendingOperation = ""; power.forceActiveFocus(Qt.TabFocusReason); }
   function goBack() { if (!root.selectedToken || root.busy) return false; root.clearSelection(); return true; }
@@ -66,10 +67,19 @@ MenuControlPage {
     available: root.radioOn && !root.busy
     describe: row => ({
       token: row.token, title: row.title, selected: row.active,
-      subtitle: row.active ? "Connected" : (row.secured ? "Secured" : "Open"),
+      subtitle: (row.active ? "Connected" : (row.secured ? "Secured" : "Open")) + (row.active && row.secured ? " · Secured" : ""),
       glyph: row.signal >= 65 ? "󰤨" : (row.signal >= 35 ? "󰤥" : "󰤟"),
-      trailing: (row.signal || 0) + "%"
+      trailing: (row.signal || 0) + "%",
+      action: row.active ? "󰌙" : (row.secured ? "" : "󰌘"),
+      actionTip: row.active ? "Disconnect" : "Connect"
     })
+    onActionRequested: token => {
+      const row = (root.model.rows ?? []).find(r => r.token === token);
+      if (!row) return;
+      root.pendingOperation = "";
+      if (row.active) root.commandRequested(["wifi-disconnect", token], "Disconnecting from " + row.title + "…");
+      else root.joinRequested(token, "");
+    }
     onRowRequested: token => {
       root.selectedToken = token;
       if (details.visible && root.initialFocusItem) root.initialFocusItem.forceActiveFocus(Qt.TabFocusReason);
@@ -103,10 +113,23 @@ MenuControlPage {
         id: passwordField
         width: root.width; implicitHeight: 32; padding: 6
         visible: root.needsPassword; enabled: !root.busy
-        echoMode: TextInput.Password; color: Theme.on_surface
+        rightPadding: 34
+        placeholderText: "Password (leave empty if saved)"
+        placeholderTextColor: Theme.on_surface_variant
+        echoMode: reveal.checked ? TextInput.Normal : TextInput.Password; color: Theme.on_surface
         font { family: Theme.fontMono; pixelSize: 12 }
         Accessible.name: "Password"
         onAccepted: root.applyNetwork()
+
+        Controls.ToolButton {
+          id: reveal
+          checkable: true
+          anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+          width: 30; height: 28
+          text: checked ? "󰈈" : "󰈉"
+          font { family: Theme.fontMono; pixelSize: 14 }
+          Accessible.name: "Show password"
+        }
         background: Rectangle {
           radius: Theme.radius; color: Theme.surface_container_highest
           border.width: Theme.border; border.color: passwordField.activeFocus ? Theme.secondary : Theme.ink

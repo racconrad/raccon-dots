@@ -1,0 +1,2287 @@
+[
+  {
+    "char": "😀",
+    "name": "grinning face",
+    "category": "smileys"
+  },
+  {
+    "char": "😃",
+    "name": "grinning face with big eyes",
+    "category": "smileys"
+  },
+  {
+    "char": "😄",
+    "name": "grinning face with smiling eyes",
+    "category": "smileys"
+  },
+  {
+    "char": "😁",
+    "name": "beaming face with smiling eyes",
+    "category": "smileys"
+  },
+  {
+    "char": "😆",
+    "name": "grinning squinting face",
+    "category": "smileys"
+  },
+  {
+    "char": "😅",
+    "name": "grinning face with sweat",
+    "category": "smileys"
+  },
+  {
+    "char": "🤣",
+    "name": "rolling on the floor laughing",
+    "category": "smileys"
+  },
+  {
+    "char": "😂",
+    "name": "face with tears of joy",
+    "category": "smileys"
+  },
+  {
+    "char": "🙂",
+    "name": "slightly smiling face",
+    "category": "smileys"
+  },
+  {
+    "char": "🙃",
+    "name": "upside-down face",
+    "category": "smileys"
+  },
+  {
+    "char": "😉",
+    "name": "winking face",
+    "category": "smileys"
+  },
+  {
+    "char": "😊",
+    "name": "smiling face with smiling eyes",
+    "category": "smileys"
+  },
+  {
+    "char": "😇",
+    "name": "smiling face with halo",
+    "category": "smileys"
+  },
+  {
+    "char": "🥰",
+    "name": "smiling face with hearts",
+    "category": "smileys"
+  },
+  {
+    "char": "😍",
+    "name": "smiling face with heart-eyes",
+    "category": "smileys"
+  },
+  {
+    "char": "🤩",
+    "name": "star-struck",
+    "category": "smileys"
+  },
+  {
+    "char": "😘",
+    "name": "face blowing a kiss",
+    "category": "smileys"
+  },
+  {
+    "char": "😗",
+    "name": "kissing face",
+    "category": "smileys"
+  },
+  {
+    "char": "😚",
+    "name": "kissing face with closed eyes",
+    "category": "smileys"
+  },
+  {
+    "char": "😙",
+    "name": "kissing face with smiling eyes",
+    "category": "smileys"
+  },
+  {
+    "char": "😋",
+    "name": "face savoring food",
+    "category": "smileys"
+  },
+  {
+    "char": "😛",
+    "name": "face with tongue",
+    "category": "smileys"
+  },
+  {
+    "char": "😜",
+    "name": "winking face with tongue",
+    "category": "smileys"
+  },
+  {
+    "char": "🤪",
+    "name": "zany face",
+    "category": "smileys"
+  },
+  {
+    "char": "😝",
+    "name": "squinting face with tongue",
+    "category": "smileys"
+  },
+  {
+    "char": "🤑",
+    "name": "money-mouth face",
+    "category": "smileys"
+  },
+  {
+    "char": "🤗",
+    "name": "smiling face with open hands",
+    "category": "smileys"
+  },
+  {
+    "char": "🤭",
+    "name": "face with hand over mouth",
+    "category": "smileys"
+  },
+  {
+    "char": "🤫",
+    "name": "shushing face",
+    "category": "smileys"
+  },
+  {
+    "char": "🤔",
+    "name": "thinking face",
+    "category": "smileys"
+  },
+  {
+    "char": "🤐",
+    "name": "zipper-mouth face",
+    "category": "smileys"
+  },
+  {
+    "char": "🤨",
+    "name": "face with raised eyebrow",
+    "category": "smileys"
+  },
+  {
+    "char": "😐",
+    "name": "neutral face",
+    "category": "smileys"
+  },
+  {
+    "char": "😑",
+    "name": "expressionless face",
+    "category": "smileys"
+  },
+  {
+    "char": "😶",
+    "name": "face without mouth",
+    "category": "smileys"
+  },
+  {
+    "char": "😏",
+    "name": "smirking face",
+    "category": "smileys"
+  },
+  {
+    "char": "😒",
+    "name": "unamused face",
+    "category": "smileys"
+  },
+  {
+    "char": "🙄",
+    "name": "face with rolling eyes",
+    "category": "smileys"
+  },
+  {
+    "char": "😬",
+    "name": "grimacing face",
+    "category": "smileys"
+  },
+  {
+    "char": "🤥",
+    "name": "lying face",
+    "category": "smileys"
+  },
+  {
+    "char": "😌",
+    "name": "relieved face",
+    "category": "smileys"
+  },
+  {
+    "char": "😔",
+    "name": "pensive face",
+    "category": "smileys"
+  },
+  {
+    "char": "😪",
+    "name": "sleepy face",
+    "category": "smileys"
+  },
+  {
+    "char": "🤤",
+    "name": "drooling face",
+    "category": "smileys"
+  },
+  {
+    "char": "😴",
+    "name": "sleeping face",
+    "category": "smileys"
+  },
+  {
+    "char": "😷",
+    "name": "face with medical mask",
+    "category": "smileys"
+  },
+  {
+    "char": "🤒",
+    "name": "face with thermometer",
+    "category": "smileys"
+  },
+  {
+    "char": "🤕",
+    "name": "face with head-bandage",
+    "category": "smileys"
+  },
+  {
+    "char": "🤢",
+    "name": "nauseated face",
+    "category": "smileys"
+  },
+  {
+    "char": "🤮",
+    "name": "face vomiting",
+    "category": "smileys"
+  },
+  {
+    "char": "🤧",
+    "name": "sneezing face",
+    "category": "smileys"
+  },
+  {
+    "char": "🥵",
+    "name": "hot face",
+    "category": "smileys"
+  },
+  {
+    "char": "🥶",
+    "name": "cold face",
+    "category": "smileys"
+  },
+  {
+    "char": "🥴",
+    "name": "woozy face",
+    "category": "smileys"
+  },
+  {
+    "char": "😵",
+    "name": "face with crossed-out eyes",
+    "category": "smileys"
+  },
+  {
+    "char": "🤯",
+    "name": "exploding head",
+    "category": "smileys"
+  },
+  {
+    "char": "🤠",
+    "name": "cowboy hat face",
+    "category": "smileys"
+  },
+  {
+    "char": "🥳",
+    "name": "partying face",
+    "category": "smileys"
+  },
+  {
+    "char": "😎",
+    "name": "smiling face with sunglasses",
+    "category": "smileys"
+  },
+  {
+    "char": "🤓",
+    "name": "nerd face",
+    "category": "smileys"
+  },
+  {
+    "char": "👋",
+    "name": "waving hand",
+    "category": "people"
+  },
+  {
+    "char": "🤚",
+    "name": "raised back of hand",
+    "category": "people"
+  },
+  {
+    "char": "🖐️",
+    "name": "hand with fingers splayed",
+    "category": "people"
+  },
+  {
+    "char": "✋",
+    "name": "raised hand",
+    "category": "people"
+  },
+  {
+    "char": "🖖",
+    "name": "vulcan salute",
+    "category": "people"
+  },
+  {
+    "char": "👌",
+    "name": "OK hand",
+    "category": "people"
+  },
+  {
+    "char": "🤌",
+    "name": "pinched fingers",
+    "category": "people"
+  },
+  {
+    "char": "🤏",
+    "name": "pinching hand",
+    "category": "people"
+  },
+  {
+    "char": "✌️",
+    "name": "victory hand",
+    "category": "people"
+  },
+  {
+    "char": "🤞",
+    "name": "crossed fingers",
+    "category": "people"
+  },
+  {
+    "char": "🤟",
+    "name": "love-you gesture",
+    "category": "people"
+  },
+  {
+    "char": "🤘",
+    "name": "sign of the horns",
+    "category": "people"
+  },
+  {
+    "char": "🤙",
+    "name": "call me hand",
+    "category": "people"
+  },
+  {
+    "char": "👈",
+    "name": "backhand index pointing left",
+    "category": "people"
+  },
+  {
+    "char": "👉",
+    "name": "backhand index pointing right",
+    "category": "people"
+  },
+  {
+    "char": "👆",
+    "name": "backhand index pointing up",
+    "category": "people"
+  },
+  {
+    "char": "🖕",
+    "name": "middle finger",
+    "category": "people"
+  },
+  {
+    "char": "👇",
+    "name": "backhand index pointing down",
+    "category": "people"
+  },
+  {
+    "char": "☝️",
+    "name": "index pointing up",
+    "category": "people"
+  },
+  {
+    "char": "👍",
+    "name": "thumbs up",
+    "category": "people"
+  },
+  {
+    "char": "👎",
+    "name": "thumbs down",
+    "category": "people"
+  },
+  {
+    "char": "✊",
+    "name": "raised fist",
+    "category": "people"
+  },
+  {
+    "char": "👊",
+    "name": "oncoming fist",
+    "category": "people"
+  },
+  {
+    "char": "🤛",
+    "name": "left-facing fist",
+    "category": "people"
+  },
+  {
+    "char": "🤜",
+    "name": "right-facing fist",
+    "category": "people"
+  },
+  {
+    "char": "👏",
+    "name": "clapping hands",
+    "category": "people"
+  },
+  {
+    "char": "🙌",
+    "name": "raising hands",
+    "category": "people"
+  },
+  {
+    "char": "👐",
+    "name": "open hands",
+    "category": "people"
+  },
+  {
+    "char": "🤲",
+    "name": "palms up together",
+    "category": "people"
+  },
+  {
+    "char": "🤝",
+    "name": "handshake",
+    "category": "people"
+  },
+  {
+    "char": "🙏",
+    "name": "folded hands",
+    "category": "people"
+  },
+  {
+    "char": "✍️",
+    "name": "writing hand",
+    "category": "people"
+  },
+  {
+    "char": "💅",
+    "name": "nail polish",
+    "category": "people"
+  },
+  {
+    "char": "🤳",
+    "name": "selfie",
+    "category": "people"
+  },
+  {
+    "char": "💪",
+    "name": "flexed biceps",
+    "category": "people"
+  },
+  {
+    "char": "🧠",
+    "name": "brain",
+    "category": "people"
+  },
+  {
+    "char": "🫀",
+    "name": "anatomical heart",
+    "category": "people"
+  },
+  {
+    "char": "👀",
+    "name": "eyes",
+    "category": "people"
+  },
+  {
+    "char": "👅",
+    "name": "tongue",
+    "category": "people"
+  },
+  {
+    "char": "👄",
+    "name": "mouth",
+    "category": "people"
+  },
+  {
+    "char": "👶",
+    "name": "baby",
+    "category": "people"
+  },
+  {
+    "char": "🧒",
+    "name": "child",
+    "category": "people"
+  },
+  {
+    "char": "👦",
+    "name": "boy",
+    "category": "people"
+  },
+  {
+    "char": "👧",
+    "name": "girl",
+    "category": "people"
+  },
+  {
+    "char": "🧑",
+    "name": "person",
+    "category": "people"
+  },
+  {
+    "char": "👨",
+    "name": "man",
+    "category": "people"
+  },
+  {
+    "char": "👩",
+    "name": "woman",
+    "category": "people"
+  },
+  {
+    "char": "🧓",
+    "name": "older person",
+    "category": "people"
+  },
+  {
+    "char": "👴",
+    "name": "old man",
+    "category": "people"
+  },
+  {
+    "char": "👵",
+    "name": "old woman",
+    "category": "people"
+  },
+  {
+    "char": "🐶",
+    "name": "dog face",
+    "category": "animals"
+  },
+  {
+    "char": "🐱",
+    "name": "cat face",
+    "category": "animals"
+  },
+  {
+    "char": "🐭",
+    "name": "mouse face",
+    "category": "animals"
+  },
+  {
+    "char": "🐹",
+    "name": "hamster face",
+    "category": "animals"
+  },
+  {
+    "char": "🐰",
+    "name": "rabbit face",
+    "category": "animals"
+  },
+  {
+    "char": "🦊",
+    "name": "fox",
+    "category": "animals"
+  },
+  {
+    "char": "🐻",
+    "name": "bear",
+    "category": "animals"
+  },
+  {
+    "char": "🐼",
+    "name": "panda",
+    "category": "animals"
+  },
+  {
+    "char": "🐻‍❄️",
+    "name": "polar bear",
+    "category": "animals"
+  },
+  {
+    "char": "🐨",
+    "name": "koala",
+    "category": "animals"
+  },
+  {
+    "char": "🐯",
+    "name": "tiger face",
+    "category": "animals"
+  },
+  {
+    "char": "🦁",
+    "name": "lion",
+    "category": "animals"
+  },
+  {
+    "char": "🐮",
+    "name": "cow face",
+    "category": "animals"
+  },
+  {
+    "char": "🐷",
+    "name": "pig face",
+    "category": "animals"
+  },
+  {
+    "char": "🐽",
+    "name": "pig nose",
+    "category": "animals"
+  },
+  {
+    "char": "🐸",
+    "name": "frog",
+    "category": "animals"
+  },
+  {
+    "char": "🐵",
+    "name": "monkey face",
+    "category": "animals"
+  },
+  {
+    "char": "🙈",
+    "name": "see-no-evil monkey",
+    "category": "animals"
+  },
+  {
+    "char": "🙉",
+    "name": "hear-no-evil monkey",
+    "category": "animals"
+  },
+  {
+    "char": "🙊",
+    "name": "speak-no-evil monkey",
+    "category": "animals"
+  },
+  {
+    "char": "🐒",
+    "name": "monkey",
+    "category": "animals"
+  },
+  {
+    "char": "🐔",
+    "name": "chicken",
+    "category": "animals"
+  },
+  {
+    "char": "🐧",
+    "name": "penguin",
+    "category": "animals"
+  },
+  {
+    "char": "🐦",
+    "name": "bird",
+    "category": "animals"
+  },
+  {
+    "char": "🐤",
+    "name": "baby chick",
+    "category": "animals"
+  },
+  {
+    "char": "🦆",
+    "name": "duck",
+    "category": "animals"
+  },
+  {
+    "char": "🦅",
+    "name": "eagle",
+    "category": "animals"
+  },
+  {
+    "char": "🦉",
+    "name": "owl",
+    "category": "animals"
+  },
+  {
+    "char": "🦇",
+    "name": "bat",
+    "category": "animals"
+  },
+  {
+    "char": "🐺",
+    "name": "wolf",
+    "category": "animals"
+  },
+  {
+    "char": "🐗",
+    "name": "boar",
+    "category": "animals"
+  },
+  {
+    "char": "🐴",
+    "name": "horse face",
+    "category": "animals"
+  },
+  {
+    "char": "🦄",
+    "name": "unicorn",
+    "category": "animals"
+  },
+  {
+    "char": "🐝",
+    "name": "honeybee",
+    "category": "animals"
+  },
+  {
+    "char": "🐛",
+    "name": "bug",
+    "category": "animals"
+  },
+  {
+    "char": "🦋",
+    "name": "butterfly",
+    "category": "animals"
+  },
+  {
+    "char": "🐌",
+    "name": "snail",
+    "category": "animals"
+  },
+  {
+    "char": "🐞",
+    "name": "lady beetle",
+    "category": "animals"
+  },
+  {
+    "char": "🐜",
+    "name": "ant",
+    "category": "animals"
+  },
+  {
+    "char": "🕷️",
+    "name": "spider",
+    "category": "animals"
+  },
+  {
+    "char": "🦂",
+    "name": "scorpion",
+    "category": "animals"
+  },
+  {
+    "char": "🐢",
+    "name": "turtle",
+    "category": "animals"
+  },
+  {
+    "char": "🐍",
+    "name": "snake",
+    "category": "animals"
+  },
+  {
+    "char": "🦎",
+    "name": "lizard",
+    "category": "animals"
+  },
+  {
+    "char": "🦖",
+    "name": "T-Rex",
+    "category": "animals"
+  },
+  {
+    "char": "🐙",
+    "name": "octopus",
+    "category": "animals"
+  },
+  {
+    "char": "🦑",
+    "name": "squid",
+    "category": "animals"
+  },
+  {
+    "char": "🦐",
+    "name": "shrimp",
+    "category": "animals"
+  },
+  {
+    "char": "🦞",
+    "name": "lobster",
+    "category": "animals"
+  },
+  {
+    "char": "🦀",
+    "name": "crab",
+    "category": "animals"
+  },
+  {
+    "char": "🍏",
+    "name": "green apple",
+    "category": "food"
+  },
+  {
+    "char": "🍎",
+    "name": "red apple",
+    "category": "food"
+  },
+  {
+    "char": "🍐",
+    "name": "pear",
+    "category": "food"
+  },
+  {
+    "char": "🍊",
+    "name": "tangerine",
+    "category": "food"
+  },
+  {
+    "char": "🍋",
+    "name": "lemon",
+    "category": "food"
+  },
+  {
+    "char": "🍌",
+    "name": "banana",
+    "category": "food"
+  },
+  {
+    "char": "🍉",
+    "name": "watermelon",
+    "category": "food"
+  },
+  {
+    "char": "🍇",
+    "name": "grapes",
+    "category": "food"
+  },
+  {
+    "char": "🍓",
+    "name": "strawberry",
+    "category": "food"
+  },
+  {
+    "char": "🫐",
+    "name": "blueberries",
+    "category": "food"
+  },
+  {
+    "char": "🍈",
+    "name": "melon",
+    "category": "food"
+  },
+  {
+    "char": "🍒",
+    "name": "cherries",
+    "category": "food"
+  },
+  {
+    "char": "🍑",
+    "name": "peach",
+    "category": "food"
+  },
+  {
+    "char": "🥭",
+    "name": "mango",
+    "category": "food"
+  },
+  {
+    "char": "🍍",
+    "name": "pineapple",
+    "category": "food"
+  },
+  {
+    "char": "🥥",
+    "name": "coconut",
+    "category": "food"
+  },
+  {
+    "char": "🥝",
+    "name": "kiwi fruit",
+    "category": "food"
+  },
+  {
+    "char": "🍅",
+    "name": "tomato",
+    "category": "food"
+  },
+  {
+    "char": "🥑",
+    "name": "avocado",
+    "category": "food"
+  },
+  {
+    "char": "🍆",
+    "name": "eggplant",
+    "category": "food"
+  },
+  {
+    "char": "🥔",
+    "name": "potato",
+    "category": "food"
+  },
+  {
+    "char": "🥕",
+    "name": "carrot",
+    "category": "food"
+  },
+  {
+    "char": "🌽",
+    "name": "ear of corn",
+    "category": "food"
+  },
+  {
+    "char": "🌶️",
+    "name": "hot pepper",
+    "category": "food"
+  },
+  {
+    "char": "🥒",
+    "name": "cucumber",
+    "category": "food"
+  },
+  {
+    "char": "🥬",
+    "name": "leafy green",
+    "category": "food"
+  },
+  {
+    "char": "🥦",
+    "name": "broccoli",
+    "category": "food"
+  },
+  {
+    "char": "🧄",
+    "name": "garlic",
+    "category": "food"
+  },
+  {
+    "char": "🧅",
+    "name": "onion",
+    "category": "food"
+  },
+  {
+    "char": "🍄",
+    "name": "mushroom",
+    "category": "food"
+  },
+  {
+    "char": "🥜",
+    "name": "peanuts",
+    "category": "food"
+  },
+  {
+    "char": "🌰",
+    "name": "chestnut",
+    "category": "food"
+  },
+  {
+    "char": "🍞",
+    "name": "bread",
+    "category": "food"
+  },
+  {
+    "char": "🥐",
+    "name": "croissant",
+    "category": "food"
+  },
+  {
+    "char": "🥖",
+    "name": "baguette bread",
+    "category": "food"
+  },
+  {
+    "char": "🥨",
+    "name": "pretzel",
+    "category": "food"
+  },
+  {
+    "char": "🥯",
+    "name": "bagel",
+    "category": "food"
+  },
+  {
+    "char": "🥞",
+    "name": "pancakes",
+    "category": "food"
+  },
+  {
+    "char": "🧇",
+    "name": "waffle",
+    "category": "food"
+  },
+  {
+    "char": "🧀",
+    "name": "cheese wedge",
+    "category": "food"
+  },
+  {
+    "char": "🍖",
+    "name": "meat on bone",
+    "category": "food"
+  },
+  {
+    "char": "🍗",
+    "name": "poultry leg",
+    "category": "food"
+  },
+  {
+    "char": "🥩",
+    "name": "cut of meat",
+    "category": "food"
+  },
+  {
+    "char": "🥓",
+    "name": "bacon",
+    "category": "food"
+  },
+  {
+    "char": "🍔",
+    "name": "hamburger",
+    "category": "food"
+  },
+  {
+    "char": "🍟",
+    "name": "french fries",
+    "category": "food"
+  },
+  {
+    "char": "🍕",
+    "name": "pizza",
+    "category": "food"
+  },
+  {
+    "char": "🌭",
+    "name": "hot dog",
+    "category": "food"
+  },
+  {
+    "char": "🥪",
+    "name": "sandwich",
+    "category": "food"
+  },
+  {
+    "char": "🌮",
+    "name": "taco",
+    "category": "food"
+  },
+  {
+    "char": "⚽",
+    "name": "soccer ball",
+    "category": "activities"
+  },
+  {
+    "char": "🏀",
+    "name": "basketball",
+    "category": "activities"
+  },
+  {
+    "char": "🏈",
+    "name": "american football",
+    "category": "activities"
+  },
+  {
+    "char": "⚾",
+    "name": "baseball",
+    "category": "activities"
+  },
+  {
+    "char": "🥎",
+    "name": "softball",
+    "category": "activities"
+  },
+  {
+    "char": "🎾",
+    "name": "tennis",
+    "category": "activities"
+  },
+  {
+    "char": "🏐",
+    "name": "volleyball",
+    "category": "activities"
+  },
+  {
+    "char": "🏉",
+    "name": "rugby football",
+    "category": "activities"
+  },
+  {
+    "char": "🥏",
+    "name": "flying disc",
+    "category": "activities"
+  },
+  {
+    "char": "🎱",
+    "name": "pool 8 ball",
+    "category": "activities"
+  },
+  {
+    "char": "🪀",
+    "name": "yo-yo",
+    "category": "activities"
+  },
+  {
+    "char": "🏓",
+    "name": "ping pong",
+    "category": "activities"
+  },
+  {
+    "char": "🏸",
+    "name": "badminton",
+    "category": "activities"
+  },
+  {
+    "char": "🏒",
+    "name": "ice hockey",
+    "category": "activities"
+  },
+  {
+    "char": "🏑",
+    "name": "field hockey",
+    "category": "activities"
+  },
+  {
+    "char": "🥍",
+    "name": "lacrosse",
+    "category": "activities"
+  },
+  {
+    "char": "🏏",
+    "name": "cricket game",
+    "category": "activities"
+  },
+  {
+    "char": "🥅",
+    "name": "goal net",
+    "category": "activities"
+  },
+  {
+    "char": "⛳",
+    "name": "flag in hole",
+    "category": "activities"
+  },
+  {
+    "char": "🪁",
+    "name": "kite",
+    "category": "activities"
+  },
+  {
+    "char": "🏹",
+    "name": "bow and arrow",
+    "category": "activities"
+  },
+  {
+    "char": "🎣",
+    "name": "fishing pole",
+    "category": "activities"
+  },
+  {
+    "char": "🤿",
+    "name": "diving mask",
+    "category": "activities"
+  },
+  {
+    "char": "🥊",
+    "name": "boxing glove",
+    "category": "activities"
+  },
+  {
+    "char": "🥋",
+    "name": "martial arts uniform",
+    "category": "activities"
+  },
+  {
+    "char": "🛹",
+    "name": "skateboard",
+    "category": "activities"
+  },
+  {
+    "char": "🛼",
+    "name": "roller skate",
+    "category": "activities"
+  },
+  {
+    "char": "🛷",
+    "name": "sled",
+    "category": "activities"
+  },
+  {
+    "char": "⛸️",
+    "name": "ice skate",
+    "category": "activities"
+  },
+  {
+    "char": "🎿",
+    "name": "skis",
+    "category": "activities"
+  },
+  {
+    "char": "🏂",
+    "name": "snowboarder",
+    "category": "activities"
+  },
+  {
+    "char": "🏋️",
+    "name": "person lifting weights",
+    "category": "activities"
+  },
+  {
+    "char": "🤺",
+    "name": "person fencing",
+    "category": "activities"
+  },
+  {
+    "char": "🤼",
+    "name": "people wrestling",
+    "category": "activities"
+  },
+  {
+    "char": "🤸",
+    "name": "person cartwheeling",
+    "category": "activities"
+  },
+  {
+    "char": "🧗",
+    "name": "person climbing",
+    "category": "activities"
+  },
+  {
+    "char": "🧘",
+    "name": "person in lotus position",
+    "category": "activities"
+  },
+  {
+    "char": "🎯",
+    "name": "bullseye",
+    "category": "activities"
+  },
+  {
+    "char": "🎮",
+    "name": "video game",
+    "category": "activities"
+  },
+  {
+    "char": "🕹️",
+    "name": "joystick",
+    "category": "activities"
+  },
+  {
+    "char": "🎲",
+    "name": "game die",
+    "category": "activities"
+  },
+  {
+    "char": "🧩",
+    "name": "puzzle piece",
+    "category": "activities"
+  },
+  {
+    "char": "🎨",
+    "name": "artist palette",
+    "category": "activities"
+  },
+  {
+    "char": "🎭",
+    "name": "performing arts",
+    "category": "activities"
+  },
+  {
+    "char": "🎪",
+    "name": "circus tent",
+    "category": "activities"
+  },
+  {
+    "char": "🎤",
+    "name": "microphone",
+    "category": "activities"
+  },
+  {
+    "char": "🎧",
+    "name": "headphone",
+    "category": "activities"
+  },
+  {
+    "char": "🎼",
+    "name": "musical score",
+    "category": "activities"
+  },
+  {
+    "char": "🎹",
+    "name": "musical keyboard",
+    "category": "activities"
+  },
+  {
+    "char": "🥁",
+    "name": "drum",
+    "category": "activities"
+  },
+  {
+    "char": "🚗",
+    "name": "automobile",
+    "category": "travel"
+  },
+  {
+    "char": "🚕",
+    "name": "taxi",
+    "category": "travel"
+  },
+  {
+    "char": "🚙",
+    "name": "sport utility vehicle",
+    "category": "travel"
+  },
+  {
+    "char": "🚌",
+    "name": "bus",
+    "category": "travel"
+  },
+  {
+    "char": "🚎",
+    "name": "trolleybus",
+    "category": "travel"
+  },
+  {
+    "char": "🏎️",
+    "name": "racing car",
+    "category": "travel"
+  },
+  {
+    "char": "🚓",
+    "name": "police car",
+    "category": "travel"
+  },
+  {
+    "char": "🚑",
+    "name": "ambulance",
+    "category": "travel"
+  },
+  {
+    "char": "🚒",
+    "name": "fire engine",
+    "category": "travel"
+  },
+  {
+    "char": "🚐",
+    "name": "minibus",
+    "category": "travel"
+  },
+  {
+    "char": "🛻",
+    "name": "pickup truck",
+    "category": "travel"
+  },
+  {
+    "char": "🚚",
+    "name": "delivery truck",
+    "category": "travel"
+  },
+  {
+    "char": "🚛",
+    "name": "articulated lorry",
+    "category": "travel"
+  },
+  {
+    "char": "🚜",
+    "name": "tractor",
+    "category": "travel"
+  },
+  {
+    "char": "🛴",
+    "name": "kick scooter",
+    "category": "travel"
+  },
+  {
+    "char": "🚲",
+    "name": "bicycle",
+    "category": "travel"
+  },
+  {
+    "char": "🛵",
+    "name": "motor scooter",
+    "category": "travel"
+  },
+  {
+    "char": "🏍️",
+    "name": "motorcycle",
+    "category": "travel"
+  },
+  {
+    "char": "🚨",
+    "name": "police car light",
+    "category": "travel"
+  },
+  {
+    "char": "🚥",
+    "name": "horizontal traffic light",
+    "category": "travel"
+  },
+  {
+    "char": "🚦",
+    "name": "vertical traffic light",
+    "category": "travel"
+  },
+  {
+    "char": "🛑",
+    "name": "stop sign",
+    "category": "travel"
+  },
+  {
+    "char": "⛽",
+    "name": "fuel pump",
+    "category": "travel"
+  },
+  {
+    "char": "🗺️",
+    "name": "world map",
+    "category": "travel"
+  },
+  {
+    "char": "🗿",
+    "name": "moai",
+    "category": "travel"
+  },
+  {
+    "char": "🗽",
+    "name": "Statue of Liberty",
+    "category": "travel"
+  },
+  {
+    "char": "🗼",
+    "name": "Tokyo tower",
+    "category": "travel"
+  },
+  {
+    "char": "🏰",
+    "name": "castle",
+    "category": "travel"
+  },
+  {
+    "char": "🏟️",
+    "name": "stadium",
+    "category": "travel"
+  },
+  {
+    "char": "🎡",
+    "name": "ferris wheel",
+    "category": "travel"
+  },
+  {
+    "char": "🎢",
+    "name": "roller coaster",
+    "category": "travel"
+  },
+  {
+    "char": "🎠",
+    "name": "carousel horse",
+    "category": "travel"
+  },
+  {
+    "char": "⛲",
+    "name": "fountain",
+    "category": "travel"
+  },
+  {
+    "char": "🏖️",
+    "name": "beach with umbrella",
+    "category": "travel"
+  },
+  {
+    "char": "🏝️",
+    "name": "desert island",
+    "category": "travel"
+  },
+  {
+    "char": "🏜️",
+    "name": "desert",
+    "category": "travel"
+  },
+  {
+    "char": "🌋",
+    "name": "volcano",
+    "category": "travel"
+  },
+  {
+    "char": "⛰️",
+    "name": "mountain",
+    "category": "travel"
+  },
+  {
+    "char": "🏔️",
+    "name": "snow-capped mountain",
+    "category": "travel"
+  },
+  {
+    "char": "🏕️",
+    "name": "camping",
+    "category": "travel"
+  },
+  {
+    "char": "⛺",
+    "name": "tent",
+    "category": "travel"
+  },
+  {
+    "char": "🏠",
+    "name": "house",
+    "category": "travel"
+  },
+  {
+    "char": "🏡",
+    "name": "house with garden",
+    "category": "travel"
+  },
+  {
+    "char": "🏢",
+    "name": "office building",
+    "category": "travel"
+  },
+  {
+    "char": "✈️",
+    "name": "airplane",
+    "category": "travel"
+  },
+  {
+    "char": "🚀",
+    "name": "rocket",
+    "category": "travel"
+  },
+  {
+    "char": "🛸",
+    "name": "flying saucer",
+    "category": "travel"
+  },
+  {
+    "char": "🚁",
+    "name": "helicopter",
+    "category": "travel"
+  },
+  {
+    "char": "⛵",
+    "name": "sailboat",
+    "category": "travel"
+  },
+  {
+    "char": "🚢",
+    "name": "ship",
+    "category": "travel"
+  },
+  {
+    "char": "⌚",
+    "name": "watch",
+    "category": "objects"
+  },
+  {
+    "char": "📱",
+    "name": "mobile phone",
+    "category": "objects"
+  },
+  {
+    "char": "📲",
+    "name": "mobile phone with arrow",
+    "category": "objects"
+  },
+  {
+    "char": "💻",
+    "name": "laptop",
+    "category": "objects"
+  },
+  {
+    "char": "⌨️",
+    "name": "keyboard",
+    "category": "objects"
+  },
+  {
+    "char": "🖥️",
+    "name": "desktop computer",
+    "category": "objects"
+  },
+  {
+    "char": "🖨️",
+    "name": "printer",
+    "category": "objects"
+  },
+  {
+    "char": "🖱️",
+    "name": "computer mouse",
+    "category": "objects"
+  },
+  {
+    "char": "💾",
+    "name": "floppy disk",
+    "category": "objects"
+  },
+  {
+    "char": "💿",
+    "name": "optical disk",
+    "category": "objects"
+  },
+  {
+    "char": "📀",
+    "name": "dvd",
+    "category": "objects"
+  },
+  {
+    "char": "📷",
+    "name": "camera",
+    "category": "objects"
+  },
+  {
+    "char": "📸",
+    "name": "camera with flash",
+    "category": "objects"
+  },
+  {
+    "char": "📹",
+    "name": "video camera",
+    "category": "objects"
+  },
+  {
+    "char": "🎥",
+    "name": "movie camera",
+    "category": "objects"
+  },
+  {
+    "char": "📽️",
+    "name": "film projector",
+    "category": "objects"
+  },
+  {
+    "char": "📞",
+    "name": "telephone receiver",
+    "category": "objects"
+  },
+  {
+    "char": "☎️",
+    "name": "telephone",
+    "category": "objects"
+  },
+  {
+    "char": "📺",
+    "name": "television",
+    "category": "objects"
+  },
+  {
+    "char": "📻",
+    "name": "radio",
+    "category": "objects"
+  },
+  {
+    "char": "🎙️",
+    "name": "studio microphone",
+    "category": "objects"
+  },
+  {
+    "char": "⏱️",
+    "name": "stopwatch",
+    "category": "objects"
+  },
+  {
+    "char": "⏲️",
+    "name": "timer clock",
+    "category": "objects"
+  },
+  {
+    "char": "⏰",
+    "name": "alarm clock",
+    "category": "objects"
+  },
+  {
+    "char": "🕰️",
+    "name": "mantelpiece clock",
+    "category": "objects"
+  },
+  {
+    "char": "⌛",
+    "name": "hourglass done",
+    "category": "objects"
+  },
+  {
+    "char": "⏳",
+    "name": "hourglass not done",
+    "category": "objects"
+  },
+  {
+    "char": "📡",
+    "name": "satellite antenna",
+    "category": "objects"
+  },
+  {
+    "char": "🔋",
+    "name": "battery",
+    "category": "objects"
+  },
+  {
+    "char": "🪫",
+    "name": "low battery",
+    "category": "objects"
+  },
+  {
+    "char": "🔌",
+    "name": "electric plug",
+    "category": "objects"
+  },
+  {
+    "char": "💡",
+    "name": "light bulb",
+    "category": "objects"
+  },
+  {
+    "char": "🔦",
+    "name": "flashlight",
+    "category": "objects"
+  },
+  {
+    "char": "🕯️",
+    "name": "candle",
+    "category": "objects"
+  },
+  {
+    "char": "🧯",
+    "name": "fire extinguisher",
+    "category": "objects"
+  },
+  {
+    "char": "💸",
+    "name": "money with wings",
+    "category": "objects"
+  },
+  {
+    "char": "💵",
+    "name": "dollar banknote",
+    "category": "objects"
+  },
+  {
+    "char": "🪙",
+    "name": "coin",
+    "category": "objects"
+  },
+  {
+    "char": "💰",
+    "name": "money bag",
+    "category": "objects"
+  },
+  {
+    "char": "💳",
+    "name": "credit card",
+    "category": "objects"
+  },
+  {
+    "char": "💎",
+    "name": "gem stone",
+    "category": "objects"
+  },
+  {
+    "char": "⚖️",
+    "name": "balance scale",
+    "category": "objects"
+  },
+  {
+    "char": "🧰",
+    "name": "toolbox",
+    "category": "objects"
+  },
+  {
+    "char": "🔧",
+    "name": "wrench",
+    "category": "objects"
+  },
+  {
+    "char": "🔨",
+    "name": "hammer",
+    "category": "objects"
+  },
+  {
+    "char": "⚒️",
+    "name": "hammer and pick",
+    "category": "objects"
+  },
+  {
+    "char": "🛠️",
+    "name": "hammer and wrench",
+    "category": "objects"
+  },
+  {
+    "char": "⛏️",
+    "name": "pick",
+    "category": "objects"
+  },
+  {
+    "char": "⚙️",
+    "name": "gear",
+    "category": "objects"
+  },
+  {
+    "char": "📦",
+    "name": "package",
+    "category": "objects"
+  },
+  {
+    "char": "❤️",
+    "name": "red heart",
+    "category": "symbols"
+  },
+  {
+    "char": "🧡",
+    "name": "orange heart",
+    "category": "symbols"
+  },
+  {
+    "char": "💛",
+    "name": "yellow heart",
+    "category": "symbols"
+  },
+  {
+    "char": "💚",
+    "name": "green heart",
+    "category": "symbols"
+  },
+  {
+    "char": "💙",
+    "name": "blue heart",
+    "category": "symbols"
+  },
+  {
+    "char": "💜",
+    "name": "purple heart",
+    "category": "symbols"
+  },
+  {
+    "char": "🖤",
+    "name": "black heart",
+    "category": "symbols"
+  },
+  {
+    "char": "🤍",
+    "name": "white heart",
+    "category": "symbols"
+  },
+  {
+    "char": "💔",
+    "name": "broken heart",
+    "category": "symbols"
+  },
+  {
+    "char": "❣️",
+    "name": "heart exclamation",
+    "category": "symbols"
+  },
+  {
+    "char": "💕",
+    "name": "two hearts",
+    "category": "symbols"
+  },
+  {
+    "char": "💞",
+    "name": "revolving hearts",
+    "category": "symbols"
+  },
+  {
+    "char": "✨",
+    "name": "sparkles",
+    "category": "symbols"
+  },
+  {
+    "char": "⭐",
+    "name": "star",
+    "category": "symbols"
+  },
+  {
+    "char": "🌟",
+    "name": "glowing star",
+    "category": "symbols"
+  },
+  {
+    "char": "💫",
+    "name": "dizzy",
+    "category": "symbols"
+  },
+  {
+    "char": "💥",
+    "name": "collision",
+    "category": "symbols"
+  },
+  {
+    "char": "🔥",
+    "name": "fire",
+    "category": "symbols"
+  },
+  {
+    "char": "⚡",
+    "name": "high voltage",
+    "category": "symbols"
+  },
+  {
+    "char": "🌈",
+    "name": "rainbow",
+    "category": "symbols"
+  },
+  {
+    "char": "☀️",
+    "name": "sun",
+    "category": "symbols"
+  },
+  {
+    "char": "🌙",
+    "name": "crescent moon",
+    "category": "symbols"
+  },
+  {
+    "char": "☁️",
+    "name": "cloud",
+    "category": "symbols"
+  },
+  {
+    "char": "❄️",
+    "name": "snowflake",
+    "category": "symbols"
+  },
+  {
+    "char": "💧",
+    "name": "droplet",
+    "category": "symbols"
+  },
+  {
+    "char": "💤",
+    "name": "zzz",
+    "category": "symbols"
+  },
+  {
+    "char": "🎵",
+    "name": "musical note",
+    "category": "symbols"
+  },
+  {
+    "char": "🎶",
+    "name": "musical notes",
+    "category": "symbols"
+  },
+  {
+    "char": "🔔",
+    "name": "bell",
+    "category": "symbols"
+  },
+  {
+    "char": "✅",
+    "name": "check mark button",
+    "category": "symbols"
+  },
+  {
+    "char": "✔️",
+    "name": "check mark",
+    "category": "symbols"
+  },
+  {
+    "char": "❌",
+    "name": "cross mark",
+    "category": "symbols"
+  },
+  {
+    "char": "❓",
+    "name": "red question mark",
+    "category": "symbols"
+  },
+  {
+    "char": "❗",
+    "name": "red exclamation mark",
+    "category": "symbols"
+  },
+  {
+    "char": "⚠️",
+    "name": "warning",
+    "category": "symbols"
+  },
+  {
+    "char": "⛔",
+    "name": "no entry",
+    "category": "symbols"
+  },
+  {
+    "char": "🚫",
+    "name": "prohibited",
+    "category": "symbols"
+  },
+  {
+    "char": "💯",
+    "name": "hundred points",
+    "category": "symbols"
+  },
+  {
+    "char": "▶️",
+    "name": "play button",
+    "category": "symbols"
+  },
+  {
+    "char": "⏸️",
+    "name": "pause button",
+    "category": "symbols"
+  },
+  {
+    "char": "←",
+    "name": "left arrow",
+    "category": "symbols"
+  },
+  {
+    "char": "→",
+    "name": "right arrow",
+    "category": "symbols"
+  },
+  {
+    "char": "↑",
+    "name": "up arrow",
+    "category": "symbols"
+  },
+  {
+    "char": "↓",
+    "name": "down arrow",
+    "category": "symbols"
+  },
+  {
+    "char": "↔",
+    "name": "left right arrow",
+    "category": "symbols"
+  },
+  {
+    "char": "↕",
+    "name": "up down arrow",
+    "category": "symbols"
+  },
+  {
+    "char": "↖",
+    "name": "up left arrow",
+    "category": "symbols"
+  },
+  {
+    "char": "↗",
+    "name": "up right arrow",
+    "category": "symbols"
+  },
+  {
+    "char": "↘",
+    "name": "down right arrow",
+    "category": "symbols"
+  },
+  {
+    "char": "↙",
+    "name": "down left arrow",
+    "category": "symbols"
+  },
+  {
+    "char": "↺",
+    "name": "counterclockwise open circle arrow",
+    "category": "symbols"
+  },
+  {
+    "char": "↻",
+    "name": "clockwise open circle arrow",
+    "category": "symbols"
+  },
+  {
+    "char": "±",
+    "name": "plus-minus sign",
+    "category": "symbols"
+  },
+  {
+    "char": "×",
+    "name": "multiplication sign",
+    "category": "symbols"
+  },
+  {
+    "char": "÷",
+    "name": "division sign",
+    "category": "symbols"
+  },
+  {
+    "char": "≠",
+    "name": "not equal to",
+    "category": "symbols"
+  },
+  {
+    "char": "≈",
+    "name": "almost equal to",
+    "category": "symbols"
+  },
+  {
+    "char": "≤",
+    "name": "less-than or equal to",
+    "category": "symbols"
+  },
+  {
+    "char": "≥",
+    "name": "greater-than or equal to",
+    "category": "symbols"
+  },
+  {
+    "char": "∞",
+    "name": "infinity",
+    "category": "symbols"
+  },
+  {
+    "char": "√",
+    "name": "square root",
+    "category": "symbols"
+  },
+  {
+    "char": "∑",
+    "name": "n-ary summation",
+    "category": "symbols"
+  },
+  {
+    "char": "π",
+    "name": "pi",
+    "category": "symbols"
+  },
+  {
+    "char": "∆",
+    "name": "increment delta",
+    "category": "symbols"
+  },
+  {
+    "char": "$",
+    "name": "dollar sign",
+    "category": "symbols"
+  },
+  {
+    "char": "€",
+    "name": "euro sign",
+    "category": "symbols"
+  },
+  {
+    "char": "£",
+    "name": "pound sign",
+    "category": "symbols"
+  },
+  {
+    "char": "¥",
+    "name": "yen sign",
+    "category": "symbols"
+  },
+  {
+    "char": "₹",
+    "name": "indian rupee sign",
+    "category": "symbols"
+  },
+  {
+    "char": "₿",
+    "name": "bitcoin sign",
+    "category": "symbols"
+  },
+  {
+    "char": "─",
+    "name": "box drawings light horizontal",
+    "category": "symbols"
+  },
+  {
+    "char": "│",
+    "name": "box drawings light vertical",
+    "category": "symbols"
+  },
+  {
+    "char": "┌",
+    "name": "box drawings light down and right",
+    "category": "symbols"
+  },
+  {
+    "char": "┐",
+    "name": "box drawings light down and left",
+    "category": "symbols"
+  },
+  {
+    "char": "└",
+    "name": "box drawings light up and right",
+    "category": "symbols"
+  },
+  {
+    "char": "┘",
+    "name": "box drawings light up and left",
+    "category": "symbols"
+  },
+  {
+    "char": "├",
+    "name": "box drawings light vertical and right",
+    "category": "symbols"
+  },
+  {
+    "char": "┤",
+    "name": "box drawings light vertical and left",
+    "category": "symbols"
+  },
+  {
+    "char": "┬",
+    "name": "box drawings light down and horizontal",
+    "category": "symbols"
+  },
+  {
+    "char": "┴",
+    "name": "box drawings light up and horizontal",
+    "category": "symbols"
+  },
+  {
+    "char": "┼",
+    "name": "box drawings light vertical and horizontal",
+    "category": "symbols"
+  },
+  {
+    "char": "═",
+    "name": "box drawings double horizontal",
+    "category": "symbols"
+  },
+  {
+    "char": "║",
+    "name": "box drawings double vertical",
+    "category": "symbols"
+  },
+  {
+    "char": "╔",
+    "name": "box drawings double down and right",
+    "category": "symbols"
+  },
+  {
+    "char": "╗",
+    "name": "box drawings double down and left",
+    "category": "symbols"
+  },
+  {
+    "char": "╚",
+    "name": "box drawings double up and right",
+    "category": "symbols"
+  },
+  {
+    "char": "╝",
+    "name": "box drawings double up and left",
+    "category": "symbols"
+  },
+  {
+    "char": "•",
+    "name": "bullet",
+    "category": "symbols"
+  },
+  {
+    "char": "◆",
+    "name": "black diamond",
+    "category": "symbols"
+  },
+  {
+    "char": "■",
+    "name": "black square",
+    "category": "symbols"
+  },
+  {
+    "char": "▲",
+    "name": "black up-pointing triangle",
+    "category": "symbols"
+  },
+  {
+    "char": "▼",
+    "name": "black down-pointing triangle",
+    "category": "symbols"
+  },
+  {
+    "char": "★",
+    "name": "black star symbol",
+    "category": "symbols"
+  },
+  {
+    "char": "🥺",
+    "name": "pleading face",
+    "category": "smileys"
+  },
+  {
+    "char": "😭",
+    "name": "loudly crying face",
+    "category": "smileys"
+  },
+  {
+    "char": "🎉",
+    "name": "party popper",
+    "category": "activities"
+  },
+  {
+    "char": "☕",
+    "name": "hot beverage",
+    "category": "food"
+  }
+]

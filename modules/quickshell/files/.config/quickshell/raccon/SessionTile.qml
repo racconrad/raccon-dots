@@ -1,6 +1,7 @@
 import QtQuick
+import QtQuick.Controls as Controls
 
-// Coloured session action with its own silhouette; lifts and tilts on hover, pulses once armed.
+// Flat action tile in the bar style: neutral at rest, the tone colour appears on hover, selection and arming.
 Item {
   id: root
 
@@ -10,65 +11,89 @@ Item {
   property bool danger: false
   property bool armed: false
   property bool iconOnly: false
-  // 0 pill or circle, 1 leaf, 2 mirrored leaf, 3 big blob
+  // Full-width row: icon and label side by side, left aligned, for vertical lists.
+  property bool horizontal: false
+  property bool selected: false
+  // Kept so existing callers still compile; the flat style has a single silhouette.
   property int shape: 0
+  property string iconFont: Theme.fontMono
   signal triggered
 
   readonly property bool hovered: area.containsMouse
-  readonly property var colors: Theme.tone(armed && danger ? "error" : tone)
-  readonly property real big: Math.min(width, height) * 0.4
-  readonly property real small: shape === 0 ? Math.min(width, height) / 2 : 10
-  readonly property real tl: shape === 1 || shape === 3 ? big : small
-  readonly property real br: tl
-  readonly property real tr: shape === 2 ? big : small
-  readonly property real bl: tr
+  readonly property bool lit: hovered || selected || armed || activeFocus
 
-  Rectangle {
-    antialiasing: true
-    x: root.hovered ? 8 : 5; y: root.hovered ? 8 : 5
-    width: parent.width; height: parent.height
-    color: root.colors.shadow
-    topLeftRadius: root.tl; bottomRightRadius: root.br; topRightRadius: root.tr; bottomLeftRadius: root.bl
-    Behavior on x { enabled: Theme.animations; NumberAnimation { duration: 260 } }
-    Behavior on y { enabled: Theme.animations; NumberAnimation { duration: 260 } }
-  }
+  activeFocusOnTab: true
+  Keys.onReturnPressed: event => { if (!event.isAutoRepeat) triggered(); }
+  Keys.onEnterPressed: event => { if (!event.isAutoRepeat) triggered(); }
+  Keys.onSpacePressed: event => { if (!event.isAutoRepeat) triggered(); }
+  Accessible.name: title
+  Controls.ToolTip.visible: hovered && title.length > 0
+  Controls.ToolTip.text: title
+  Controls.ToolTip.delay: 400
+  readonly property var colors: Theme.tone(armed && danger ? "error" : tone)
 
   Rectangle {
     id: body
     antialiasing: true
-    x: root.hovered ? -3 : 0; y: root.hovered ? -3 : 0
-    width: parent.width; height: parent.height
-    color: root.colors.bg
-    topLeftRadius: root.tl; bottomRightRadius: root.br; topRightRadius: root.tr; bottomLeftRadius: root.bl
-    rotation: root.hovered ? (root.shape === 2 ? 3 : -3) : 0
-    Behavior on x { enabled: Theme.animations; NumberAnimation { duration: 260; easing.type: Easing.OutBack } }
-    Behavior on y { enabled: Theme.animations; NumberAnimation { duration: 260; easing.type: Easing.OutBack } }
-    Behavior on rotation { enabled: Theme.animations; NumberAnimation { duration: 320; easing.type: Easing.OutBack } }
-    Behavior on color { enabled: Theme.animations; ColorAnimation { duration: 260 } }
+    anchors.fill: parent
+    radius: root.iconOnly ? height / 2 : 14
+    color: root.lit ? root.colors.bg : Theme.surface_container_highest
+    scale: area.pressed ? 0.97 : (root.hovered ? 1.03 : 1)
+    Behavior on color { enabled: Theme.animations; ColorAnimation { duration: Theme.motionBase } }
+    Behavior on scale { enabled: Theme.animations; NumberAnimation { duration: 260; easing.type: Easing.OutBack; easing.overshoot: 1.5 } }
 
-    SequentialAnimation on scale {
-      running: root.armed && Theme.animations; loops: Animation.Infinite
-      NumberAnimation { to: 1.05; duration: 520; easing.type: Easing.InOutSine }
-      NumberAnimation { to: 1.0; duration: 520; easing.type: Easing.InOutSine }
-      onRunningChanged: if (!running) body.scale = 1
+    Rectangle {
+      anchors.fill: parent; color: "transparent"; antialiasing: true
+      radius: parent.radius
+      visible: root.activeFocus
+      border.width: 2; border.color: Theme.primary
     }
 
-    Column {
-      anchors.centerIn: parent
-      spacing: 6
+    Grid {
+      x: root.horizontal ? 18 : (parent.width - width) / 2
+      anchors.verticalCenter: parent.verticalCenter
+      columns: root.horizontal ? 2 : 1
+      spacing: root.horizontal ? 14 : 8
+      horizontalItemAlignment: Grid.AlignHCenter
+      verticalItemAlignment: Grid.AlignVCenter
+      // Accent chip behind the icon keeps every tile coloured at rest.
+      Rectangle {
+        antialiasing: true
+        width: root.iconOnly ? 0 : (root.horizontal ? 34 : 44); height: width; radius: width / 2
+        visible: !root.iconOnly
+        color: root.lit ? Qt.alpha(root.colors.fg, 0.2) : root.colors.bg
+        Behavior on color { enabled: Theme.animations; ColorAnimation { duration: Theme.motionBase } }
+        Text {
+          anchors.centerIn: parent
+          text: root.armed ? "\uea61" : root.icon
+          color: root.colors.fg
+          font.family: root.armed ? Theme.iconFont : root.iconFont
+          font.pixelSize: root.horizontal ? 20 : 24
+          rotation: root.hovered ? 6 : 0
+          Behavior on rotation { enabled: Theme.animations; NumberAnimation { duration: 300; easing.type: Easing.OutBack; easing.overshoot: 1.5 } }
+        }
+      }
       Text {
-        anchors.horizontalCenter: parent.horizontalCenter
-        text: root.armed ? "󰄬" : root.icon
-        color: root.colors.fg
-        font.family: Theme.fontMono; font.pixelSize: root.iconOnly ? 18 : (root.shape === 3 ? 34 : 26)
+        visible: root.iconOnly
+        text: root.armed ? "\uea61" : root.icon
+        color: root.lit ? root.colors.fg : Theme.on_surface
+        font.family: root.armed ? Theme.iconFont : root.iconFont
+        font.pixelSize: 18
       }
       Text {
         visible: !root.iconOnly
-        anchors.horizontalCenter: parent.horizontalCenter
-        text: (root.armed ? "Confirm" : root.title).toUpperCase()
-        color: root.colors.fg
-        font { family: Theme.fontDisplay; pixelSize: 12; weight: Font.Bold }
+        text: root.horizontal ? (root.armed ? "Confirm " + root.title : root.title) : (root.armed ? "Confirm" : root.title)
+        color: root.lit ? root.colors.fg : Theme.on_surface
+        font { family: Theme.fontDisplay; pixelSize: root.horizontal ? 15 : 13; weight: Font.DemiBold }
       }
+    }
+
+    Text {
+      visible: root.horizontal && root.selected
+      anchors { right: parent.right; rightMargin: 18; verticalCenter: parent.verticalCenter }
+      text: "\uea61"
+      color: root.colors.fg
+      font.family: Theme.iconFont; font.pixelSize: 20
     }
   }
 

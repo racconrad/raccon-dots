@@ -1,6 +1,6 @@
 import QtQuick
 
-// Long paper search strip with 3px primary bar and blinking square caret.
+// Flat search pill with a primary outline on focus and a blinking square caret.
 Item {
   id: root
 
@@ -11,7 +11,7 @@ Item {
   signal edited(string value)
   signal accepted()
 
-  implicitHeight: 42
+  implicitHeight: 34
 
   function words(value) {
     const normalized = value.normalize("NFKD").toLowerCase().replace(/[\u0300-\u036f\u1ab0-\u1aff\u1dc0-\u1dff\u20d0-\u20ff\ufe20-\ufe2f]/g, "")
@@ -29,42 +29,27 @@ Item {
 
   Rectangle {
     antialiasing: true
-    x: root.focused ? 4 : 3
-    y: root.focused ? 4 : 3
-    width: parent.width
-    height: parent.height
-    radius: height / 2
-    color: root.focused ? Theme.tone("secondary").bg : Theme.surface_container_highest
-    Behavior on color { enabled: Theme.animations; ColorAnimation { duration: Theme.motionFast } }
-  }
-
-  Rectangle {
-    antialiasing: true
     id: box
-    x: root.focused ? -1 : 0
-    y: root.focused ? -1 : 0
-    width: parent.width
-    height: parent.height
+    anchors.fill: parent
     radius: height / 2
-    color: root.focused ? Theme.tone("primary").bg : Theme.surface_container_high
-    Behavior on color { enabled: Theme.animations; ColorAnimation { duration: Theme.motionFast } }
-    Behavior on x { enabled: Theme.animations; NumberAnimation { duration: Theme.motionFast } }
-    Behavior on y { enabled: Theme.animations; NumberAnimation { duration: Theme.motionFast } }
+    color: Theme.surface_container_highest
+    border.width: root.focused ? 2 : 0
+    border.color: Theme.primary
 
     Rectangle {
       id: badge
       antialiasing: true
       width: parent.height - 10; height: width; radius: width / 2
       anchors { left: parent.left; leftMargin: 5; verticalCenter: parent.verticalCenter }
-      color: root.focused ? Theme.primary : Theme.tone("tertiary").bg
+      color: root.focused ? Theme.primary : Theme.surface_container_high
       Behavior on color { enabled: Theme.animations; ColorAnimation { duration: Theme.motionFast } }
 
       Text {
         anchors.centerIn: parent
-        text: root.ascii ? ">_" : "󰍉"
-        color: root.focused ? Theme.on_primary : Theme.tone("tertiary").fg
-        font.family: Theme.fontMono
-        font.pixelSize: 15
+        text: root.ascii ? ">_" : "\ueb8e"
+        color: root.focused ? Theme.on_primary : Theme.on_surface_variant
+        font.family: root.ascii ? Theme.fontMono : Theme.iconFont
+        font.pixelSize: 16
       }
     }
 
@@ -74,8 +59,8 @@ Item {
       visible: input.text.length > 0
       width: 24; height: 24; radius: 12
       anchors { right: parent.right; rightMargin: 9; verticalCenter: parent.verticalCenter }
-      color: clearArea.containsMouse ? Theme.tone("error").bg : Theme.surface_container_highest
-      Text { anchors.centerIn: parent; text: "󰅖"; color: Theme.on_surface; font.family: Theme.fontMono; font.pixelSize: 12 }
+      color: clearArea.containsMouse ? Theme.tone("error").bg : Theme.surface_container_high
+      Text { anchors.centerIn: parent; text: "\uea77"; color: Theme.on_surface; font.family: Theme.iconFont; font.pixelSize: 14 }
       MouseArea {
         id: clearArea
         anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor

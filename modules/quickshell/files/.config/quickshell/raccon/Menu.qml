@@ -16,19 +16,22 @@ PanelWindow {
 
   function openPage(index) { body.openPage(index); }
 
-  anchors { bottom: true; left: true }
-  margins { left: 16; bottom: 74 }
-  implicitWidth: body.implicitWidth
-  implicitHeight: body.implicitHeight
+  // Full-screen and transparent so a click anywhere outside the menu dismisses it.
+  anchors { top: true; bottom: true; left: true; right: true }
   color: "transparent"
   exclusionMode: ExclusionMode.Ignore
   WlrLayershell.layer: WlrLayer.Overlay
   WlrLayershell.namespace: "raccon-menu"
   WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 
-  mask: Region {
-    Region { item: body.mainRegion }
-    Region { item: body.sideRegion }
+  MouseArea {
+    id: outside
+    anchors.fill: parent
+    acceptedButtons: Qt.AllButtons
+    onPressed: mouse => {
+      const hit = item => item.contains(item.mapFromItem(outside, mouse.x, mouse.y));
+      if (!hit(body.mainRegion) && !hit(body.sideRegion)) root.closeRequested();
+    }
   }
 
   MenuBackend {
@@ -38,7 +41,8 @@ PanelWindow {
 
   MenuBody {
     id: body
-    anchors.fill: parent
+    anchors { left: parent.left; bottom: parent.bottom; leftMargin: 16; bottomMargin: 74 }
+    width: implicitWidth; height: implicitHeight
     catalogue: backend.catalogue
     desktop: backend.desktop
     modes: backend.modes

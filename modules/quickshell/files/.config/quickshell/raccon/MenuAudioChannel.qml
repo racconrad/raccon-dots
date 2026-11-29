@@ -20,8 +20,15 @@ Column {
   signal deviceRequested(string token)
   signal volumeRequested(int percent)
   spacing: 6
+  readonly property real level: root.pendingValue >= 0 ? root.pendingValue : (root.device && root.device.volume !== undefined ? root.device.volume : 0)
+  readonly property bool muted: Boolean(root.device && root.device.mute)
 
   onTokenChanged: { sendVolume.stop(); releasePreview.stop(); pendingValue = -1; }
+
+  Text {
+    text: root.input ? "MICROPHONE" : "OUTPUT"
+    color: Theme.on_surface_variant; font { family: Theme.fontTag; pixelSize: 12; weight: 800; letterSpacing: 1 }
+  }
 
   RowLayout {
     width: root.width
@@ -29,8 +36,8 @@ Column {
 
     CutButton {
       id: mute
-      icon: root.input ? (root.device && root.device.mute ? "󰍭" : "󰍬") : (root.device && root.device.mute ? "󰝟" : "󰕾")
-      text: ""; tone: root.device && root.device.mute ? "error" : "paper"
+      icon: root.input ? (root.muted ? "󰍭" : "󰍬") : (root.muted ? "󰝟" : (root.level < 34 ? "󰕿" : (root.level < 67 ? "󰖀" : "󰕾")))
+      text: ""; tone: root.muted ? "error" : "paper"
       enabled: root.usable; onClicked: root.muteRequested(root.token)
     }
 
@@ -42,23 +49,27 @@ Column {
     }
 
     Text {
-      text: Math.round(volume.value) + "%"
-      color: Theme.on_surface; font { family: Theme.fontTag; pixelSize: 12; weight: 800 }
+      Layout.minimumWidth: 40; horizontalAlignment: Text.AlignRight
+      text: root.muted ? "MUTE" : Math.round(volume.value) + "%"
+      color: root.muted ? Theme.error : Theme.on_surface
+      font { family: Theme.fontDisplay; pixelSize: 17; weight: 800 }
     }
   }
 
   T.Slider {
     id: volume
-    width: root.width; height: 28; from: 0; to: 100; stepSize: 1
+    width: root.width; height: 30; from: 0; to: 100; stepSize: 1
+    wheelEnabled: true
+    activeFocusOnTab: true
     value: root.pendingValue >= 0 ? root.pendingValue : (root.device && root.device.volume !== undefined ? root.device.volume : 0)
     enabled: root.usable
     onMoved: { root.pendingValue = Math.round(value); sendVolume.restart(); releasePreview.restart(); }
 
     background: Rectangle {
       y: (volume.height - height) / 2
-      width: volume.availableWidth; height: 8; radius: Theme.radius
-      color: Theme.ink; border.width: 1; border.color: Theme.outline
-      Rectangle { width: parent.width * volume.visualPosition; height: parent.height; radius: Theme.radius; color: Theme.primary }
+      width: volume.availableWidth; height: 10; radius: 5
+      color: Theme.ink; border.width: volume.activeFocus ? 2 : 1; border.color: volume.activeFocus ? Theme.primary : Theme.outline
+      Rectangle { width: parent.width * volume.visualPosition; height: parent.height; radius: 5; color: root.muted ? Theme.outline_variant : (root.input ? Theme.tertiary : Theme.primary) }
     }
 
     handle: Rectangle {

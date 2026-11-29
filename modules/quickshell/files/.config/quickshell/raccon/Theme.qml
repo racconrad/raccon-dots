@@ -59,13 +59,19 @@ Singleton {
   readonly property int shadowOffset: 5
   readonly property int motionFast: 140
   readonly property int motionBase: 220
-  property bool animations: true
+  // Motion is part of the look: there is no switch to turn it off.
+  readonly property bool animations: true
   readonly property string fontDisplay: "Fira Sans Compressed"
   readonly property string fontMono: "JetBrainsMono Nerd Font"
   readonly property string fontTag: "FantasqueSansM Nerd Font Mono"
   // Near-black outline of every cut piece; the hard shadow uses shadowColor (an accent).
   readonly property color ink: Qt.darker(surface_container, 1.25)
   readonly property color shadowColor: primary_container
+
+  FontLoader { id: evaFont; source: "fonts/Eva-Icons.ttf" }
+  // Outline icon family shared with the bar.
+  readonly property string iconFont: evaFont.name || "Eva-Icons"
+  readonly property int panelRadius: 18
 
   function tone(name) {
     switch (name) {
@@ -98,19 +104,38 @@ Singleton {
     }
   }
 
+  // User preferences shared with the menu's Config page.
+  property bool avatarShown: true
+  property string avatarPath: ""
+  property var settings: ({})
+
+  function setting(key, value) {
+    const next = Object.assign({}, root.settings);
+    next[key] = value;
+    root.settings = next;
+    settingsFile.setText(JSON.stringify(next, null, 2) + "\n");
+  }
+
+  function applySettings(cfg) {
+    root.settings = cfg;
+    root.avatarShown = typeof cfg.avatar_shown === "boolean" ? cfg.avatar_shown : true;
+    root.avatarPath = typeof cfg.avatar_path === "string" ? cfg.avatar_path : "";
+  }
+
   FileView {
+    id: settingsFile
     path: Quickshell.env("HOME") + "/.config/raccon/config.json"
     watchChanges: true
+    atomicWrites: true
     onFileChanged: reload()
     onLoaded: {
       try {
-        const cfg = JSON.parse(text());
-        root.animations = typeof cfg.animations === "boolean" ? cfg.animations : true;
+        root.applySettings(JSON.parse(text()));
       } catch (_) {
-        root.animations = true;
+        root.applySettings({});
       }
     }
-    onLoadFailed: root.animations = true
+    onLoadFailed: root.applySettings({})
   }
 
   readonly property int motionSlap: 360

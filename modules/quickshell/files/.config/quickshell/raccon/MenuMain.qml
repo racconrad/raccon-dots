@@ -22,8 +22,13 @@ Item {
   signal editRequested(); signal closeRequested(); signal pageRequested(int page)
   signal searchEdited(string text); signal activated(var app); signal commandRequested(var args)
 
-  width: 560; height: 530
-  scale: 1.0; rotation: 0; transformOrigin: Item.BottomLeft
+  width: 468; height: 416
+
+  // Deploy: the panel rises into place. Offset and fade only, never a scale, so text is not stretched mid-animation.
+  property real unfold: Theme.animations ? 0 : 1
+  opacity: Math.min(1, unfold * 3)
+  // Grows out of the bar corner it opens from; uniform, so text stays undistorted.
+  transform: Scale { origin.x: 0; origin.y: root.height; xScale: 0.88 + 0.12 * root.unfold; yScale: xScale }
 
   function tileAt(index) { return home.tileAt(index); }
   function focusFirst() {
@@ -34,56 +39,28 @@ Item {
     return true;
   }
 
-  Component.onCompleted: if (Theme.animations) slapIn.start()
+  Component.onCompleted: if (Theme.animations) unfoldAnim.start()
+  NumberAnimation { id: unfoldAnim; target: root; property: "unfold"; to: 1; duration: 460; easing.type: Easing.OutBack; easing.overshoot: 1.5 }
 
-  ParallelAnimation {
-    id: slapIn
-    NumberAnimation { target: root; property: "scale"; from: 1.05; to: 1.0; duration: Theme.motionBase; easing.type: Easing.OutBack }
-    NumberAnimation { target: root; property: "rotation"; from: -1.5; to: 0; duration: Theme.motionBase; easing.type: Easing.OutQuad }
-  }
+  readonly property real sheetW: root.width - 10
+  readonly property real sheetH: root.height - 10
 
-  readonly property real sheetW: root.width - 12
-  readonly property real sheetH: root.height - 12
-
-  Backdrop { x: 0; y: 0; width: root.sheetW; height: root.sheetH; animated: false }
-  Rectangle { x: 10; y: 10; width: root.sheetW; height: root.sheetH; color: Theme.tone("tertiary").bg; radius: Theme.radius }
-
-  Rectangle {
-    antialiasing: true
+  Panel {
     id: frontSheet
-    x: 0; y: 0; width: root.sheetW; height: root.sheetH
-    color: Theme.tone("paper").bg; border.width: Theme.border; border.color: Theme.ink; radius: Theme.radius
-
-    Ridge {}
-
-    Zigzag {
-      anchors.bottom: parent.bottom
-      anchors.left: parent.left
-      anchors.right: parent.right
-      edge: "bottom"
-      depth: 8
-      color: Theme.tone("paper").bg
-    }
-
-    Tape {
-      striped: true
-      anchors.top: parent.top
-      anchors.left: parent.left
-      anchors.topMargin: -8
-      anchors.leftMargin: 20
-      tilt: -6
-    }
+    width: root.sheetW; height: root.sheetH
 
     ColumnLayout {
       id: content
-      anchors.fill: parent; anchors.margins: 14; spacing: 8
+      anchors.fill: parent; anchors.margins: 12; spacing: 6
 
       MenuHeader {
         Layout.fillWidth: true
         title: root.ascii ? "[ " + (root.desktop.user ?? "") + " ]" : (root.desktop.user ?? "")
-        avatar: root.desktop.has_avatar ? (root.desktop.avatar ?? "") : ""
+        avatar: Theme.avatarPath || (root.desktop.has_avatar ? (root.desktop.avatar ?? "") : "")
+        avatarShown: Theme.avatarShown; initial: (root.desktop.user ?? "?").charAt(0).toUpperCase()
         canEdit: root.page === 0; editing: root.editing
         onEditRequested: root.editRequested(); onCloseRequested: root.closeRequested()
+        onPageRequested: p => root.pageRequested(p)
       }
 
       MenuSearch {

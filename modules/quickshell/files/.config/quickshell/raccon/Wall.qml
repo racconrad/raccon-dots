@@ -44,7 +44,11 @@ PanelWindow {
   WlrLayershell.namespace: "raccon-wall"
   WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 
-  Component.onCompleted: store.refresh()
+  Component.onCompleted: {
+    store.refresh();
+    Quickshell.execDetached(["hyprctl", "dispatch", 'hl.dsp.focus({ workspace = "empty" })']);
+  }
+  Component.onDestruction: Quickshell.execDetached(["hyprctl", "dispatch", 'hl.dsp.focus({ workspace = "previous" })'])
 
   // Reveal a few posters at a time.
   Timer {
@@ -62,9 +66,17 @@ PanelWindow {
   Shortcut { sequence: "PgUp"; onActivated: root.scrollY -= 900 }
 
   // Bare wallpaper behind the posters; on pick the chosen one fades in as the new background.
-  Rectangle { anchors.fill: parent; color: Theme.surface }
+  // An animated wallpaper must keep playing, so no still covers it. Windows are moved out of the way instead:
+  // the wall opens on an empty workspace and returns on close. It latches, so switching section keeps the choice.
+  property bool liveBackground: Boolean(currentTile && currentTile.video)
+  onCurrentTileChanged: if (currentTile) liveBackground = currentTile.video === true
+  Rectangle {
+    anchors.fill: parent; color: Theme.surface
+    visible: !root.liveBackground
+  }
   Image {
     anchors.fill: parent
+    visible: !root.liveBackground
     source: root.stillOf(root.currentTile)
     asynchronous: true; fillMode: Image.PreserveAspectCrop; sourceSize.width: 1920
   }

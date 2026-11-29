@@ -62,7 +62,6 @@ PanelWindow {
       color: Theme.tone("paper").bg
       radius: 8; topLeftRadius: 22; bottomRightRadius: 22
 
-      Ridge { x: 22; width: parent.width - 44 }
 
       Row {
         id: row

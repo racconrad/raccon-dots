@@ -39,13 +39,7 @@ MenuControlPage {
     onVolumeRequested: percent => root.volumeRequested(channel, percent)
   }
 
-  Zigzag {
-    width: root.width
-    height: 6
-    color: Theme.ink
-    edge: "bottom"
-    teeth: 16
-  }
+  Item { width: root.width; height: 4 }
 
   MenuAudioChannel {
     width: root.width

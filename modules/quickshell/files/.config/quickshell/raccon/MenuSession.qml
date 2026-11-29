@@ -1,24 +1,21 @@
 import QtQuick
 import QtQuick.Layouts
 
-// Session actions in a compact grid on the side sheet; destructive ones ask for confirmation.
+// Session actions as one column of labelled rows. The first tap arms an action, a second tap on the same icon confirms it.
 Item {
   id: root
 
   property string confirmation: ""
   property bool busy: false
-  readonly property alias firstAction: back
+  readonly property alias firstAction: row.firstTile
   readonly property var choices: [
-    { id: "lock", text: "Lock", glyph: "󰌾" },
-    { id: "suspend", text: "Suspend", glyph: "󰤄" },
-    { id: "logout", text: "Log out", glyph: "󰍃" },
-    { id: "reboot", text: "Restart", glyph: "󰜉" },
-    { id: "poweroff", text: "Shut down", glyph: "󰐥" }
+    { id: "lock", text: "Lock", glyph: "", tone: "tertiary", shape: 1 },
+    { id: "suspend", text: "Suspend", glyph: "", tone: "secondary", shape: 0 },
+    { id: "logout", text: "Log out", glyph: "", tone: "primary", shape: 2 },
+    { id: "reboot", text: "Restart", glyph: "", tone: "tertiary", shape: 0 },
+    { id: "poweroff", text: "Shut down", glyph: "", tone: "primary", shape: 3 }
   ]
-  readonly property string question: {
-    const c = choices.find(choice => choice.id === root.confirmation);
-    return (c ? c.text : "") + "?";
-  }
+  readonly property var armedChoice: choices.find(choice => choice.id === root.confirmation) ?? null
   signal backRequested
   signal confirmRequested(string action)
   signal commandRequested(var args)
@@ -32,41 +29,44 @@ Item {
   Column {
     id: col
     anchors { left: parent.left; right: parent.right; top: parent.top }
-    spacing: 8
+    spacing: 10
 
-    RowLayout {
-      width: col.width
-      spacing: 6
-      CutButton { id: back; icon: "󰁍"; text: "BACK"; tone: "paper"; onClicked: root.backRequested() }
-      Sticker { text: "SESSION"; tone: "paper" }
-    }
+    Sticker { text: "SESSION"; tone: "paper" }
 
-    GridLayout {
+    Column {
+      id: row
       width: col.width
-      columns: 2
-      columnSpacing: 8
-      rowSpacing: 8
+      spacing: 8
+      property Item firstTile: tiles.itemAt(0)
 
       Repeater {
+        id: tiles
         model: root.choices
-        CutButton {
-          id: choiceBtn
+        SessionTile {
+          id: tile
           required property var modelData
           required property int index
           objectName: "menuSession-" + modelData.id
-          Layout.fillWidth: true
-          Layout.columnSpan: index === root.choices.length - 1 ? 2 : 1
-          implicitHeight: 52
+          PopIn { target: tile; mode: "fly"; delay: 30 + index * 50; from: 0.95; dx: 50; spin: 0 }
+          width: row.width
+          height: 48
           enabled: !root.busy
-          text: modelData.text.toUpperCase()
+          opacity: enabled ? 1 : 0.45
+          horizontal: true
           icon: modelData.glyph
-          active: modelData.id === root.confirmation
-          tone: modelData.id === root.confirmation ? "error" : "paper"
-          onClicked: {
+          iconFont: Theme.iconFont
+          title: modelData.text
+          tone: modelData.tone
+          shape: modelData.shape
+          danger: true
+          armed: modelData.id === root.confirmation
+          onTriggered: {
             if (modelData.id === "lock")
               root.commandRequested(["shortcut", "lock"]);
+            else if (armed)
+              root.commandRequested(["session-action", modelData.id]);
             else {
-              root.lastChoice = choiceBtn;
+              root.lastChoice = tile;
               root.confirmRequested(modelData.id);
             }
           }
@@ -74,26 +74,13 @@ Item {
       }
     }
 
-    RowLayout {
+    Text {
       width: col.width
-      spacing: 8
-      visible: root.confirmation.length > 0 && !root.busy
-
-      CutButton {
-        Layout.fillWidth: true
-        icon: "󰁍"
-        text: "CANCEL"
-        tone: "paper"
-        onClicked: { root.confirmRequested(""); root.restoreFocus(); }
-      }
-      CutButton {
-        objectName: "menuSessionConfirm"
-        Layout.fillWidth: true
-        icon: "󰄬"
-        text: "CONFIRM " + root.question.toUpperCase()
-        tone: "error"
-        onClicked: root.commandRequested(["session-action", root.confirmation])
-      }
+      visible: root.armedChoice !== null && !root.busy
+      text: root.armedChoice ? root.armedChoice.text + "? Tap again to confirm · Esc cancels" : ""
+      color: Theme.error
+      elide: Text.ElideRight
+      font { family: Theme.fontTag; pixelSize: 12; weight: Font.Bold }
     }
   }
 }

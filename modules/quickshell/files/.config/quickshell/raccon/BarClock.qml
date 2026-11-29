@@ -5,7 +5,7 @@ Row {
   id: root
   property string iconFont: "Eva-Icons"
   spacing: 5
-  height: 38
+  height: 30
 
   property string timeString: ""
   property string dateString: ""
@@ -30,7 +30,7 @@ Row {
 
   Paper {
     width: 30
-    height: 34
+    height: 30
     implicitWidth: width
     implicitHeight: height
     fill: root.paperColors.bg
@@ -43,7 +43,7 @@ Row {
     tilt: 0
     Text {
       anchors.centerIn: parent
-      text: "\ueb92"
+      text: "\ueb31"
       font.family: root.iconFont
       font.pixelSize: 15
       color: root.paperColors.fg
@@ -51,14 +51,14 @@ Row {
     MouseArea {
       anchors.fill: parent
       cursorShape: Qt.PointingHandCursor
-      onClicked: Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/display-mode"])
+      onClicked: Quickshell.execDetached(["qs", "-c", "raccon", "ipc", "call", "raccon", "toggle", "display"])
     }
   }
 
   Paper {
     id: clockPaper
     width: clockRow.width + 20
-    height: 34
+    height: 30
     implicitWidth: width
     implicitHeight: height
     fill: root.clockColors.bg
@@ -100,7 +100,7 @@ Row {
 
   Paper {
     width: 30
-    height: 34
+    height: 30
     implicitWidth: width
     implicitHeight: height
     fill: root.errColors.bg

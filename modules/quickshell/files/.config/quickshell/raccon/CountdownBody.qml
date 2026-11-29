@@ -43,7 +43,6 @@ Item {
     border.width: card.state === "ended" ? 2 : 0
     border.color: Theme.error
 
-    Ridge {}
 
     CutButton {
       icon: "󰅖"

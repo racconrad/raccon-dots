@@ -1,11 +1,21 @@
+ClipChip 1.0 ClipChip.qml
+Clipboard 1.0 Clipboard.qml
+ClipTile 1.0 ClipTile.qml
 Confetti 1.0 Confetti.qml
 Countdown 1.0 Countdown.qml
 CountdownBody 1.0 CountdownBody.qml
 CountdownDrawer 1.0 CountdownDrawer.qml
+Emoji 1.0 Emoji.qml
 Float 1.0 Float.qml
 FloatBody 1.0 FloatBody.qml
 FloatSession 1.0 FloatSession.qml
 Menu 1.0 Menu.qml
+MosaicTile 1.0 MosaicTile.qml
+Panel 1.0 Panel.qml
+Profiles 1.0 Profiles.qml
+ProfileTile 1.0 ProfileTile.qml
+Overview 1.0 Overview.qml
+PopIn 1.0 PopIn.qml
 MenuApps 1.0 MenuApps.qml
 MenuAudio 1.0 MenuAudio.qml
 MenuAudioChannel 1.0 MenuAudioChannel.qml
@@ -14,6 +24,7 @@ MenuBluetooth 1.0 MenuBluetooth.qml
 MenuBody 1.0 MenuBody.qml
 MenuButton 1.0 MenuButton.qml
 MenuCalendar 1.0 MenuCalendar.qml
+MenuConfig 1.0 MenuConfig.qml
 MenuCalendarGrid 1.0 MenuCalendarGrid.qml
 MenuCalendarHeader 1.0 MenuCalendarHeader.qml
 MenuControlBackend 1.0 MenuControlBackend.qml
@@ -43,9 +54,13 @@ MusicCardBody 1.0 MusicCardBody.qml
 Spectrum 1.0 Spectrum.qml
 singleton Theme 1.0 Theme.qml
 Bar 1.0 Bar.qml
+BarBattery 1.0 BarBattery.qml
 BarClock 1.0 BarClock.qml
+BarNet 1.0 BarNet.qml
+BarNotify 1.0 BarNotify.qml
 BarHardware 1.0 BarHardware.qml
 BarMusic 1.0 BarMusic.qml
+BarStat 1.0 BarStat.qml
 BarStatus 1.0 BarStatus.qml
 BarSystem 1.0 BarSystem.qml
 BarTaskbar 1.0 BarTaskbar.qml
@@ -54,7 +69,9 @@ BarWorkspaces 1.0 BarWorkspaces.qml
 
 CutButton 1.0 CutButton.qml
 Halftone 1.0 Halftone.qml
+Fragment 1.0 Fragment.qml
 Paper 1.0 Paper.qml
+Schemes 1.0 Schemes.qml
 Slice 1.0 Slice.qml
 Sticker 1.0 Sticker.qml
 Tape 1.0 Tape.qml
@@ -72,7 +89,6 @@ Wall 1.0 Wall.qml
 WallFilter 1.0 WallFilter.qml
 WallStore 1.0 WallStore.qml
 BarBody 1.0 BarBody.qml
-Ridge 1.0 Ridge.qml
 SessionTile 1.0 SessionTile.qml
 Capture 1.0 Capture.qml
 CaptureFrame 1.0 CaptureFrame.qml

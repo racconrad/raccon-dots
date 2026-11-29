@@ -6,9 +6,12 @@ import Quickshell.Wayland
 PanelWindow {
   id: root
   signal closeRequested
+  property bool musicOpen: false
+  // Fades the bar out while a full-screen picker shows the bare wallpaper.
+  property bool hidden: false
 
   anchors { bottom: true; left: true; right: true }
-  margins { left: 10; right: 26; bottom: 10 }
+  margins { left: 10; right: 10; bottom: 10 }
   implicitHeight: 64
   color: "transparent"
   exclusionMode: ExclusionMode.Normal
@@ -23,8 +26,11 @@ PanelWindow {
 
   readonly property string iconFont: evaFont.name || "Eva-Icons"
 
+  // The hard shadow sits a few pixels right of each pill, so the body stops short of the window edge.
   BarBody {
-    anchors.fill: parent
+    anchors { fill: parent; rightMargin: Theme.shadowOffset + 2 }
+    opacity: root.hidden ? 0 : 1
+    Behavior on opacity { NumberAnimation { duration: Theme.motionBase } }
     leftWing: leftSection.width + 28
     appsWidth: centerSection.width > 0 ? centerSection.width + 20 : 0
     rightWidth: rightSection.width + 28
@@ -33,8 +39,10 @@ PanelWindow {
   // Three-region layout: fixed left, filling taskbar, implicit right
   RowLayout {
     id: barContent
-    anchors { fill: parent; leftMargin: 14; rightMargin: 14; topMargin: 15; bottomMargin: 5 }
+    anchors { fill: parent; leftMargin: 14; rightMargin: 14 + Theme.shadowOffset + 2; topMargin: 15; bottomMargin: 5 }
     spacing: 24
+    opacity: root.hidden ? 0 : 1
+    Behavior on opacity { NumberAnimation { duration: Theme.motionBase } }
 
     BarWorkspaces {
       id: leftSection
@@ -58,16 +66,18 @@ PanelWindow {
 
     RowLayout {
       id: rightSection
-      spacing: 4
+      spacing: 3
       Layout.bottomMargin: 10
       Layout.alignment: Qt.AlignVCenter
       Layout.preferredWidth: implicitWidth
 
-      BarMusic { iconFont: root.iconFont }
+      BarMusic { iconFont: root.iconFont; cardOpen: root.musicOpen }
       BarTray {}
       BarHardware { iconFont: root.iconFont }
       BarSystem { iconFont: root.iconFont }
+      BarNet { iconFont: root.iconFont }
       BarStatus { iconFont: root.iconFont }
+      BarNotify { iconFont: root.iconFont }
       BarClock { iconFont: root.iconFont }
     }
   }

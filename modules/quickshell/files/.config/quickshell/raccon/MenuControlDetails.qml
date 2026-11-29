@@ -17,6 +17,7 @@ Column {
   property string tone: "primary"
   property alias form: formFields.data
   readonly property alias backButton: back
+  readonly property alias applyButton: apply
   signal backRequested
   signal applyRequested
 
@@ -129,6 +130,7 @@ Column {
   }
 
   CutButton {
+    id: apply
     visible: root.actionLabel.length > 0
     width: root.width
     text: root.actionLabel

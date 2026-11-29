@@ -46,10 +46,16 @@ Item {
           readonly property bool active: Boolean(toplevel && toplevel.activated)
           readonly property var colors: active ? Theme.tone("secondary") : Theme.tone("paper")
 
-          width: 34
+          // New windows grow into the row (neighbours slide aside) and pop in.
+          property real appear: Theme.animations ? 0 : 1
+          width: 34 * appear
           height: 34
-
-          // Washi tape holding the polaroid tile at the top
+          Component.onCompleted: if (Theme.animations) appearAnim.start()
+          NumberAnimation {
+            id: appearAnim
+            target: tabDelegate; property: "appear"; to: 1
+            duration: Theme.motionSlap; easing.type: Easing.OutBack; easing.overshoot: Theme.overshoot
+          }
 
           Paper {
             id: tabPaper
@@ -66,6 +72,8 @@ Item {
             bare: true
             lifted: tabHover.containsMouse
             tilt: 0
+            scale: tabDelegate.appear
+            opacity: Math.min(1, tabDelegate.appear * 2)
 
             Behavior on lifted {
               enabled: Theme.animations

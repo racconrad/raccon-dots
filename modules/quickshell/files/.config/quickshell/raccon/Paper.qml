@@ -22,6 +22,13 @@ Item {
   rotation: root.tilt
   transformOrigin: Item.Center
 
+  // Hover swells the piece and a press squashes it, so every bar pill answers the pointer.
+  // Sized in pixels so a wide pill swells as little as a round button.
+  scale: 1 + (press.pressed ? -2 : (hover.hovered ? 2 : 0)) / Math.max(width, 20)
+  Behavior on scale { enabled: Theme.animations; NumberAnimation { duration: 220; easing.type: Easing.OutBack; easing.overshoot: 1.5 } }
+  HoverHandler { id: hover }
+  TapHandler { id: press; gesturePolicy: TapHandler.WithinBounds }
+
   implicitWidth: Math.max(10, body.childrenRect.x + body.childrenRect.width + root.border * 2)
   implicitHeight: Math.max(10, body.childrenRect.y + body.childrenRect.height + root.border * 2)
 
