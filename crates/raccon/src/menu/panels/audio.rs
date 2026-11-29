@@ -1,7 +1,7 @@
 use std::path::Path;
 use std::process::{Command, Stdio};
 
-use crate::menu::panels::listen::{run_cmd, selected_row, wake};
+use crate::menu::panels::listen::{run_cmd, run_cmd_quick, selected_row, wake};
 use crate::menu::runtime;
 use crate::util::hash::token;
 
@@ -28,9 +28,9 @@ pub fn extract_volume_pct(vol_obj: Option<&serde_json::Value>) -> i64 {
 }
 
 pub fn audio_snapshot() -> Result<serde_json::Value, String> {
-    let info_s = run_cmd(&["pactl", "-f", "json", "info"], None)?;
-    let sinks_s = run_cmd(&["pactl", "-f", "json", "list", "sinks"], None)?;
-    let sources_s = run_cmd(&["pactl", "-f", "json", "list", "sources"], None)?;
+    let info_s = run_cmd_quick(&["pactl", "-f", "json", "info"], None)?;
+    let sinks_s = run_cmd_quick(&["pactl", "-f", "json", "list", "sinks"], None)?;
+    let sources_s = run_cmd_quick(&["pactl", "-f", "json", "list", "sources"], None)?;
     let info: serde_json::Value = serde_json::from_str(&info_s).map_err(|e| e.to_string())?;
     let sinks: Vec<serde_json::Value> = serde_json::from_str(&sinks_s).map_err(|e| e.to_string())?;
     let sources: Vec<serde_json::Value> = serde_json::from_str(&sources_s).map_err(|e| e.to_string())?;

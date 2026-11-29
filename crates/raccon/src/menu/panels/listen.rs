@@ -10,8 +10,17 @@ use crate::util::paths::runtime_dir;
 use crate::util::watch::{emit_line, DirWatch};
 
 pub fn run_cmd(argv: &[&str], stdin_data: Option<&str>) -> Result<String, String> {
-    let mut cmd = Command::new(argv[0]);
-    cmd.args(&argv[1..]).env("LC_ALL", "C");
+    run_cmd_for(argv, stdin_data, 30)
+}
+
+// Snapshots feed the live panel stream; a hung bluetoothd or NetworkManager must not freeze it.
+pub fn run_cmd_quick(argv: &[&str], stdin_data: Option<&str>) -> Result<String, String> {
+    run_cmd_for(argv, stdin_data, 6)
+}
+
+fn run_cmd_for(argv: &[&str], stdin_data: Option<&str>, secs: u32) -> Result<String, String> {
+    let mut cmd = Command::new("timeout");
+    cmd.args(["-k", "2", &secs.to_string()]).args(argv).env("LC_ALL", "C");
     if stdin_data.is_some() {
         cmd.stdin(Stdio::piped());
     } else {
@@ -25,6 +34,9 @@ pub fn run_cmd(argv: &[&str], stdin_data: Option<&str>) -> Result<String, String
         }
     }
     let out = child.wait_with_output().map_err(|e| e.to_string())?;
+    if matches!(out.status.code(), Some(124 | 137)) {
+        return Err("The operation timed out. Try again.".into());
+    }
     if !out.status.success() {
         let err = String::from_utf8_lossy(&out.stderr).trim().to_string();
         return Err(if err.is_empty() {
@@ -154,4 +166,22 @@ pub fn preload() {
         s.spawn(|| { refresh_kind("connections"); });
         s.spawn(|| { refresh_kind("bluetooth"); });
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn hung_command_is_killed_at_the_limit() {
+        let started = Instant::now();
+        let err = run_cmd_for(&["sleep", "30"], None, 1).unwrap_err();
+        assert!(err.contains("timed out"), "{err}");
+        assert!(started.elapsed() < Duration::from_secs(6));
+    }
+
+    #[test]
+    fn finished_command_returns_its_output() {
+        assert_eq!(run_cmd_quick(&["echo", "ok"], None).unwrap(), "ok");
+    }
 }

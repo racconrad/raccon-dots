@@ -1,7 +1,7 @@
 use std::path::Path;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use crate::menu::panels::listen::{read_cached_kind, run_cmd, selected_row, wake};
+use crate::menu::panels::listen::{read_cached_kind, run_cmd, run_cmd_quick, selected_row, wake};
 use crate::menu::panels::present::presentation;
 use crate::util::atomic::write_atomic;
 use crate::util::hash::token;
@@ -11,7 +11,7 @@ pub fn dbus_val(v: &serde_json::Value) -> &serde_json::Value {
 }
 
 pub fn bluetooth_snapshot() -> Result<serde_json::Value, String> {
-    let raw = run_cmd(
+    let raw = run_cmd_quick(
         &["busctl", "--json=short", "call", "org.bluez", "/", "org.freedesktop.DBus.ObjectManager", "GetManagedObjects"],
         None,
     )?;

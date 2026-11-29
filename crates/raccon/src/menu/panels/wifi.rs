@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 use std::io::Read;
 use std::path::Path;
 
-use crate::menu::panels::listen::{read_cached_kind, run_cmd, selected_row, wake};
+use crate::menu::panels::listen::{read_cached_kind, run_cmd, run_cmd_quick, selected_row, wake};
 use crate::menu::panels::present::presentation;
 use crate::util::atomic::write_atomic;
 use crate::util::hash::token;
@@ -28,8 +28,8 @@ pub fn split_nmcli_fields(line: &str) -> Vec<String> {
 }
 
 pub fn wifi_snapshot() -> Result<serde_json::Value, String> {
-    let radio = run_cmd(&["nmcli", "radio", "wifi"], None)?;
-    let list = run_cmd(
+    let radio = run_cmd_quick(&["nmcli", "radio", "wifi"], None)?;
+    let list = run_cmd_quick(
         &["nmcli", "-t", "-f", "IN-USE,SSID,BSSID,SIGNAL,SECURITY,DEVICE", "device", "wifi", "list", "--rescan", "no"],
         None,
     )?;

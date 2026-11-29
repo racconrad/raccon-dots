@@ -47,8 +47,16 @@ Scope {
     running: true
     command: [root.menu, "panel-watch", kind]
 
-    onRunningChanged: if (!running)
-      model = { status: "error", message: "Panel data stream stopped." }
+    onRunningChanged: if (!running) {
+      model = { status: "error", message: "Panel data stream stopped." };
+      revive.start();
+    }
+
+    // A dead stream restarts by itself instead of leaving the page stuck on the error.
+    property Timer revive: Timer {
+      interval: 3000
+      onTriggered: if (!watch.running) watch.running = true
+    }
 
     stdout: SplitParser {
       onRead: line => {
@@ -77,6 +85,19 @@ Scope {
     id: bluetoothWatch
     active: root.page === 6
     Watch { kind: "bluetooth" }
+  }
+
+  // The panel helper times out on its own; this frees the controls if even that never returns.
+  Timer {
+    interval: 40000
+    running: action.inFlight
+    onTriggered: {
+      action.secret = "";
+      action.stdinEnabled = false;
+      action.failure = "The action took too long. Try again.";
+      action.running = false;
+      action.inFlight = false;
+    }
   }
 
   Process {
