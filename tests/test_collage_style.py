@@ -5,10 +5,11 @@ import re
 import sys
 import unittest
 import warnings
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'modules/desktop-styles/files/.local/lib'))
-from desktop_style import appearance, main
+from desktop_style import appearance, collage, main
 
 
 def source_colors():
@@ -22,6 +23,12 @@ def _dist(a, b):
 
 
 class CollageStyleTests(unittest.TestCase):
+    def setUp(self):
+        # The real wallpaper must not decide whether the palette is muted.
+        patcher = mock.patch.object(collage, '_wallpaper_muted', return_value=False)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
     def test_aliases_and_triadic_collage_palette_contrast(self):
         self.assertIn('collage', main.PROFILES)
         self.assertEqual(main.PROFILES['collage']['name'], 'Collage')
@@ -61,8 +68,8 @@ class CollageStyleTests(unittest.TestCase):
         from gi.repository import Gtk
         colors, _ = main.palette('collage', source_colors())
         output = appearance.build('collage', main.PROFILES['collage'], colors)
-        for key in ('raccon', 'widgets', 'panels', 'swaync', 'swayosd',
-                    'widget_editor', 'wlogout', 'gtklock'):
+        for key in ('raccon', 'panels', 'swaync', 'swayosd',
+                    'wlogout', 'gtklock'):
             with self.subTest(key=key):
                 Gtk.CssProvider().load_from_data(output[key].encode())
                 self.assertIn(colors['primary'], output[key])
@@ -111,5 +118,16 @@ class CollageStyleTests(unittest.TestCase):
                 window.destroy()
 
 
+class MutedWallpaperTests(unittest.TestCase):
+    def test_grey_wallpaper_gives_soft_accents(self):
+        with mock.patch.object(collage, '_wallpaper_muted', return_value=True), \
+                mock.patch.object(collage, '_wallpaper_accents', return_value=[]):
+            colors, _ = collage.palette(source_colors())
+        for role in ('primary', 'secondary', 'tertiary'):
+            self.assertLess(colorsys.rgb_to_hls(*main.rgb(colors[role]))[2], 0.3)
+            self.assertGreaterEqual(main.contrast_ratio(colors['surface_container'], colors[role]), 4.5)
+
+
 if __name__ == '__main__':
     unittest.main()
+

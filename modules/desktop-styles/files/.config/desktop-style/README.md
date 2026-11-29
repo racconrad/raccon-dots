@@ -24,6 +24,6 @@ El script `desktop-style` administra la aplicación cromática y las preferencia
 
 ## Arquitectura y archivos
 
-- **Motor Python**: `~/.local/lib/desktop_style/main.py` y sus submódulos (`apply.py`, `appearance.py`, `launchers.py`, `collage.py`, `collage_surfaces.py`, `colors.py`, `frames.py`, `helpers.py`, `pipeline.py`, `sddm.py`).
+- **Motor Python**: `~/.local/lib/desktop_style/main.py` y sus submódulos (`apply.py`, `appearance.py`, `launchers.py`, `collage.py`, `collage_surfaces.py`, `colors.py`, `helpers.py`, `pipeline.py`, `sddm.py`).
 - **Tokens y estilos generados**: `~/.config/desktop-style/current/tokens.json`, junto con las hojas CSS/SCSS especializadas para cada componente del escritorio (`raccon.scss`, `rofi.rasi`, `swaync.css`, `swayosd.css`, etc.).
 - **Paleta de origen**: `~/.config/matugen/out/desktop-style-source.json`.

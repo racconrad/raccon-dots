@@ -44,7 +44,6 @@ class DesktopStylesTests(unittest.TestCase):
     def test_module_resolves_without_widgets_and_preserves_asset_license(self):
         modules,plan=self.plan(['desktop-styles'])
         self.assertNotIn('widgets',modules)
-        self.assertNotIn('tinywidgets',modules)
         self.assertIn('librsvg',installer.packages_for(modules))
         self.assertIn('adwaita-fonts',installer.packages_for(modules))
         self.assertEqual(plan['.local/share/fonts/Silkscreen/Silkscreen-Regular.ttf'][0][:4],b'\x00\x01\x00\x00')
@@ -77,12 +76,11 @@ class DesktopStylesTests(unittest.TestCase):
         text=plan['.local/share/applications/desktop-style.desktop'][0].decode()
         self.assertIn('Exec="'+str(self.home/'.local/bin/desktop-style')+'" apply',text)
 
-    def test_fresh_install_applies_all_profiles_and_restores_without_widgetctl(self):
+    def test_fresh_install_applies_all_profiles_and_restores(self):
         _,plan=self.install_fixture()
         with patch.dict(os.environ,{'HOME':str(self.home),'DESKTOP_STYLE_NO_TRANSITION':'1'}):
             engine=self.load_engine()
             before=engine.managed_settings()
-            self.assertFalse(engine.widgets_available())
             with patch.object(engine,'update'),patch.object(engine,'refresh_clients',return_value=[]):
                 for name in engine.PROFILES:
                     engine.apply(name)
@@ -91,7 +89,6 @@ class DesktopStylesTests(unittest.TestCase):
                 engine.reset()
                 self.assertEqual(engine.managed_settings(),before)
                 self.assertEqual(engine.read(engine.STATE/'selection.json')['style'],'original')
-            self.assertFalse((self.home/'.config/eww/style.json').exists())
 
     def test_installed_cli_and_working_idle_guard(self):
         self.install_fixture()
@@ -179,28 +176,6 @@ class DesktopStylesTests(unittest.TestCase):
                     finally:
                         Gtk.StyleContext.remove_provider_for_screen(window.get_screen(),provider)
                         window.destroy()
-
-        with patch.dict(os.environ, {'HOME': str(self.home), 'DESKTOP_STYLE_NO_TRANSITION': '1'}):
-            engine = self.load_engine()
-            bin_dir = self.home / '.local/bin'
-            bin_dir.mkdir(parents=True, exist_ok=True)
-            raccon_mode = bin_dir / 'raccon-canvas-mode'
-            saved_raccon_mode = raccon_mode.read_bytes() if raccon_mode.exists() else None
-            raccon_mode.unlink(missing_ok=True)
-            wf_mode = bin_dir / 'wf-canvas-mode'
-            wf_mode.write_text('#!/bin/sh\necho canvas\n')
-            wf_mode.chmod(0o755)
-            with patch.object(engine, 'BIN', bin_dir), patch.object(engine, 'run') as invoke:
-                invoke.return_value = subprocess.CompletedProcess([], 0, '', '')
-                engine.refresh_clients()
-                self.assertEqual(invoke.call_args_list[-1].args[0], [bin_dir / 'wf-canvas-mode', 'refresh'])
-
-            raccon_mode.write_bytes(saved_raccon_mode) if saved_raccon_mode else raccon_mode.write_text('#!/bin/sh\necho canvas\n')
-            raccon_mode.chmod(0o755)
-            with patch.object(engine, 'BIN', bin_dir), patch.object(engine, 'run') as invoke:
-                invoke.return_value = subprocess.CompletedProcess([], 0, '', '')
-                engine.refresh_clients()
-                self.assertEqual(invoke.call_args_list[-1].args[0], [bin_dir / 'raccon-canvas-mode', 'refresh'])
 
 
 if __name__=='__main__':unittest.main()

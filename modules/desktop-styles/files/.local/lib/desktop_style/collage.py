@@ -18,8 +18,8 @@ def _ensure_contrast(bg, fg, minimum=4.8):
     return fg if contrast_ratio(bg, fg) >= minimum else contrasting_tone(bg, fg)
 
 
-def _wallpaper_accents(count=3):
-    """Dominant, distinct, vivid colours of the current wallpaper (a still frame for videos), best first."""
+def _wallpaper_thumb():
+    """Small RGB copy of the current wallpaper (a still frame for videos), or None."""
     import os
     from pathlib import Path
     try:
@@ -31,11 +31,29 @@ def _wallpaper_accents(count=3):
         with Image.open(image) as img:
             img = img.convert('RGB')
             img.thumbnail((96, 96))
-            quant = img.quantize(colors=24, method=Image.Quantize.MEDIANCUT)
-            palette_rgb = quant.getpalette()
-            counts = quant.getcolors() or []
+            return img
     except Exception:
+        return None
+
+
+def _wallpaper_muted():
+    """True when the wallpaper is nearly grey, so vivid accents would not come from the image."""
+    img = _wallpaper_thumb()
+    if img is None:
+        return False
+    sats = [colorsys.rgb_to_hls(r / 255, g / 255, b / 255)[2] for r, g, b in img.getdata()]
+    return sum(sats) / len(sats) < .12
+
+
+def _wallpaper_accents(count=3):
+    """Dominant, distinct, vivid colours of the current wallpaper (a still frame for videos), best first."""
+    img = _wallpaper_thumb()
+    if img is None:
         return []
+    from PIL import Image
+    quant = img.quantize(colors=24, method=Image.Quantize.MEDIANCUT)
+    palette_rgb = quant.getpalette()
+    counts = quant.getcolors() or []
     scored = []
     for n, index in counts:
         r, g, b = (palette_rgb[index * 3 + k] / 255 for k in range(3))
@@ -68,6 +86,8 @@ def palette(source, accents=None):
     """`accents` are wallpaper colours, best first; None reads them from the current wallpaper, [] disables them."""
     colors = dict(source)
     dark = luminance(source.get('surface', '#121212')) < .5
+    # A grey wallpaper has no accents of its own: keep the palette soft instead of inventing loud hues.
+    muted = accents is None and _wallpaper_muted()
     accents = _wallpaper_accents() if accents is None else accents
     seed = accents[0] if accents else source.get('primary', '#e5485d')
     p_h, _, seed_sat = colorsys.rgb_to_hls(*rgb(seed))
@@ -127,7 +147,7 @@ def palette(source, accents=None):
             'secondary': (p_h + 32 / 360) % 1.0,
             'tertiary': (p_h + 168 / 360) % 1.0,
         }
-        chroma = max(0.42, min(0.62, seed_sat * 0.8))
+        chroma = .2 if muted else max(0.42, min(0.62, seed_sat * 0.8))
 
     accent_l = 0.75 if dark else 0.35
     seeds = {
@@ -145,7 +165,7 @@ def palette(source, accents=None):
 
     for role, raw in seeds.items():
         _, _, sat = colorsys.rgb_to_hls(*rgb(raw))
-        role_chroma = min(.88, max(.45, sat)) if sat > .01 else 0
+        role_chroma = min(.88, max(.12 if muted else .45, sat)) if sat > .01 else 0
         accent = raw if role == 'error' else _tone(raw, .76 if dark else .34, role_chroma)
         accent = _ensure_contrast(colors['surface_container'], accent, 4.8)
         accent = _ensure_contrast(colors['surface_container_highest'], accent, 6.0)
@@ -153,7 +173,7 @@ def palette(source, accents=None):
 
         c_l, c_scale = container_specs[role]
         # Lighter and more saturated than a muddy dark tint, so shadows and cards read against the surface.
-        c_sat = min(.42, max(.28, role_chroma * c_scale * .7)) if sat > .01 else 0
+        c_sat = (.12 if muted else min(.42, max(.28, role_chroma * c_scale * .7))) if sat > .01 else 0
         container_src = raw
         if role != 'error' and sat > .01:
             # Containers lean 25% toward the primary hue so every card shares one undertone (no muddy olive).

@@ -9,8 +9,7 @@ def resolve(name, profile, colors):
                 panel_padding=16,
                 control_padding=6,
                 position=profile['position'], continuous=profile.get('continuous',False),
-                strict=False, colors=colors, widgets=dict(skin=profile['skin'], frame='none',
-                    fx='focus', background='surface'))
+                strict=False, colors=colors)
 
 
 def build(name, profile, colors):
@@ -85,30 +84,6 @@ tooltip label {{ padding: 0; }}
     panels += panel('menu, popover, window.popup')
     panels += f'menu, menu *, popover, popover * {{ font-family: "{font}", "JetBrainsMono Nerd Font Propo", sans-serif; color: {fg}; }}\nmenuitem:hover, menuitem:selected {{ background: {accent}; color: {onaccent}; }}\n'
 
-    # This file is appended AFTER generated module/skin styles, not to the palette.
-    root='.rw-desktop.wroot.rw-desktop.wroot'
-    card=', '.join(f'.rw-motion-space {root} .{name}.{name}' for name in ('card','clock-card','mc-inventory'))
-    widgets=f'{root}, {root} * {{ font-family: "{font}", "JetBrainsMono Nerd Font Propo", sans-serif; }}\n'
-    widgets+=panel(card)+controls(root)
-    media=', '.join(f'.rw-motion-space {root} .{key}.{key}' for key in ('photo-frame','image-frame'))
-    widgets+=f'{media} {{ background-color: {surface}; padding: 0; border-width: 0; border-radius: {r}px; box-shadow: inset 0 0 0 {b}px {edge}; background-position: center; background-repeat: no-repeat; transition: none; }}\n'
-    chrome='.rw-motion-space .rw-window-frame:not(.rw-frame-none)'
-    integrated=', '.join(f'{chrome} .rw-window-body > {root} .{key}' for key in ('card','clock-card'))
-    widgets+=f'{integrated} {{ background: transparent; border: none; border-radius: 0; box-shadow: none; }}\n'
-    framed_media=', '.join(f'{chrome} .rw-window-body > {root} .{key}.{key}' for key in ('photo-frame','image-frame'))
-    widgets+=f'{framed_media} {{ padding: 0; border-width: 0; box-shadow: none; }}\n'
-    if t['strict']:
-        widgets+=f'{root} *, {chrome}, {chrome} * {{ animation: none; transition: none; text-shadow: none; }}\n'
-    else:
-        widgets+=f'{chrome} .rw-window-controls button {{ transition: background-color 120ms ease-out; }}\n'
-        widgets+=f'{root}.fx-focus .card:hover, {root}.fx-focus .clock-card:hover {{ border-color: {accent}; }}\n'
-
-    widgets+=f'''
-{root} label {{ color: {fg}; text-shadow: none; }}
-{root} .gen-sub, {root} .pl-sub, {root} .date {{ color: {muted}; }}
-{root} .gen-icon, {root} .pl-icon, {root} .sys-chip {{ background: {raised}; color: {accent}; border-radius: {q}px; }}
-{root} .gen-title, {root} .pl-title {{ color: {accent}; }}
-'''
 
     rofi=f'''* {{ font: "{font} 11"; text-color: @fg; }}
 window {{ border: {b}px; border-color: @outline; border-radius: {r}px; background-color: @bg; padding: {pad}px; }}
@@ -149,30 +124,8 @@ window#osd progressbar, window#osd segmentedprogress {{ min-height: 3px; min-wid
 window#osd trough, window#osd segment {{ min-height: 3px; background: transparent; border: none; border-radius: 0; }}
 window#osd progress, window#osd segment.active {{ min-height: 3px; background: {fg}; border: none; border-radius: 0; }}
 '''
-    editor_scope='.tinywidgets-editor .panel'
-    editor=panel(editor_scope)+controls(editor_scope)
-    editor+=f"""
-{editor_scope}, {editor_scope} * {{ font-family: "{font}", "JetBrainsMono Nerd Font Propo", sans-serif; }}
-{editor_scope} label {{ color: {fg}; }}
-{editor_scope} .panel-sub, {editor_scope} .wcard-desc, {editor_scope} .group-title {{ color: {muted}; }}
-{editor_scope} .wcard {{ background: {raised}; border: {max(1,b)}px solid {edge}; border-radius: {q}px; padding: 4px 8px; }}
-{editor_scope} .wcard:hover, {editor_scope} .wcard:focus {{ background: {accent}; border-color: {accent}; }}
-{editor_scope} .wcard:hover label, {editor_scope} .wcard:focus label {{ color: {onaccent}; }}
-{editor_scope} button {{ padding: 4px 8px; }}
-{editor_scope} .pbtn.icon {{ padding: 0; }}
-{editor_scope} .pbtn.primary, {editor_scope} .ws-pill:checked {{ background: {accent}; }}
-{editor_scope} .pbtn.primary label, {editor_scope} .ws-pill:checked label {{ color: {onaccent}; }}
-{editor_scope} .panel-icon, {editor_scope} .wcard-tag {{ background: {raised}; color: {fg}; border-radius: {q}px; }}
-{editor_scope} .panel-icon, {editor_scope} .wcard-icon, {editor_scope} .pbtn.icon label, {editor_scope} .panel-grip {{ font-family: "JetBrainsMono Nerd Font Propo"; }}
-{editor_scope} .section {{ border-color: {edge}; }}
-{editor_scope} .textbox {{ border-color: {edge}; border-radius: {q}px; }}
-"""
-    if t['strict']:
-        editor+=f'{editor_scope} * {{ transition: none; animation: none; }}\n'
-        editor+=f'{editor_scope} .wcard:disabled {{ opacity: 1; }}\n'
-
     # gtk.css has USER priority, above each application's theme provider.
-    # Mutable shape rules there would pin old radii in resident Eww processes.
+    # Mutable shape rules there would pin old radii in resident processes.
     gtk='/* Global GTK files define color roles; shape and typography belong to the live application adapters. */\n'
     gtklock = f'''
 @keyframes lock-enter {{ 0% {{ opacity: 0; }} 100% {{ opacity: 1; }} }}
@@ -190,7 +143,7 @@ window {{ background-color: {colors['surface']}; color: {fg}; font-family: "{fon
 #powerbar-box button:hover, #powerbar-box button:focus {{ background: {accent}; color: {onaccent}; border-color: {accent}; }}
 #powerbar-box #poweroff-button:hover, #powerbar-box #poweroff-button:focus {{ background: {colors['error']}; color: {colors['on_error']}; border-color: {colors['error']}; }}
 '''
-    outputs = dict(widget_editor=editor+tooltip,widgets=widgets+tooltip,raccon=menu+tooltip,panels=panels+tooltip,
+    outputs = dict(raccon=menu+tooltip,panels=panels+tooltip,
                 rofi=rofi,rofi_colors=rofi_colors,swaync=swaync+tooltip,swayosd=osd+tooltip,gtk=gtk,
                 wlogout='',gtklock=gtklock,tokens=json.dumps(t,ensure_ascii=False,indent=2)+'\n')
 

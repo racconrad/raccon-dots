@@ -31,7 +31,7 @@ CURRENT = CONFIG / 'current'
 BIN = HOME / '.local/bin'
 
 from desktop_style.helpers import (
-    PROFILES, STYLE_ALIASES, WIDGET_FRAME_ICONS, WIDGET_FRAMES,
+    PROFILES, STYLE_ALIASES,
     read, write, save, normalize_style, validate_css,
 )
 from desktop_style.launchers import HYPR_STYLE
@@ -44,7 +44,6 @@ from desktop_style import helpers as _helpers
 from desktop_style import colors as _colors
 from desktop_style import launchers as _launchers
 from desktop_style import pipeline as _pipeline
-from desktop_style import frames as _frames
 from desktop_style import apply as _apply
 from desktop_style import sddm as _sddm
 
@@ -60,7 +59,6 @@ def _wrap(fn):
 
 migrate_theme_state = _wrap(_helpers.migrate_theme_state)
 run = _wrap(_helpers.run)
-widgets_available = _wrap(_helpers.widgets_available)
 update = _wrap(_helpers.update)
 extra_action = _wrap(_helpers.extra_action)
 
@@ -80,9 +78,6 @@ integrations = _wrap(_pipeline.integrations)
 refresh_clients = _wrap(_pipeline.refresh_clients)
 hypr_style = _wrap(_pipeline.hypr_style)
 
-widget_frame = _wrap(_frames.widget_frame)
-with_widget_frame = _wrap(_frames.with_widget_frame)
-set_widget_frame = _wrap(_frames.set_widget_frame)
 
 reset = _wrap(_apply.reset)
 apply = _wrap(_apply.apply)
@@ -113,8 +108,6 @@ def main():
             apply('collage', wallpaper=True)
             write(CONFIG / '_palette.scss', ''.join(f'${k}: {v};\n' for k, v in source_palette().items()))
             prepare_sddm_cache()
-        elif command == 'frame':
-            set_widget_frame(args[1], args[2] if len(args) > 2 else None)
         elif command == 'extra':
             extra_action(args[1])
         elif command == 'background':

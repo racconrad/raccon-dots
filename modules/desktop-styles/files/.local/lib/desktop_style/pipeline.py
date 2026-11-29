@@ -39,7 +39,7 @@ def surfaces(style, colors, ctx=None):
     c = Context(ctx)
     from desktop_style.appearance import build
     output = build(style, c.bar_profile(style), colors)
-    return tuple(output[key] for key in ('widgets', 'raccon', 'rofi'))
+    return tuple(output[key] for key in ('raccon', 'rofi'))
 
 
 def snapshot(paths):
@@ -80,8 +80,6 @@ def refresh_clients(ctx=None):
     commands = []
     if (c.BIN / 'hyprland-theme-apply').is_file():
         commands.append([c.BIN / 'hyprland-theme-apply'])
-    if c.widgets_available():
-        commands.append([c.BIN / 'widgetctl', 'theme'])
     if shutil.which('swaync-client'):
         commands.append(['swaync-client', '-rs'])
     for command in commands:
@@ -116,17 +114,6 @@ def refresh_clients(ctx=None):
         time.sleep(.1)
         with (c.STATE / 'osd.log').open('ab') as log:
             subprocess.Popen(servers[0][1], env=servers[0][2], stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=True)
-    if c.canvas_mode_active():
-        canvas_tool = c.BIN / 'raccon-canvas-mode'
-        if not os.access(canvas_tool, os.X_OK):
-            canvas_tool = c.BIN / 'wf-canvas-mode'
-        if os.access(canvas_tool, os.X_OK):
-            try:
-                result = c.run([canvas_tool, 'refresh'], False)
-                if result.returncode:
-                    warnings.append(str(canvas_tool) + ': ' + result.stderr.strip()[:160])
-            except (OSError, subprocess.TimeoutExpired) as exc:
-                warnings.append(str(exc))
     return warnings
 
 

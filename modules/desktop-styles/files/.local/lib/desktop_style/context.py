@@ -43,9 +43,6 @@ class Context:
         from desktop_style import pipeline
         if hasattr(pipeline, name):
             return getattr(pipeline, name)
-        from desktop_style import frames
-        if hasattr(frames, name):
-            return getattr(frames, name)
         from desktop_style import apply
         if hasattr(apply, name):
             return getattr(apply, name)

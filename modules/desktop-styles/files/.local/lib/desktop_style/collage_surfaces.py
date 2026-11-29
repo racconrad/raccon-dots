@@ -87,27 +87,6 @@ def decorate(outputs, c, tokens):
 .popup.still, .popup.still * {{ transition: none; animation: none; -gtk-icon-transform: none; }}
 '''
 
-    root = '.rw-desktop.wroot.rw-desktop.wroot'
-    outputs['widgets'] += f'''
-.rw-motion-space {root} .card.card, .rw-motion-space {root} .clock-card.clock-card {{ {cutout_panel} background: {bg}; }}
-{root} .gen-icon, {root} .pl-icon, {root} .sys-chip {{ background: {raised}; color: {primary}; border: 1px solid {edge_soft}; border-radius: 0px; box-shadow: none; }}
-{root} .gen-title, {root} .pl-title {{ font-family: {display_font}; font-size: 20px; font-weight: 800; color: {secondary}; }}
-{root} .greeting {{ font-family: {display_font}; font-size: 24px; font-weight: 800; color: {primary}; }}
-{root} .clock {{ font-family: {display_font}; font-weight: 800; color: {primary}; }}
-{root} progress highlight {{ background: {primary}; }}
-.rw-motion-space .rw-window-frame:not(.rw-frame-none) .rw-window-body > {root} .card.card,
-.rw-motion-space .rw-window-frame:not(.rw-frame-none) .rw-window-body > {root} .clock-card.clock-card {{ background: transparent; border: none; border-radius: 0; box-shadow: none; }}
-'''
-
-    outputs['widget_editor'] += f'''
-.tinywidgets-editor .panel {{ {cutout_panel} }}
-.tinywidgets-editor .panel .panel-title {{ font-family: {display_font}; font-size: 24px; font-weight: 800; color: {primary}; }}
-.tinywidgets-editor .panel .wcard {{ background: {lowest}; border: 1px solid {edge_soft}; border-left: 2px solid {primary}; border-radius: 0px; box-shadow: none; }}
-.tinywidgets-editor .panel .wcard label {{ color: {fg}; font-weight: 700; }}
-.tinywidgets-editor .panel .wcard:hover, .tinywidgets-editor .panel .wcard:focus {{ background: {primary}; border-color: {primary}; }}
-.tinywidgets-editor .panel .wcard:hover label, .tinywidgets-editor .panel .wcard:focus label {{ color: {on_primary}; }}
-'''
-
     outputs['panels'] += f'''
 #desktop-menu .panel {{ {cutout_panel} }}
 #desktop-menu .panel-title {{ font-family: {display_font}; font-size: 25px; font-weight: 800; color: {primary}; }}
