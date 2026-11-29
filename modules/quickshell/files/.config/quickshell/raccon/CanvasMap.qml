@@ -6,7 +6,7 @@ import Quickshell.Wayland
 
 // Minimap of the hypr-canvas camera: every window, the visible area outlined, the focused window filled.
 // hypr-canvas rewrites its state file on every camera change; the map shows while it changes and fades
-// out after a pause. Nothing runs while the camera is still.
+// out after a pause. Click it to move the camera there. Nothing runs while the camera is still.
 PanelWindow {
   id: root
 
@@ -17,6 +17,7 @@ PanelWindow {
   property var windows: []
   property var viewport: ({ x: 0, y: 0, w: 1, h: 1 })
   property real zoom: 1
+  property var offset: [0, 0]
   property bool shown: false
   // The home view (camera at the origin) frames the map, so panning moves only the outline.
   readonly property var home: ({ x: 0, y: 0, w: viewport.w * zoom, h: viewport.h * zoom })
@@ -40,6 +41,7 @@ PanelWindow {
     windows = s.windows;
     viewport = s.viewport;
     zoom = s.zoom;
+    offset = s.offset;
     shown = true;
     hideTimer.restart();
   }
@@ -51,7 +53,8 @@ PanelWindow {
     onLoaded: root.apply(text())
   }
 
-  Timer { id: hideTimer; interval: 1600; onTriggered: root.shown = false }
+  // Stays up while the pointer is over it, so there is time to click.
+  Timer { id: hideTimer; interval: 1600; onTriggered: if (hover.hovered) restart(); else root.shown = false }
 
   visible: shown || card.opacity > 0
   anchors { bottom: true; right: true }
@@ -63,7 +66,7 @@ PanelWindow {
   WlrLayershell.layer: WlrLayer.Overlay
   WlrLayershell.namespace: "raccon-canvas-map"
   WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-  mask: Region {}
+  mask: Region { item: card }
 
   Item {
     id: card
@@ -72,6 +75,20 @@ PanelWindow {
     opacity: root.shown ? 1 : 0
     scale: root.shown ? 1 : 0.94
     transformOrigin: Item.BottomRight
+    HoverHandler { id: hover }
+
+    // Moves the camera so the clicked canvas point sits in the middle of the view.
+    TapHandler {
+      cursorShape: Qt.PointingHandCursor
+      onTapped: point => {
+        const cx = (point.position.x - root.originX) / root.scaleK;
+        const cy = (point.position.y - root.originY) / root.scaleK;
+        const x = Math.round(root.offset[0] + cx - (root.viewport.x + root.viewport.w / 2));
+        const y = Math.round(root.offset[1] + cy - (root.viewport.y + root.viewport.h / 2));
+        Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/raccon-canvas", "camera", String(x), String(y)]);
+      }
+    }
+
     Behavior on opacity { NumberAnimation { duration: Theme.motionBase } }
     Behavior on scale { enabled: Theme.animations; NumberAnimation { duration: Theme.motionBase; easing.type: Easing.OutCubic } }
 
