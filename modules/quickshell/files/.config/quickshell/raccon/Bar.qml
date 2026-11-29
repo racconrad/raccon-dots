@@ -77,6 +77,7 @@ PanelWindow {
       BarSystem { iconFont: root.iconFont }
       BarNet { iconFont: root.iconFont }
       BarStatus { iconFont: root.iconFont }
+      BarNight { iconFont: root.iconFont }
       BarNotify { iconFont: root.iconFont }
       BarClock { iconFont: root.iconFont }
     }
