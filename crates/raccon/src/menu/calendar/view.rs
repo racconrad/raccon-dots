@@ -5,7 +5,7 @@ use crate::menu::calendar::date::{
     civil_from_days, days_from_civil, format_iso, get_today_iso, parse_iso, read_selected_date,
     today_ymd, weekday_mon0, MONTHS,
 };
-use crate::menu::calendar::events::{load_events, CalendarEvent, TaskRow};
+use crate::menu::calendar::events::{load_events, CalendarEvent};
 use crate::util::hash::token;
 
 pub fn calendar_grid(y: i32, m: u32, sel_iso: &str, today_iso: &str, rows: &[CalendarEvent]) -> serde_json::Value {
@@ -34,7 +34,7 @@ pub fn calendar_grid(y: i32, m: u32, sel_iso: &str, today_iso: &str, rows: &[Cal
     serde_json::Value::Array(weeks)
 }
 
-pub fn snapshot(runtime: &Path, task_rows: &[TaskRow], rows_override: Option<&[CalendarEvent]>, error: &str) -> serde_json::Value {
+pub fn snapshot(runtime: &Path, rows_override: Option<&[CalendarEvent]>, error: &str) -> serde_json::Value {
     let sel_iso = read_selected_date(runtime);
     let (y, m, d) = parse_iso(&sel_iso).unwrap_or_else(today_ymd);
     let today_iso = get_today_iso();
@@ -58,7 +58,6 @@ pub fn snapshot(runtime: &Path, task_rows: &[TaskRow], rows_override: Option<&[C
         .take(3)
         .map(|r| serde_json::json!({"title": r.title, "date": r.date}))
         .collect();
-    let tasks_json: Vec<&TaskRow> = if sel_iso == today_iso { task_rows.iter().collect() } else { Vec::new() };
     serde_json::json!({
         "day": d,
         "month": m,
@@ -70,7 +69,6 @@ pub fn snapshot(runtime: &Path, task_rows: &[TaskRow], rows_override: Option<&[C
         "weeks": calendar_grid(y, m, &sel_iso, &today_iso, rows),
         "events": present,
         "upcoming": upcoming,
-        "tasks": tasks_json,
         "error": error,
     })
 }
@@ -89,7 +87,7 @@ mod tests {
         set_selected_date(&temp_dir, "2026-01-31").unwrap();
         move_month(&temp_dir, 1).unwrap();
         assert_eq!(read_selected_date(&temp_dir), "2026-02-28");
-        let snap = snapshot(&temp_dir, &[], Some(&[]), "");
+        let snap = snapshot(&temp_dir, Some(&[]), "");
         assert_eq!(snap["month_title"], "February 2026");
         assert_eq!(snap["weeks"].as_array().unwrap().len(), 6);
         let _ = fs::remove_dir_all(&temp_dir);

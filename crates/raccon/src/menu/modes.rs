@@ -19,7 +19,7 @@ pub const MODES: &[PowerMode] = &[
         id: "performance",
         name: "Power saver",
         icon: "battery-low-symbolic",
-        description: "Minimal effects; widgets hidden and animated wallpapers paused.",
+        description: "Minimal effects; animated wallpapers paused.",
     },
     PowerMode {
         id: "balanced",
@@ -31,7 +31,7 @@ pub const MODES: &[PowerMode] = &[
         id: "complete",
         name: "Full",
         icon: "weather-clear-symbolic",
-        description: "All your widgets, animations and original effects.",
+        description: "All your animations and original effects.",
     },
     PowerMode {
         id: "working",

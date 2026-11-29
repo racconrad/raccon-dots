@@ -1,15 +1,14 @@
 use std::fs;
 use std::io::Read;
 use std::path::Path;
-use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::menu::calendar::date::{format_iso, get_today_iso, move_month, parse_iso, read_selected_date, set_selected_date};
-use crate::menu::calendar::events::{events_path, load_events, planner_tasks, CalendarEvent};
+use crate::menu::calendar::events::{events_path, load_events, CalendarEvent};
 use crate::menu::calendar::watch::watch;
 use crate::util::atomic::write_atomic;
 use crate::util::hash::token;
-use crate::util::paths::{home_dir, runtime_dir};
+use crate::util::paths::runtime_dir;
 use crate::util::watch::FileLock;
 
 pub fn execute(runtime: &Path, args: &[String]) -> Result<(), String> {
@@ -34,22 +33,6 @@ pub fn execute(runtime: &Path, args: &[String]) -> Result<(), String> {
         "move" => {
             let offset: i32 = args.get(1).ok_or("Missing month offset")?.parse().map_err(|_| "Invalid offset")?;
             move_month(runtime, offset)
-        }
-        "task" => {
-            let tok = args.get(1).ok_or("Missing task token")?;
-            let planner = home_dir().join(".config/eww/scripts/planner");
-            let rows = planner_tasks()?;
-            let row = rows.into_iter().find(|r| &r.token == tok).ok_or("Task not found.")?;
-            let id_str = match row.id {
-                serde_json::Value::String(s) => s,
-                other => other.to_string(),
-            };
-            let status = Command::new(planner).args(["task", &id_str]).status().map_err(|e| e.to_string())?;
-            if !status.success() {
-                return Err("Could not update task.".into());
-            }
-            let stamp = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_nanos().to_string();
-            write_atomic(&runtime.join("calendar-tasks.json"), stamp.as_bytes()).map_err(|e| e.to_string())
         }
         "add" | "remove" => {
             let path = events_path();
