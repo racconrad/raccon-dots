@@ -9,6 +9,7 @@ Emoji 1.0 Emoji.qml
 Float 1.0 Float.qml
 FloatBody 1.0 FloatBody.qml
 FloatSession 1.0 FloatSession.qml
+Lock 1.0 Lock.qml
 Menu 1.0 Menu.qml
 MosaicTile 1.0 MosaicTile.qml
 Panel 1.0 Panel.qml
