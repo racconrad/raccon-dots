@@ -15,7 +15,7 @@ Branch `raccon-dots` (default), rebased on `rad-dots-wayfire-old` (the former `m
 - [x] `wallpaper-restore`: Wayfire calls removed
 - [x] `crates/raccon`: menu shortcuts, working mode, and Quickshell IPC bridge (`menu/qs.rs`) updated for Hyprland
 - [x] `modules/quickshell`: all Eww widgets ported to Quickshell QML (`qs -c raccon`, `LazyLoader` IPC, `matugen` `quickshell-colors.json`)
-- [x] Eww widget configs, GTK/C helpers, and dead `raccon_menu`/`raccon_countdown` Python removed; `tinywidgets` kept as optional legacy Eww
+- [x] Eww widget configs, GTK/C helpers, and dead `raccon_menu`/`raccon_countdown` Python removed; `tinywidgets` module and its installer, power and style adapters removed
 - [x] `scripts/`, `tests/`, and docs aligned with Quickshell and `crates/raccon`
 
 ## Remaining: plugins and real-session validation

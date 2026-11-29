@@ -3,7 +3,7 @@
 ## Requirements
 
 - Linux, **Python 3.11+**, a UTF-8 terminal and a writable user HOME.
-- **Wayland and Hyprland** for the desktop modules and tinyWidgets.
+- **Wayland and Hyprland** for the desktop modules.
 - **Arch / CachyOS, pacman and sudo** for automatic dependency installation. On other distributions, install the apps yourself and apply configuration only.
 - Internet access when downloading packages, plugins or extensions.
 
@@ -14,10 +14,10 @@ The installer does not change the display manager, enable system services or cha
 | Profile | Contents |
 | --- | --- |
 | `profiles/hyprland-desktop.json` | Full Hyprland desktop with Quickshell overlays, `hypr-canvas` setup and wallpaper colors |
-| `profiles/raccoon-desktop.json` | Full Hyprland desktop, tools, personal tinyWidgets layout, wallpaper colors and AI skills |
+| `profiles/raccoon-desktop.json` | Full Hyprland desktop, tools, wallpaper colors and AI skills |
 | `profiles/light-desktop.json` | The desktop with compact widgets, quiet theme and no transitions |
 | `profiles/terminal-only.json` | Terminal, shell and CLI tools |
-| `profiles/default.json` | Base desktop; no package installation, tinyWidgets optional |
+| `profiles/default.json` | Base desktop; no package installation |
 
 Press **`r`** in the installer to load a profile, then review it before installing.
 
@@ -27,12 +27,11 @@ Press **`r`** in the installer to load a profile, then review it before installi
 
 | Key | Page / action |
 | --- | --- |
-| `f` | Features: Hyprland, dock, panels, Quickshell, power, themes, wallpapers, audio, tinyWidgets (legacy Eww), styles |
+| `f` | Features: Hyprland, dock, panels, Quickshell, power, themes, wallpapers, audio, styles |
 | `a` | Apps: terminal, shell, launcher, notifications, locker, browser, editors, tools, AI |
 | `l` | Alternative app for each role |
-| `t` | [tinyWidgets](widgets.md) options |
 | `p` | Package dependencies and optional extras |
-| `s` | Setup: editor plugins/extensions, app rebuild, boot splash |
+| `s` | Setup: editor plugins/extensions, boot splash, hypr-canvas build |
 | `?` | Explain the focused component and its dependencies |
 | `c` | Refresh checks |
 | `v` | Review planned files and setup |
@@ -77,7 +76,7 @@ Each run starts from the last installed choices in `~/.rdot`; `--profile` takes 
 
 ## Setup actions
 
-The Setup page can install the VS Code extensions in [`extras/vscode-extensions.txt`](../extras/vscode-extensions.txt), sync Neovim plugins, rebuild tinyWidgets, or install the **Raccon Code** boot splash ([`extras/plymouth/raccon-code`](../extras/plymouth/raccon-code)). The splash needs sudo and the `plymouth` initramfs hook already enabled.
+The Setup page can install the VS Code extensions in [`extras/vscode-extensions.txt`](../extras/vscode-extensions.txt), sync Neovim plugins, or install the **Raccon Code** boot splash ([`extras/plymouth/raccon-code`](../extras/plymouth/raccon-code)). The splash needs sudo and the `plymouth` initramfs hook already enabled.
 
 ## Recovery
 
@@ -87,4 +86,4 @@ Replaced files are backed up under `~/.local/state/raccon-dots/backups/TIMESTAMP
 ./install.sh --restore ~/.local/state/raccon-dots/backups/TIMESTAMP-ID --yes
 ```
 
-Restore newest first. Files edited after installing stop the restore instead of being overwritten. Restoring does not uninstall packages, editor plugins or tinyWidgets.
+Restore newest first. Files edited after installing stop the restore instead of being overwritten. Restoring does not uninstall packages, or editor plugins.

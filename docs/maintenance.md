@@ -29,8 +29,8 @@ Edit `modules/MODULE/files/` as the source of truth.
 
 ```sh
 # Try an install in a throwaway HOME
-./install.sh --target /tmp/raccon-preview-home --modules tinywidgets \
-  --widget-install configure --widget-profile Personal --no-packages --setup none --yes
+./install.sh --target /tmp/raccon-preview-home --modules kitty \
+  --no-packages --setup none --yes
 
 python3 -m unittest discover -s tests -v
 ```

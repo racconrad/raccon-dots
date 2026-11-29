@@ -10,6 +10,16 @@ Raccon Menu, the floating music/wallpaper/session cards, and the countdown chip 
 
 Raccon Menu opens from the bar or with <kbd>Super</kbd>: app search, power modes, sound, Wi-Fi, Bluetooth, calendar, timer, and shortcuts.
 
+## Pickers
+
+Full-screen pickers open over IPC (`qs -c raccon ipc call raccon toggle NAME`) as mosaics of separate windows:
+
+- `clipboard` (<kbd>Super</kbd>+<kbd>V</kbd>): `cliphist` history with search, All/Text/Images/Pinned filters and a Clear history button. Pinned entries live in `~/.local/state/raccon/clip-pins` (managed by `raccon-clip-pins`) and survive a wipe.
+- `overview` (<kbd>Super</kbd>+<kbd>Tab</kbd>): workspaces with their windows; click a window to focus it.
+- `emoji` (<kbd>Super</kbd>+<kbd>.</kbd>): emoji and symbols copied with `wl-copy`.
+- `profiles` (<kbd>Super</kbd>+<kbd>Alt</kbd>+<kbd>P</kbd>): `raccon-profile save|load|list|delete NAME` stores wallpaper, palette, power mode and display mode.
+- `session`, `display` and `wallpaper`: session actions, projection modes and the wallpaper wall.
+
 ## Power modes
 
 With the `power` module, use the Raccon Menu power page to cycle Auto → Ahorro → Balanced → Complete → Working, or run `desktop-power set MODE`.

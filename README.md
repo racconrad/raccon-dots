@@ -57,5 +57,4 @@ The installer previews every change, backs up the files it replaces and lets you
 
 - [Install](docs/install.md): requirements, profiles, installer keys, CLI, recovery
 - [Desktop](docs/desktop.md): styles, Raccon Menu, power modes, tiling, Kitty panel, Zsh prompt
-- [tinyWidgets](docs/widgets.md): optional legacy Eww widget layouts, themes and install modes
 - [Maintenance](docs/maintenance.md): `rdot`, AI skills, what is never shipped, tests
