@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Show the desktop (the wallpaper) by parking the focused workspace's windows on a special
+# workspace; run it again to bring them back where they were.
+set -euo pipefail
+
+ws="$(hyprctl activeworkspace -j | jq -r .id)"
+state="${XDG_RUNTIME_DIR:-/tmp}/raccon-show-desktop.$ws"
+move() { hyprctl dispatch "hl.dsp.window.move({ workspace = \"$1\", window = \"address:$2\" })" >/dev/null; }
+
+if [ -s "$state" ]; then
+  while read -r address; do move "$ws" "$address"; done < "$state"
+  rm -f -- "$state"
+else
+  hyprctl clients -j | jq -r --argjson ws "$ws" '.[] | select(.workspace.id == $ws and .mapped) | .address' > "$state"
+  [ -s "$state" ] || { rm -f -- "$state"; exit 0; }
+  while read -r address; do move "special:desktop" "$address"; done < "$state"
+fi

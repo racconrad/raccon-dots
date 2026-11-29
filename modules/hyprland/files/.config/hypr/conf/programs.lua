@@ -4,7 +4,7 @@ return {
     files    = "~/.local/bin/explore",
     browser  = "brave",
     launcher = "~/.local/bin/desktop-menu",
-    search   = "fuzzel",
+    search   = "qs -c raccon ipc call raccon openMenu 1",
     lock     = "~/.local/bin/lock",
     session  = "~/.local/bin/raccon-float session",
     shot     = "~/.local/bin/raccon-capture",

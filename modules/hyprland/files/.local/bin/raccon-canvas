@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# Canvas control per workspace: the infinite canvas where it is on, plain tiling where it is off.
+#   raccon-canvas toggle          switch the canvas on or off for the focused workspace
+#   raccon-canvas look|move <dir> arrows: canvas camera, or focus/move tiled windows when off
+#   raccon-canvas swap <dir>      swap the focused window with its neighbour: tiled swap, or exchange
+#                                 places with the nearest floating window that way
+#   raccon-canvas <anything else> passed to hypr-canvas
+set -euo pipefail
+
+state="${XDG_RUNTIME_DIR:-/tmp}/raccon-canvas-off"
+canvas="$HOME/.local/bin/hypr-canvas"
+
+workspace() { hyprctl activeworkspace -j | jq -r .id; }
+is_off() { grep -qx "$1" "$state" 2>/dev/null; }
+
+# Float or tile every window of a workspace.
+set_float() {
+  hyprctl clients -j | jq -r --argjson ws "$2" '.[] | select(.workspace.id == $ws and .mapped) | .address' |
+    while read -r address; do
+      hyprctl dispatch "hl.dsp.window.float({ action = \"$1\", window = \"address:$address\" })" >/dev/null
+    done
+}
+
+case "${1:-}" in
+  toggle)
+    id="$(workspace)"
+    if is_off "$id"; then
+      sed -i "/^$id\$/d" "$state"
+      set_float enable "$id"
+      notify-send -a canvas "Canvas on" "Workspace $id" || true
+    else
+      echo "$id" >> "$state"
+      set_float disable "$id"
+      notify-send -a canvas "Canvas off" "Workspace $id is tiled" || true
+    fi
+    ;;
+  look|move)
+    if is_off "$(workspace)"; then
+      case "${2:-}" in left|right|up|down) ;; *) exit 0 ;; esac
+      if [ "$1" = look ]; then
+        hyprctl dispatch "hl.dsp.focus({ direction = \"$2\" })" >/dev/null
+      else
+        hyprctl dispatch "hl.dsp.window.move({ direction = \"$2\" })" >/dev/null
+      fi
+    else
+      exec "$canvas" "$@"
+    fi
+    ;;
+  swap)
+    dir="${2:-}"
+    case "$dir" in left|right|up|down) ;; *) exit 0 ;; esac
+    if is_off "$(workspace)"; then
+      hyprctl dispatch "hl.dsp.window.swap({ direction = \"$dir\" })" >/dev/null || true
+      exit 0
+    fi
+    active="$(hyprctl activewindow -j)"
+    [ "$(jq -r '.floating // false' <<<"$active")" = true ] || exit 0
+    # Pick the nearest floating window whose centre lies in that direction and exchange centres with it,
+    # so differently sized windows trade places. jq prints one "address x y" line per window to move.
+    hyprctl clients -j | jq -r --arg dir "$dir" --argjson a "$active" '
+      def centre: [.at[0] + .size[0] / 2, .at[1] + .size[1] / 2];
+      ($a | centre) as $ac
+      | [ .[] | select(.floating and .mapped and .workspace.id == $a.workspace.id and .address != $a.address)
+          | (centre) as $c | ($c[0] - $ac[0]) as $dx | ($c[1] - $ac[1]) as $dy
+          | select(($dir == "left" and $dx < 0 and ($dx | fabs) >= ($dy | fabs))
+                or ($dir == "right" and $dx > 0 and ($dx | fabs) >= ($dy | fabs))
+                or ($dir == "up" and $dy < 0 and ($dy | fabs) > ($dx | fabs))
+                or ($dir == "down" and $dy > 0 and ($dy | fabs) > ($dx | fabs)))
+          | . + { c: $c, d: ($dx * $dx + $dy * $dy) } ]
+      | (min_by(.d) // empty) as $t
+      | "\($a.address) \(($t.c[0] - $a.size[0] / 2) | round) \(($t.c[1] - $a.size[1] / 2) | round)",
+        "\($t.address) \(($ac[0] - $t.size[0] / 2) | round) \(($ac[1] - $t.size[1] / 2) | round)"' |
+      while read -r address x y; do
+        hyprctl dispatch "hl.dsp.window.move({ x = $x, y = $y, window = \"address:$address\" })" >/dev/null
+      done
+    ;;
+  *) exec "$canvas" "$@" ;;
+esac

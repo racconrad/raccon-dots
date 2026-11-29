@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Select a Hyprland projection mode with fuzzel or a command-line argument."""
+"""Select a Hyprland projection mode from the Raccon picker or a command-line argument."""
 import argparse
 import json
 import os
@@ -54,12 +54,8 @@ def main():
             return 0 if args.restore or mode is None else 1
         mode = 'laptop'
     elif mode is None:
-        selection = subprocess.run(['fuzzel', '--dmenu', '--index', '--prompt', f'Proyectar ({external}): ',
-                                    '--lines', '5', '--width', '34'], input='\n'.join(MODES.values()) + '\n',
-                                   capture_output=True, text=True)
-        if selection.returncode:
-            return 0
-        mode = list(MODES)[int(selection.stdout)]
+        subprocess.run(['qs', '-c', 'raccon', 'ipc', 'call', 'raccon', 'toggle', 'display'])
+        return 0
     internal_scale = next((output.get('scale', 1) for output in outputs if output.get('name') == internal), 1)
     rules = [monitor_rule(internal, scale=internal_scale, disabled=mode == 'external')]
     if external:

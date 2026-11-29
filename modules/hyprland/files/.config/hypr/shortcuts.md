@@ -8,12 +8,15 @@
 | Super+E | Browse files |
 | Super+B | Open the browser |
 | Super+A / Super+Shift+Return | Open Raccon Menu |
-| Super+Ctrl+Return | Launch applications with Fuzzel |
-| Super+V | Pick a clipboard entry |
+| Super+Ctrl+Return | Search applications in Raccon Menu |
+| Super+V | Clipboard history: search, filter by text or images, pin entries, clear history |
+| Super+Tab | Window overview: every workspace and its windows |
+| Super+. | Emoji and symbol picker |
+| Super+Alt+P | Desktop profiles: save and load wallpaper, palette, power and display mode |
 | Super+N | Toggle notifications |
 | Super+P | Choose a display mode |
 | Super+W | Browse wallpapers |
-| Super+Alt+W | Choose a wallpaper palette |
+| Super+Alt+W | Choose a palette style |
 | Super+Shift+L | Lock the session |
 | Super+Ctrl+Q | Open session controls |
 | Super+Shift+S | Capture manager (screenshots and recordings) |
@@ -27,6 +30,9 @@
 |---|---|
 | Super+Q | Close the focused window |
 | Super+T | Toggle floating |
+| Super+F | Toggle fullscreen |
+| Super+Shift+D | Show the desktop (press again to bring the windows back) |
+| Super+Ctrl+Shift+Left / Right | Send the focused window to the previous or next workspace and follow it |
 | Super+Shift+P | Toggle pseudotiling |
 | Super+J | Change the next split direction |
 | Super+Left drag / Super+Right drag | Move or resize a window |
@@ -41,10 +47,12 @@
 | Shortcut | Action |
 |---|---|
 | Super+Arrows | Focus a nearby floating window |
-| Super+Alt+Arrows | Pan the canvas |
+| Super+Alt+Arrows | Swap the focused window with its neighbour (tiled swap, or exchange places on the canvas) |
+| Super+Ctrl+Alt+Arrows | Pan the canvas |
 | Super+Shift+Arrows | Move the focused window |
 | Super+Ctrl+Arrows | Resize the focused window |
 | Super+C | Center the focused window |
 | Super+R | Return to the origin |
 | Super+Backspace | Return to the previous camera position |
 | Super+Alt+Left drag | Pan by dragging the desktop |
+| Super+Shift+C | Switch the canvas off or on for the focused workspace (off: its windows tile, and Super+Arrows focus and move them) |

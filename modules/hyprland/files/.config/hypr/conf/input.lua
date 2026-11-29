@@ -21,6 +21,8 @@ hl.config({
     cursor = {
         inactive_timeout  = 5,
         hide_on_key_press = true,
+        -- Focusing a window from the bar or the keyboard must not drag the pointer onto it.
+        no_warps          = true,
     },
 })
 

@@ -20,7 +20,7 @@ hl.config({
     },
 
     binds   = { workspace_back_and_forth = true },
-    render  = { direct_scanout = 1 },
+    render  = { direct_scanout = 0 },
     xwayland = { force_zero_scaling = true },
 })
 

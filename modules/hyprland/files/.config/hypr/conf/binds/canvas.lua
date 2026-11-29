@@ -1,6 +1,6 @@
 -- hypr-canvas: infinite canvas over floating windows (daemon starts in autostart.lua).
 local mod = "SUPER"
-local bin = "~/.local/bin/hypr-canvas"
+local bin = "~/.local/bin/raccon-canvas"
 local function canvas(args) return hl.dsp.exec_cmd(bin .. " " .. args) end
 
 hl.bind(mod .. " + Z",         hl.dsp.focus({ workspace = "-1" }))
@@ -9,13 +9,16 @@ hl.bind(mod .. " + SHIFT + Z", hl.dsp.window.move({ workspace = "-1" }))
 hl.bind(mod .. " + SHIFT + X", hl.dsp.window.move({ workspace = "+1" }))
 
 hl.bind(mod .. " + C",         canvas("center"))
+-- Canvas off or on for the focused workspace (off: its windows tile).
+hl.bind(mod .. " + SHIFT + C", canvas("toggle"))
 hl.bind(mod .. " + R",         canvas("home"))
 hl.bind(mod .. " + BackSpace", canvas("back"))
 
 for _, dir in ipairs({ "left", "right", "up", "down" }) do
     local d = ({ left = { -60, 0 }, right = { 60, 0 }, up = { 0, -60 }, down = { 0, 60 } })[dir]
     hl.bind(mod .. " + " .. dir,                canvas("look " .. dir))
-    hl.bind(mod .. " + ALT + " .. dir,          canvas("pan " .. dir),  { repeating = true })
+    hl.bind(mod .. " + ALT + " .. dir,          canvas("swap " .. dir))
+    hl.bind(mod .. " + CTRL + ALT + " .. dir,   canvas("pan " .. dir),  { repeating = true })
     hl.bind(mod .. " + SHIFT + " .. dir,        canvas("move " .. dir), { repeating = true })
     hl.bind(mod .. " + CTRL + " .. dir,         hl.dsp.window.resize({ x = d[1], y = d[2], relative = true }), { repeating = true })
 end
