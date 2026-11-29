@@ -73,6 +73,7 @@ PanelWindow {
 
       BarMusic { iconFont: root.iconFont; cardOpen: root.musicOpen }
       BarTray {}
+      BarPrivacy { iconFont: root.iconFont }
       BarHardware { iconFont: root.iconFont }
       BarSystem { iconFont: root.iconFont }
       BarNet { iconFont: root.iconFont }

@@ -59,6 +59,7 @@ BarClock 1.0 BarClock.qml
 BarNet 1.0 BarNet.qml
 BarNight 1.0 BarNight.qml
 BarNotify 1.0 BarNotify.qml
+BarPrivacy 1.0 BarPrivacy.qml
 BarHardware 1.0 BarHardware.qml
 BarMusic 1.0 BarMusic.qml
 BarStat 1.0 BarStat.qml
