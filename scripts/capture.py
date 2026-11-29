@@ -35,7 +35,7 @@ CONFIGS = {
 SCRIPTS = {
     'base': ['rdot'],
     'kitty': [],
-    'desktop': ['desktop-menu', 'desktop-panel', 'desktop-login-sddm', 'desktop-input-recover', 'clip-pick', 'screenshot', 'raccon-float', 'raccon-music', 'raccon-player'],
+    'desktop': ['desktop-menu', 'desktop-panel', 'desktop-login-sddm', 'desktop-input-recover', 'raccon-float', 'raccon-music', 'raccon-player'],
     'power': ['desktop-power', 'idle-lock', 'idle-suspend'],
     'wallpaper': ['wallpaper-grid', 'wallpaper-pick', 'wallpaper-restore', 'wallpaper-scheme',
                   'wallpaper-set', 'wallpaper-theme'],
