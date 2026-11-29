@@ -15,7 +15,7 @@ EXECUTABLES = {
     'swaylock': ['swaylock'], 'zsh': ['zsh'], 'fish': ['fish'],
     'nvim': ['nvim'], 'git': ['git'], 'vscode': ['code'],
     'firefox': ['firefox'], 'chromium': ['chromium'],
-    'dolphin': ['dolphin'], 'thunar': ['thunar'], 'widgets': ['eww'],
+    'dolphin': ['dolphin'], 'thunar': ['thunar'],
 }
 
 

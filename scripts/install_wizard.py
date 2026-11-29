@@ -10,7 +10,6 @@ from contextlib import redirect_stdout
 
 from install_context import Context, ROOT
 from terminal_ui import Terminal
-from install_widgets import WIDGET_COMPONENTS, WIDGET_PRESETS
 from install_screens import (
     FEATURES, APPS, GROUP_LABELS, CATALOG, RELEASE,
     clear_screen, welcome, package_screen, recovery_screen, rows_for, row_details,
@@ -22,19 +21,18 @@ def interactive(args, ctx=None):
     if not c.welcome(args):
         return None
     requested = list(args.selection['requested'])
-    args.widget_options = copy.deepcopy(getattr(args, 'widget_options', args.selection['widgets']))
     page, cursors = 'f', {}
     inventory = c.environment_snapshot() if sys.stdout.isatty() else {'known': False}
     notice = 'Loaded saved preferences.' if c.read_receipt(args.target) or getattr(args, 'profile', None) else 'Choose what belongs in your den. Press ? to inspect dependencies.'
-    tabs = [('f', 'Features'), ('a', 'Apps'), ('l', 'Choices'), ('t', 'Widgets'), ('p', 'Deps'), ('s', 'Setup'), ('r', 'Profiles')]
+    tabs = [('f', 'Features'), ('a', 'Apps'), ('l', 'Choices'), ('p', 'Deps'), ('s', 'Setup'), ('r', 'Profiles')]
     titles = {'f': 'DESKTOP FEATURES', 'a': 'APPLICATIONS', 'l': 'APP ALTERNATIVES',
-              't': 'TINYWIDGETS / YOUR PERSONAL DEN', 'p': 'APP PACKAGES AND DEPENDENCIES',
+              'p': 'APP PACKAGES AND DEPENDENCIES',
               's': 'OPTIONAL APPLICATION SETUP', 'r': 'CHOOSE A STARTING PROFILE'}
     with Terminal(plain=getattr(args, 'plain', False)) as ui:
         while True:
             choices = c.choices_for(args)
-            selection = c.selection_for(args, requested) if requested else {**args.selection, 'requested': [], 'choices': choices, 'widgets': args.widget_options}
-            modules = c.selected_modules(selection, args.target) if requested else []
+            selection = c.selection_for(args, requested) if requested else {**args.selection, 'requested': [], 'choices': choices}
+            modules = c.resolve_modules(selection['requested'], selection['choices']) if requested else []
             report = c.readiness(selection, args.target, inventory) if requested else {'blockers': ['Select at least one feature or application.'], 'notes': []}
             rows = c.rows_for(page, args, requested, selection, modules, inventory)
             cursor = max(0, min(cursors.get(page, 0), len(rows) - 1))
@@ -71,11 +69,8 @@ def interactive(args, ctx=None):
                     notice = 'Dependency checks refreshed from local package databases.'
                     continue
                 if action == '?' or (action == 'd' and page == 'p'):
-                    lines = details if action == '?' else [c.package_label(p, inventory) for p in c.packages_for(modules, args.extra_packages, c.effective_setup(selection, args.target))]
+                    lines = details if action == '?' else [c.package_label(p, inventory) for p in c.packages_for(modules, args.extra_packages, selection['setup'])]
                     ui.show('DEPENDENCIES / ' + rows[cursor]['label'], lines)
-                    continue
-                if action == 'path' and page in ('s', 't'):
-                    args.tinywidgets_source = ui.prompt('tinyWidgets source directory: ') or args.tinywidgets_source
                     continue
                 if action == 'w':
                     profile = getattr(args, 'save_profile', None) or c.ROOT / 'profiles/personal.json'
@@ -89,14 +84,13 @@ def interactive(args, ctx=None):
                         requested = list(args.selection['requested'])
                         for key, value in args.selection['choices'].items():
                             setattr(args, key, value)
-                        for key in ('packages', 'extra_packages', 'setup', 'tinywidgets_source'):
+                        for key in ('packages', 'extra_packages', 'setup'):
                             setattr(args, key, args.selection[key])
-                        args.widget_options = copy.deepcopy(args.selection['widgets'])
                         notice = 'Previous files and preferences restored.'
                     continue
                 if action in ('v', 'i'):
                     selection = c.selection_for(args, requested)
-                    modules = c.selected_modules(selection, args.target)
+                    modules = c.resolve_modules(selection['requested'], selection['choices'])
                     plan = c.file_plan(args.target, modules, choices, selection)
                     output = io.StringIO()
                     with redirect_stdout(output):
@@ -110,7 +104,7 @@ def interactive(args, ctx=None):
                     else:
                         print('\n'.join(lines))
                     if report['blockers']:
-                        notice = 'Resolve the listed requirements before installation. Use t for tinyWidgets or p for packages.'
+                        notice = 'Resolve the listed requirements before installation. Use p for packages.'
                     elif action == 'i' and ui.prompt('Install this setup and back up existing files? [y/N]: ').lower() == 'y':
                         return requested
                     continue
@@ -131,19 +125,12 @@ def interactive(args, ctx=None):
                     if page in ('f', 'a'):
                         name = command
                         if name in requested:
-                            if name == 'tinywidgets':
-                                requested = [n for n in requested if n not in ['tinywidgets', 'widgets', *WIDGET_COMPONENTS]]
-                            else:
-                                requested.remove(name)
+                            requested.remove(name)
                         elif choices.get(name, name) in modules:
                             parents = [n for n in requested if choices.get(name, name) in c.resolve_modules([n], choices)]
                             notice = 'Required by: ' + ', '.join(parents) + '. Disable that parent to remove this dependency.'
                         else:
                             requested.append(name)
-                            if name == 'tinywidgets':
-                                page = 't'
-                                cursors['t'] = 1
-                                notice = 'tinyWidgets enabled. Choose your personal layouts, theme and app installation below.'
                         active = c.resolve_modules(requested, choices) if requested else []
                         args.setup = [a for a in args.setup if CATALOG['setup_actions'][a]['module'] in active]
                     elif page == 'l':
@@ -164,52 +151,13 @@ def interactive(args, ctx=None):
                         else:
                             args.extra_packages.append(command)
                             args.packages = True
-                    elif page == 't':
-                        if command == 'master':
-                            if 'tinywidgets' in requested:
-                                requested = [n for n in requested if n not in ['tinywidgets', 'widgets', *WIDGET_COMPONENTS]]
-                                args.setup = [name for name in args.setup if name != 'tinywidgets']
-                            else:
-                                requested.append('tinywidgets')
-                            continue
-                        if 'tinywidgets' not in requested:
-                            requested.append('tinywidgets')
-                        if command == 'source':
-                            args.tinywidgets_source = ui.prompt('tinyWidgets source directory: ') or args.tinywidgets_source
-                        elif command.startswith('choice:'):
-                            key = command.split(':')[1]
-                            options = {'profile': ['keep', *args.widget_options['profiles']],
-                                       'theme': list(WIDGET_PRESETS['themes']), 'motion': list(WIDGET_PRESETS['motions']),
-                                       'install': ['auto', 'build', 'configure']}[key]
-                            old = args.widget_options[key]
-                            args.widget_options[key] = options[(options.index(old) + 1) % len(options)]
-                            required = {'profile': 'widgets-profiles', 'theme': 'widgets-themes', 'motion': 'widgets-motion'}.get(key)
-                            if required and required not in args.widget_options['components']:
-                                args.widget_options['components'].append(required)
-                            if key == 'install' and 'tinywidgets' in args.setup:
-                                args.setup.remove('tinywidgets')
-                        elif command.startswith('component:'):
-                            key = command.split(':')[1]
-                            if key in args.widget_options['components']:
-                                args.widget_options['components'].remove(key)
-                            elif row['mark'] == '+':
-                                notice = 'Required by the active layout. Choose another layout before disabling this integration.'
-                            else:
-                                args.widget_options['components'].append(key)
-                        elif command.startswith('saved:'):
-                            key = command.split(':')[1]
-                            if key in args.widget_options['profiles']:
-                                args.widget_options['profiles'].remove(key)
-                            else:
-                                args.widget_options['profiles'].append(key)
                     elif page == 'r':
                         preset = c.load_selection(args.target, Path(command))
                         args.selection = preset
                         requested = list(preset['requested'])
-                        args.widget_options = copy.deepcopy(preset['widgets'])
                         for key, value in preset['choices'].items():
                             setattr(args, key, value)
-                        for key in ('packages', 'extra_packages', 'setup', 'tinywidgets_source'):
+                        for key in ('packages', 'extra_packages', 'setup'):
                             setattr(args, key, copy.deepcopy(preset[key]))
                         page = 'f'
                         notice = row['label'] + ' loaded. Review your den before installing.'
@@ -218,8 +166,6 @@ def interactive(args, ctx=None):
                             args.setup.remove(command)
                         else:
                             args.setup.append(command)
-                            if command == 'tinywidgets':
-                                args.widget_options['install'] = 'build'
                             needed = CATALOG['setup_actions'][command]['module']
                             if needed not in modules and needed not in requested:
                                 requested.append(needed)

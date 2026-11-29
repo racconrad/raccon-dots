@@ -33,6 +33,9 @@ def validate_selection(data, ctx=None):
     if data.get('schema', 1) != 1:
         raise ValueError('Unsupported setup profile schema.')
     requested = data.get('requested', data.get('modules', CATALOG['defaults']))
+    # Receipts written before tinyWidgets was dropped still list its modules.
+    if isinstance(requested, list):
+        requested = [n for n in requested if not (isinstance(n, str) and n.startswith(('widgets', 'tinywidgets')))]
     allowed = {*CATALOG['modules'], *CATALOG['choices']}
     if (not isinstance(requested, list) or not requested or
             not all(isinstance(name, str) and name in allowed for name in requested)):
@@ -68,20 +71,10 @@ def validate_selection(data, ctx=None):
             re.fullmatch(r'[a-zA-Z0-9][a-zA-Z0-9@._+:-]*', p) for p in extras):
         raise ValueError('Invalid extra package names in the setup profile.')
     setup = data.get('setup', [])
+    if isinstance(setup, list):
+        setup = [s for s in setup if s != 'tinywidgets']
     if not isinstance(setup, list) or not all(isinstance(s, str) and s in CATALOG['setup_actions'] for s in setup):
         raise ValueError('Unknown application setup action.')
-    source = data.get('tinywidgets_source', '')
-    if not isinstance(source, str) or any(ch in source for ch in '\x00\n\r'):
-        raise ValueError('Invalid tinyWidgets source path.')
-    widget_options = c.validate_widget_options(data.get('widgets', {}))
-    if 'tinywidgets' in requested:
-        WIDGET_COMPONENTS = ['widgets-profiles', 'widgets-themes', 'widgets-motion', 'widgets-palette',
-                             'widgets-music', 'widgets-github', 'widgets-minecraft']
-        WIDGET_PRESETS = json.loads((ROOT / 'widget-presets.json').read_text())
-        requested = [name for name in requested if name not in WIDGET_COMPONENTS]
-        requested += widget_options['components']
-        if widget_options['profile'] != 'keep':
-            requested += ['widgets-profiles', *WIDGET_PRESETS['profiles'][widget_options['profile']]['requires']]
     modules = c.resolve_modules(requested, choices)
     for action in setup:
         needed = CATALOG['setup_actions'][action]['module']
@@ -89,7 +82,7 @@ def validate_selection(data, ctx=None):
             raise ValueError(f'{action} setup requires the {needed} module.')
     return {**RELEASE, 'requested': list(dict.fromkeys(requested)), 'choices': choices,
             'packages': packages, 'extra_packages': sorted(set(extras)),
-            'setup': list(dict.fromkeys(setup)), 'tinywidgets_source': source, 'widgets': widget_options}
+            'setup': list(dict.fromkeys(setup))}
 
 
 def load_selection(home, profile=None, ctx=None):
@@ -104,13 +97,9 @@ def load_selection(home, profile=None, ctx=None):
 
 def selection_for(args, requested, ctx=None):
     c = Context(ctx)
-    source = getattr(args, 'tinywidgets_source', '') or ''
-    if source.startswith(str(args.target) + '/'):
-        source = '~/' + str(Path(source).relative_to(args.target))
     return c.validate_selection({'requested': requested, 'choices': c.choices_for(args),
         'packages': bool(args.packages), 'extra_packages': getattr(args, 'extra_packages', []),
-        'setup': getattr(args, 'setup', []), 'tinywidgets_source': source,
-        'widgets': getattr(args, 'widget_options', getattr(args, 'selection', {}).get('widgets', {}))})
+        'setup': getattr(args, 'setup', [])})
 
 
 def profile_destination(path, ctx=None):

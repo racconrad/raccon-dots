@@ -16,12 +16,10 @@ import uuid
 
 import capture as desktop
 from capture_ai import SKILL_LOCK, SECRET
-import capture_widget_presets as widgets
 from install import atomic_write, safe_destination
 
 ROOT = Path(__file__).resolve().parents[1]
-WIDGET_MODULES = {'widgets', 'widgets-profiles', 'widgets-themes', 'widgets-motion'}
-MODULES = set(desktop.CONFIGS) | set(desktop.SCRIPTS) | WIDGET_MODULES | {'ai', 'desktop-styles'}
+MODULES = set(desktop.CONFIGS) | set(desktop.SCRIPTS) | {'ai', 'desktop-styles'}
 
 
 @dataclass
@@ -38,7 +36,7 @@ class Change:
 
     @property
     def module(self):
-        return self.path.split('/')[1] if self.path.startswith('modules/') else 'widgets'
+        return self.path.split('/')[1]
 
 
 def snapshot(master, target, selected):
@@ -49,28 +47,20 @@ def snapshot(master, target, selected):
     if 'ai' in enabled and not ai_present:
         enabled.remove('ai')
         missing.append('ai: no hay ' + SKILL_LOCK + ' en este HOME')
-    original_desktop, original_widgets = desktop.ROOT, widgets.ROOT
+    original_root = desktop.ROOT
     try:
-        desktop.ROOT = widgets.ROOT = target
+        desktop.ROOT = target
         with redirect_stdout(io.StringIO()):
-            desktop.capture(master, modules=enabled - WIDGET_MODULES, missing=missing)
-            if enabled & WIDGET_MODULES:
-                required = ['instances.json', 'style.json', 'animation.json', 'editor.json']
-                absent = [name for name in required if not (master / '.config/eww' / name).is_file()]
-                if absent:
-                    missing.append('widgets: faltan ' + ', '.join(absent))
-                else:
-                    widgets.capture(master)
+            desktop.capture(master, modules=enabled, missing=missing)
     finally:
-        desktop.ROOT, widgets.ROOT = original_desktop, original_widgets
+        desktop.ROOT = original_root
     return missing
 
 
 def safe_path(root, relative):
     path = Path(relative)
     if (path.is_absolute() or '..' in path.parts or
-            (relative != 'widget-presets.json' and
-             (len(path.parts) < 4 or path.parts[0] != 'modules' or path.parts[2] != 'files'))):
+            len(path.parts) < 4 or path.parts[0] != 'modules' or path.parts[2] != 'files'):
         raise ValueError(f'Ruta de captura no válida: {relative}')
     destination = safe_destination(root, relative)
     if destination.is_symlink():
@@ -90,8 +80,7 @@ def compare(root, staged, selected):
         if not source.is_file():
             continue
         relative = source.relative_to(staged).as_posix()
-        module = relative.split('/')[1] if relative.startswith('modules/') else 'widgets'
-        if module not in selected and relative != 'widget-presets.json':
+        if not relative.startswith('modules/') or relative.split('/')[1] not in selected:
             continue
         candidates[relative] = source
     # The AI exporter regenerates its whole snapshot, including removed skills.
@@ -222,8 +211,6 @@ def main(argv=None):
     selected = {name.strip() for name in args.modules.split(',')} if args.modules else set(MODULES)
     if unknown := selected - MODULES:
         raise ValueError('Módulos sin exportador: ' + ', '.join(sorted(unknown)))
-    if 'widgets' in selected:
-        selected |= WIDGET_MODULES
     with tempfile.TemporaryDirectory(prefix='raccon-master-') as temporary:
         staged = Path(temporary)
         missing = snapshot(master, staged, selected)

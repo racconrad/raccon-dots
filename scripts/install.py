@@ -28,7 +28,6 @@ from install_context import Context, ROOT
 from terminal_ui import Terminal
 
 import install_selection as _sel
-import install_widgets as _wid
 import install_render as _ren
 import install_plan as _plan
 import install_setup as _setup
@@ -38,8 +37,6 @@ import install_wizard as _wiz
 CATALOG = json.loads((ROOT / 'modules.json').read_text())
 RELEASE = json.loads((ROOT / '.rdot').read_text())
 MASCOT = (ROOT / 'assets/raccoon.txt').read_text()
-WIDGET_PRESETS = json.loads((ROOT / 'widget-presets.json').read_text())
-WIDGET_COMPONENTS = _wid.WIDGET_COMPONENTS
 TEMPLATE_OWNERS = _ren.TEMPLATE_OWNERS
 ZSH_PERSONAL = _ren.ZSH_PERSONAL
 FEATURES = _screens.FEATURES
@@ -75,13 +72,6 @@ install_packages = _wrap(_sel.install_packages)
 environment_snapshot = _wrap(_sel.environment_snapshot)
 package_label = _wrap(_sel.package_label)
 
-validate_widget_options = _wrap(_wid.validate_widget_options)
-source_path = _wrap(_wid.source_path)
-active_widget_profile = _wrap(_wid.active_widget_profile)
-selected_modules = _wrap(_wid.selected_modules)
-effective_setup = _wrap(_wid.effective_setup)
-execution_selection = _wrap(_wid.execution_selection)
-widget_rows = _wrap(_wid.widget_rows)
 
 render = _wrap(_ren.render)
 
@@ -123,13 +113,7 @@ def main(argv=None):
     parser.add_argument('--files', action='store_true', help='Show every configuration path')
     parser.add_argument('--packages', action=argparse.BooleanOptionalAction, default=None, help='Install selected app packages/dependencies with sudo pacman --needed')
     parser.add_argument('--extra-packages', help='Additional package names, separated by commas')
-    parser.add_argument('--setup', help='Optional app setup: vscode-extensions,nvim-plugins,tinywidgets,plymouth,ai-skills (or none)')
-    parser.add_argument('--tinywidgets-source', help='Local tinyWidgets source directory for its optional build/install')
-    parser.add_argument('--widget-profile', choices=['keep', *WIDGET_PRESETS['profiles']], help='Active tinyWidgets layout; keep preserves existing instances')
-    parser.add_argument('--widget-theme', choices=list(WIDGET_PRESETS['themes']), help='Personal tinyWidgets appearance preset')
-    parser.add_argument('--widget-motion', choices=list(WIDGET_PRESETS['motions']), help='Personal tinyWidgets animation preset')
-    parser.add_argument('--widget-install', choices=['auto', 'build', 'configure'], help='Install missing tinyWidgets, rebuild it, or configure only')
-    parser.add_argument('--widget-components', help='Comma-separated tinyWidgets subfeatures, or none')
+    parser.add_argument('--setup', help='Optional app setup: vscode-extensions,nvim-plugins,plymouth,ai-skills (or none)')
     parser.add_argument('--plain', action='store_true', help='Use a plain line-based interface instead of the interactive terminal UI')
     parser.add_argument('--check', action='store_true', help='Check the complete installation plan and requirements without changing files')
     parser.add_argument('--profile', type=Path, help='Load a saved JSON profile or an installed .rdot receipt')
@@ -163,8 +147,7 @@ def main(argv=None):
         return 0
     if args.restore:
         if any((args.dry_run, args.check, args.packages is not None, args.modules, args.profile, args.setup,
-                args.extra_packages, args.save_profile, args.tinywidgets_source, args.widget_profile,
-                args.widget_theme, args.widget_motion, args.widget_install, args.widget_components)):
+                args.extra_packages, args.save_profile)):
             parser.error('--restore cannot be combined with installation or profile options.')
         if not args.yes:
             if not sys.stdin.isatty() or input('Restore this installation backup? [y/N]: ').lower() != 'y':
@@ -176,16 +159,6 @@ def main(argv=None):
     args.extra_packages = ([p.strip() for p in args.extra_packages.split(',') if p.strip()]
                            if args.extra_packages is not None else list(args.selection['extra_packages']))
     args.setup = ([] if args.setup == 'none' else args.setup.split(',')) if args.setup is not None else list(args.selection['setup'])
-    args.tinywidgets_source = args.tinywidgets_source if args.tinywidgets_source is not None else args.selection['tinywidgets_source']
-    args.widget_options = dict(args.selection['widgets'])
-    for key in ('profile', 'theme', 'motion', 'install'):
-        value = getattr(args, 'widget_' + key)
-        if value is not None:
-            args.widget_options[key] = value
-    if args.widget_install is not None:
-        args.setup = [name for name in args.setup if name != 'tinywidgets']
-    if args.widget_components is not None:
-        args.widget_options['components'] = [] if args.widget_components == 'none' else args.widget_components.split(',')
     requested = [name.strip() for name in args.modules.split(',')] if args.modules else list(args.selection['requested'])
     wizard = not args.modules and not args.dry_run and not args.check and not args.yes
     if wizard:
@@ -200,8 +173,8 @@ def main(argv=None):
     if args.modules and not args.profile:
         requested = with_previous(args.target, requested, choices_for(args))
     selection = selection_for(args, requested)
-    modules = selected_modules(selection, args.target)
-    execution = execution_selection(selection, args.target)
+    modules = resolve_modules(selection['requested'], selection['choices'])
+    execution = selection
     plan = file_plan(args.target, modules, selection['choices'], selection)
     preview(args.target, modules, selection['choices'], plan, args.files, selection)
     report = readiness(selection, args.target, environment_snapshot())

@@ -25,7 +25,7 @@ class Context:
             mod = sys.modules.get(mod_name)
             if mod is not None and hasattr(mod, name):
                 return getattr(mod, name)
-        for sub in ('install_selection', 'install_widgets', 'install_plan', 'install_setup', 'install_wizard', 'install_screens', 'install_render'):
+        for sub in ('install_selection', 'install_plan', 'install_setup', 'install_wizard', 'install_screens', 'install_render'):
             sub_mod = sys.modules.get(sub) or sys.modules.get(f'scripts.{sub}')
             if sub_mod is None:
                 try:

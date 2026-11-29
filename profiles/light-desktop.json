@@ -16,7 +16,6 @@
     "chat-theme",
     "browser",
     "filemanager",
-    "tinywidgets",
     "desktop-styles"
   ],
   "choices": {
@@ -31,27 +30,6 @@
   "packages": true,
   "extra_packages": [],
   "setup": [],
-  "tinywidgets_source": "~/projects/tinyWidgets",
-  "widgets": {
-    "profile": "Gaming",
-    "profiles": [
-      "Personal",
-      "Trabajo",
-      "Gaming",
-      "Dashboard",
-      "Cyberpunk",
-      "silly"
-    ],
-    "theme": "quiet",
-    "motion": "quiet",
-    "install": "auto",
-    "components": [
-      "widgets-profiles",
-      "widgets-themes",
-      "widgets-motion",
-      "widgets-palette"
-    ]
-  },
   "title": "Light desktop",
-  "description": "Your desktop with the compact Gaming layout, quiet widgets and fewer effects."
+  "description": "Your desktop with the compact Gaming layout and fewer effects."
 }

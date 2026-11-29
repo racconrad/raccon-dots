@@ -16,7 +16,6 @@
     "chat-theme",
     "browser",
     "filemanager",
-    "tinywidgets",
     "desktop-styles"
   ],
   "choices": {
@@ -31,27 +30,6 @@
   "packages": true,
   "extra_packages": [],
   "setup": [],
-  "tinywidgets_source": "~/projects/tinyWidgets",
-  "widgets": {
-    "profile": "Personal",
-    "profiles": [
-      "Personal",
-      "Trabajo",
-      "Gaming",
-      "Dashboard",
-      "Cyberpunk",
-      "silly"
-    ],
-    "theme": "personal",
-    "motion": "personal",
-    "install": "auto",
-    "components": [
-      "widgets-profiles",
-      "widgets-themes",
-      "widgets-motion",
-      "widgets-palette"
-    ]
-  },
   "title": "Raccoon desktop",
-  "description": "Your complete Hyprland desktop with personal widgets, Minecraft and wallpaper colors."
+  "description": "Your complete Hyprland desktop with Minecraft and wallpaper colors."
 }

@@ -29,26 +29,5 @@
   },
   "packages": false,
   "extra_packages": [],
-  "setup": [],
-  "tinywidgets_source": "~/projects/tinyWidgets",
-  "widgets": {
-    "profile": "keep",
-    "profiles": [
-      "Personal",
-      "Trabajo",
-      "Gaming",
-      "Dashboard",
-      "Cyberpunk",
-      "silly"
-    ],
-    "theme": "personal",
-    "motion": "personal",
-    "install": "auto",
-    "components": [
-      "widgets-profiles",
-      "widgets-themes",
-      "widgets-motion",
-      "widgets-palette"
-    ]
-  }
+  "setup": []
 }

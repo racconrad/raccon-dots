@@ -4,7 +4,7 @@ ROOT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 
 for arg in "$@"; do
     case "$arg" in
-        --check|--widget-*|--tinywidgets-*|--profile*|--save-profile*)
+        --check|--profile*|--save-profile*)
             command -v python3 >/dev/null 2>&1 || { echo 'Raccon Dots requires Python 3.11+ for profile options.' >&2; exit 1; }
             exec python3 "$ROOT/scripts/install.py" "$@"
             ;;

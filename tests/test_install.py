@@ -164,7 +164,6 @@ class InstallTests(unittest.TestCase):
         config = tomllib.loads(plan['.config/matugen/config.toml'][0].decode())
         self.assertEqual(set(config['templates']), {'gtk3', 'gtk4', 'qt5ct', 'qt6ct', 'kitty'})
         self.assertNotIn('.config/hypr/hyprland.lua', plan)
-        self.assertNotIn('.config/eww/style.json', plan)
 
     def test_new_alternative_updates_previously_installed_dependents(self):
         self.install()
@@ -180,12 +179,6 @@ class InstallTests(unittest.TestCase):
         self.assertIn('hyprland', receipt['modules'])
         self.assertNotIn('kitty', receipt['modules'])
         self.assertEqual(receipt['choices']['terminal'], 'alacritty')
-
-    def test_widget_preferences_are_optional_and_keep_private_instances_out(self):
-        modules, plan = self.plan(['hyprland', 'widgets'])
-        self.assertIn('.config/eww/style.json', plan)
-        self.assertIn('.local/state/randly-widgets/palette.scss', plan)
-        self.assertNotIn('.config/eww/instances.json', plan)
 
     def test_unknown_or_conflicting_modules_are_rejected(self):
         with self.assertRaisesRegex(ValueError, 'Unknown module'):
@@ -244,7 +237,6 @@ class InstallTests(unittest.TestCase):
                                save_profile=None, packages=selection['packages'],
                                extra_packages=list(selection['extra_packages']),
                                setup=list(selection['setup']),
-                               tinywidgets_source=selection['tinywidgets_source'],
                                **{key: None for key in self.choices})
 
     def test_interactive_menu_cycles_choices_and_previews_without_installing(self):
@@ -322,7 +314,7 @@ class InstallTests(unittest.TestCase):
         invalid = [[], {'requested': ['orbit']}, {'packages': 'yes'}, {'choices': {'terminal': 'arbitrary'}},
                    {'setup': ['shell-command']}, {'extra_packages': ['--noconfirm']},
                    {'extra_packages': ['a; echo bad']}, {'requested': ['terminal'], 'setup': ['nvim-plugins']},
-                   {'tinywidgets_source': 'bad\npath'}, {'schema': 42}]
+                   {'schema': 42}]
         for profile in invalid:
             with self.subTest(profile=profile), self.assertRaises(ValueError):
                 installer.validate_selection(profile)
@@ -410,14 +402,14 @@ class InstallTests(unittest.TestCase):
     def test_installed_aur_packages_are_not_sent_back_to_pacman_sync(self):
         def pacman(command, **kwargs):
             if command[:2] == ['pacman', '-Q']:
-                return SimpleNamespace(returncode=0 if command[-1] == 'eww' else 1)
+                return SimpleNamespace(returncode=0 if command[-1] == 'quickshell' else 1)
             return SimpleNamespace(returncode=0)
         with patch.object(installer.shutil, 'which', return_value='/usr/bin/pacman'), \
                 patch.object(installer.subprocess, 'run', side_effect=pacman) as run:
-            installer.install_packages(['eww', 'jq'])
+            installer.install_packages(['quickshell', 'jq'])
         calls = [c.args[0] for c in run.call_args_list]
         self.assertIn(['sudo', 'pacman', '-S', '--needed', '--', 'jq'], calls)
-        self.assertNotIn(['pacman', '-Si', 'eww'], calls)
+        self.assertNotIn(['pacman', '-Si', 'quickshell'], calls)
 
     def test_changed_profile_keeps_loadable_history_and_no_op_does_not_duplicate_it(self):
         profile = Path(self.temp.name) / 'profiles/personal.json'
@@ -466,14 +458,11 @@ class InstallTests(unittest.TestCase):
         self.assertFalse(self.home.exists())
         self.assertIn('require your real HOME', self.output.getvalue())
 
-    def test_tinywidgets_setup_preflight_requires_source_before_build_or_downloads(self):
-        selection = installer.validate_selection({'requested': ['widgets'], 'packages': True,
-                    'setup': ['tinywidgets'], 'tinywidgets_source': str(Path(self.temp.name) / 'missing')})
-        with patch.object(installer.subprocess, 'run') as run:
-            with self.assertRaisesRegex(ValueError, 'valid tinyWidgets source'):
-                installer.setup_preflight(selection, self.home)
-        run.assert_not_called()
-        self.assertFalse(self.home.exists())
+    def test_receipts_from_before_tinywidgets_was_dropped_still_load(self):
+        selection = installer.validate_selection({'requested': ['hyprland', 'tinywidgets', 'widgets-themes'],
+                                                  'setup': ['tinywidgets'], 'tinywidgets_source': '~/x', 'widgets': {}})
+        self.assertEqual(selection['requested'], ['hyprland'])
+        self.assertEqual(selection['setup'], [])
 
 
 if __name__ == '__main__':

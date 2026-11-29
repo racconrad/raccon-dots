@@ -3,7 +3,6 @@ from __future__ import annotations
 from datetime import datetime, timezone
 import json
 import os
-from pathlib import Path
 import signal
 import subprocess
 import sys
@@ -19,12 +18,7 @@ RELEASE = json.loads((ROOT / '.rdot').read_text())
 def setup_preflight(selection, home, ctx=None):
     c = Context(ctx)
     for name in selection['setup']:
-        if name == 'tinywidgets':
-            source = c.source_path(selection['tinywidgets_source'], home)
-            if not all((source / path).is_file() for path in ('Cargo.toml', 'scripts/install.sh')) or not (source / 'python/randly_widgets').is_dir():
-                raise ValueError('Set a valid tinyWidgets source directory on the App setup page or with --tinywidgets-source.')
-            needed = ['cargo', 'pkgconf', 'cc', 'eww']
-        elif name == 'plymouth':
+        if name == 'plymouth':
             needed = ['plymouth-set-default-theme', 'sudo']
         elif name == 'ai-skills':
             needed = ['npx']
@@ -99,8 +93,6 @@ def run_setup(selection, home, ctx=None):
                 command = ['sh', str(c.ROOT / 'extras/install-hypr-canvas.sh')]
             elif name == 'ai-skills':
                 command = [sys.executable, str(c.ROOT / 'scripts/capture_ai.py'), str(c.ROOT / 'modules/ai/files/.config/raccon-dots/ai-skills.json')]
-            else:
-                command = ['sh', str(c.ROOT / 'extras/install-tinywidgets.sh'), str(c.source_path(selection['tinywidgets_source'], home))]
             print(f'App setup: {CATALOG["setup_actions"][name]["label"]} ...', flush=True)
             try:
                 with log.open('w') as output:
@@ -124,20 +116,13 @@ def run_setup(selection, home, ctx=None):
 def readiness(selection, home, inventory=None, ctx=None):
     c = Context(ctx)
     inventory = inventory or {'known': False}
-    modules = c.selected_modules(selection, home)
-    execution = c.execution_selection(selection, home)
+    modules = c.resolve_modules(selection['requested'], selection['choices'])
     blockers, notes = [], []
-    if 'widgets' in modules:
-        config = home / '.config/eww'
-        if (config / 'eww.yuck').exists() and not (config / '.modular-active').exists():
-            blockers.append('Eww belongs to another configuration. Move or migrate that configuration before installing tinyWidgets.')
-        if selection['widgets']['install'] == 'configure' and not (home / '.local/bin/widgetctl').exists():
-            notes.append('tinyWidgets is not installed. Configure only saves preferences; choose Auto or Build to install its app.')
     try:
-        c.setup_preflight(execution, home)
+        c.setup_preflight(selection, home)
     except ValueError as exc:
         blockers.append(str(exc))
-    needed = c.packages_for(modules, selection['extra_packages'], execution['setup'])
+    needed = c.packages_for(modules, selection['extra_packages'], selection['setup'])
     if inventory.get('known'):
         missing = set(needed) - inventory['installed']
         unavailable = missing - inventory['available']
@@ -146,26 +131,9 @@ def readiness(selection, home, inventory=None, ctx=None):
                             '. Install them with your package manager, then refresh checks (c).')
         elif missing and not selection['packages']:
             notes.append(f'{len(missing)} dependencies are missing. Enable Packages (p, then 0) or install them separately.')
-    if 'widgets-github' in modules:
-        notes.append('GitHub widgets need your own gh authentication. Run gh auth login after installing; no credentials are copied.')
-    if 'widgets-music' in modules:
-        notes.append('Music widgets use an active MPRIS player. The player and your music library are not bundled.')
     if 'ai' in modules:
         notes.append('AI keeps only the list of skills.sh skills. Add the ai-skills setup to download them with npx skills.')
-    if 'widgets-profiles' in modules:
-        active = c.active_widget_profile(selection, home)
-        if active != 'keep':
-            document = json.loads((c.ROOT / f'modules/widgets-profiles/files/.config/eww/profiles/{active}.json').read_text())
-            desktop_ids = []
-            for widget in document['widgets']:
-                for entry in json.loads(widget.get('opts', {}).get('launchers', '[]')):
-                    desktop_ids.append(entry['desktop_id'])
-            locations = [home / '.local/share/applications', Path('/usr/share/applications'),
-                         Path('/var/lib/flatpak/exports/share/applications'), home / '.local/share/flatpak/exports/share/applications']
-            missing_apps = sorted({app for app in desktop_ids if not any((location / app).is_file() for location in locations)})
-            if missing_apps:
-                notes.append('Saved launcher shortcuts need these apps, installed separately: ' + ', '.join(missing_apps))
-    return {'blockers': blockers, 'notes': notes, 'packages': needed, 'modules': modules, 'actions': execution['setup']}
+    return {'blockers': blockers, 'notes': notes, 'packages': needed, 'modules': modules, 'actions': selection['setup']}
 
 
 def component_details(name, requested, choices, modules, inventory, selection=None, home=None, ctx=None):
@@ -189,11 +157,4 @@ def component_details(name, requested, choices, modules, inventory, selection=No
             parents.append(CATALOG['modules'][resolved]['label'])
     if parents:
         lines.append('Required by: ' + ', '.join(parents))
-    if name == 'tinywidgets' and selection and home:
-        actions = c.effective_setup(selection, home)
-        lines += ['App: ' + ('build and install from local source' if 'tinywidgets' in actions else 'use the installed app / configure preferences'),
-                  'Source: ' + selection['tinywidgets_source'],
-                  'Build needs: ' + ', '.join(CATALOG['setup_actions']['tinywidgets']['packages']),
-                  'Personal layout: ' + selection['widgets']['profile'],
-                  'Theme / motion: ' + selection['widgets']['theme'] + ' / ' + selection['widgets']['motion']]
     return lines

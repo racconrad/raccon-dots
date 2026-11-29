@@ -40,7 +40,6 @@ def safe_destination(home, relative):
 def file_plan(home, modules, choices, selection=None, render_modules=None, ctx=None):
     c = Context(ctx)
     plan = {}
-    options = c.validate_widget_options((selection or {}).get('widgets', {}))
     for module in modules:
         base = c.ROOT / 'modules' / module / 'files'
         for source in sorted(base.rglob('*')):
@@ -51,33 +50,11 @@ def file_plan(home, modules, choices, selection=None, render_modules=None, ctx=N
             if not source.is_file():
                 continue
             relative = source.relative_to(base).as_posix()
-            if module == 'widgets-profiles' and source.parent.name == 'profiles' and source.stem not in options['profiles']:
-                continue
             c.safe_destination(home, relative)
             if relative in plan:
                 raise ValueError(f'Two modules write {relative}')
             plan[relative] = (c.render(relative, source.read_bytes(), home, render_modules or modules, choices),
                               source.stat().st_mode & 0o777)
-    if 'widgets' in modules:
-        palette = plan.get('.config/eww/_colors.scss')
-        if palette:
-            dest = home / '.local/state/randly-widgets/palette.scss'
-            if not dest.exists():
-                plan['.local/state/randly-widgets/palette.scss'] = palette
-    if 'widgets-themes' in modules:
-        plan['.config/eww/style.json'] = plan[f'.config/eww/presets/themes/{options["theme"]}.json']
-    if 'widgets-motion' in modules:
-        plan['.config/eww/animation.json'] = plan[f'.config/eww/presets/motion/{options["motion"]}.json']
-    if 'widgets-profiles' in modules:
-        profile = options['profile']
-        if profile == 'keep' and not (home / '.config/eww/instances.json').exists():
-            profile = 'Trabajo' if 'Trabajo' in options['profiles'] else options['profiles'][0]
-        if profile != 'keep':
-            document = json.loads(plan[f'.config/eww/profiles/{profile}.json'][0])
-            plan['.config/eww/instances.json'] = (c.json_bytes({'version': 1, 'revision': 1,
-                                                          'widgets': document['widgets']}), 0o600)
-            if 'widgets-motion' not in modules and document.get('animation'):
-                plan['.config/eww/animation.json'] = (c.json_bytes(document['animation']), 0o644)
     return plan
 
 
@@ -244,15 +221,12 @@ def preview(home, modules, choices, plan, show_files=False, selection=None, ctx=
     print('Alternatives: ' + ', '.join(f'{k}={v}' for k, v in choices.items()))
     print(f'Configuration files: {len(plan)} | changes: {changed}')
     selection = selection or {}
-    actions = c.effective_setup(selection, home) if selection.get('widgets') else selection.get('setup', [])
+    actions = selection.get('setup', [])
     packages = c.packages_for(modules, selection.get('extra_packages', []), actions)
     enabled = selection.get('packages', False)
     print(f'Package installation: {"enabled" if enabled else "disabled (configuration only)"}')
     print('App packages and dependencies: ' + ' '.join(packages))
     print('Application setup: ' + (', '.join(actions) or 'none'))
-    if 'widgets' in modules and selection.get('widgets'):
-        options = selection['widgets']
-        print(f'tinyWidgets: {c.active_widget_profile(selection, home)} layout | {options["theme"]} theme | {options["motion"]} motion | {options["install"]} installation')
     print('\nDEPENDENCIES BY COMPONENT')
     for name in modules:
         meta = CATALOG['modules'][name]
@@ -260,8 +234,6 @@ def preview(home, modules, choices, plan, show_files=False, selection=None, ctx=
         print(f'  {name}: requires {deps}')
         print('    Packages: ' + (', '.join(meta['packages']) or 'included in dependencies'))
     print('Preferences: saved to ~/.rdot and ~/.config/raccon-dots/profile.json after installation.')
-    if 'widgets' in modules and 'tinywidgets' not in actions and not (home / '.local/bin/widgetctl').exists():
-        print('tinyWidgets app is missing. Enable its setup or use extras/install-tinywidgets.sh SOURCE.')
     if show_files:
         for relative, value in plan.items():
             print(('  = ' if c.unchanged(home / relative, *value) else '  + ') + relative)

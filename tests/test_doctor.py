@@ -144,7 +144,7 @@ class DoctorTests(unittest.TestCase):
                             and c['detail'] == 'Not running.' for c in checks))
 
     def test_foreign_home_runtime_is_not_probed(self):
-        self.receipt(['hyprland', 'widgets'])
+        self.receipt(['hyprland', 'quickshell'])
         with patch('pathlib.Path.home', return_value=self.home / 'other'), \
                 patch.dict(os.environ, {'WAYLAND_DISPLAY': 'wayland-test'}), \
                 patch('doctor.observe_processes') as observe:

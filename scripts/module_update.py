@@ -51,8 +51,7 @@ def inspect_plan(home, plan, receipt):
 
 def run(args):
     incompatible = (args.restore, args.profile, args.save_profile, args.packages is not None,
-                    args.setup, args.extra_packages, args.tinywidgets_source, args.widget_profile,
-                    args.widget_theme, args.widget_motion, args.widget_install, args.widget_components,
+                    args.setup, args.extra_packages,
                     args.list, *(getattr(args, key) for key in install.CATALOG['choices']))
     if any(value is not None and value is not False for value in incompatible):
         raise ValueError('--update cannot change packages, setup, profiles or alternatives.')

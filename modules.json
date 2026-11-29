@@ -356,7 +356,7 @@
       "description": "Apply your personal Legcord CSS theme."
     },
     "quickshell": {
-      "label": "Quickshell widget shell (replaces Eww)",
+      "label": "Quickshell widget shell",
       "requires": [
         "base",
         "themes"
@@ -367,22 +367,6 @@
         "ttf-jetbrains-mono-nerd"
       ],
       "description": "Resident QML shell in ~/.config/quickshell/raccon, themed by matugen and driven over `qs ipc`."
-    },
-    "widgets": {
-      "label": "tinyWidgets runtime and personal defaults (legacy Eww)",
-      "requires": [
-        "base"
-      ],
-      "packages": [
-        "eww",
-        "gtk3",
-        "gtk-layer-shell",
-        "python",
-        "python-gobject",
-        "python-cairo",
-        "inter-font",
-        "ttf-jetbrains-mono-nerd"
-      ]
     },
     "git": {
       "label": "Git and Delta preferences",
@@ -440,78 +424,6 @@
         "thunar"
       ]
     },
-    "tinywidgets": {
-      "label": "tinyWidgets — your personal desktop companions (legacy Eww)",
-      "requires": [
-        "widgets"
-      ],
-      "packages": [],
-      "description": "Install the app when needed, then choose your layouts, themes and integrations."
-    },
-    "widgets-profiles": {
-      "label": "Your saved widget layouts (legacy Eww)",
-      "requires": [
-        "widgets"
-      ],
-      "packages": [],
-      "description": "Trabajo, Gaming, Dashboard, Cyberpunk, silly and your current Personal layout."
-    },
-    "widgets-themes": {
-      "label": "Personal themes and appearance (legacy Eww)",
-      "requires": [
-        "widgets"
-      ],
-      "packages": [],
-      "description": "Your clean / scan / transparent style, plus Quiet, Pixel and Terminal presets."
-    },
-    "widgets-motion": {
-      "label": "Your IN / OUT animation presets (legacy Eww)",
-      "requires": [
-        "widgets"
-      ],
-      "packages": [],
-      "description": "Personal 60 FPS, Balanced 24 FPS or Quiet transitions."
-    },
-    "widgets-palette": {
-      "label": "Wallpaper colors for widgets (legacy Eww)",
-      "requires": [
-        "widgets",
-        "themes"
-      ],
-      "packages": [],
-      "description": "Connect Matugen to the tinyWidgets palette without restarting windows."
-    },
-    "widgets-music": {
-      "label": "Music widgets and MPRIS controls (legacy Eww)",
-      "requires": [
-        "widgets"
-      ],
-      "packages": [
-        "playerctl"
-      ],
-      "description": "Read and control the active media player."
-    },
-    "widgets-github": {
-      "label": "GitHub activity and avatars (legacy Eww)",
-      "requires": [
-        "widgets"
-      ],
-      "packages": [
-        "github-cli",
-        "imagemagick"
-      ],
-      "description": "Show GitHub activity. Sign in separately with gh auth login."
-    },
-    "widgets-minecraft": {
-      "label": "Your animated Minecraft scene (legacy Eww)",
-      "requires": [
-        "widgets"
-      ],
-      "packages": [
-        "python-pillow"
-      ],
-      "description": "Enable the animated Pillow renderer; source assets stay in tinyWidgets."
-    },
     "desktop-styles": {
       "label": "Collage desktop style",
       "requires": [
@@ -563,19 +475,6 @@
       "module": "themes",
       "packages": [
         "plymouth"
-      ]
-    },
-    "tinywidgets": {
-      "label": "Build and install tinyWidgets from its local source",
-      "module": "widgets",
-      "packages": [
-        "cargo",
-        "pkgconf",
-        "gcc",
-        "gtk3",
-        "gtk-layer-shell",
-        "python-gobject",
-        "python-cairo"
       ]
     },
     "hypr-canvas": {

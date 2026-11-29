@@ -64,7 +64,7 @@ class ModuleUpdateTests(unittest.TestCase):
         self.assertFalse((self.home / '.config/nvim').exists())
 
     def test_conflicting_update_options_are_rejected(self):
-        for option in ('--packages', '--setup=none', '--widget-install=configure'):
+        for option in ('--packages', '--setup=none', '--extra-packages=jq'):
             with self.subTest(option=option), redirect_stdout(io.StringIO()), self.assertRaises(ValueError):
                 installer.main(['--update', '--modules', 'kitty', '--target', str(self.home), '--yes', option])
 
