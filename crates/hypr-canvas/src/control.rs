@@ -1,6 +1,7 @@
 //! The control socket: the CLI sends one line, the daemon answers with one line.
 
 use crate::nav::Dir;
+use crate::zoom::Action;
 use std::io::{self, Read, Write};
 use std::os::unix::fs::PermissionsExt;
 use std::os::unix::net::{UnixListener, UnixStream};
@@ -13,17 +14,19 @@ pub enum DragMode {
     Edge, // drag a window: at a screen edge the others are pushed the other way
 }
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq)]
 pub enum Cmd {
     Pan(Dir, Option<i32>),
     Look(Dir),
     Move(Dir),
     Center,
     Home,
+    Zoom(Action),
     Back,
     DragStart(DragMode),
     DragEnd,
     Status,
+    State,
     Quit,
 }
 
@@ -37,6 +40,14 @@ pub fn parse(line: &str) -> Result<Cmd, String> {
         "look" => Ok(Cmd::Look(dir()?)),
         "move" => Ok(Cmd::Move(dir()?)),
         "center" => Ok(Cmd::Center),
+        "zoom" => match (arg, words.next(), words.next()) {
+            (Some("in"), None, None) => Ok(Cmd::Zoom(Action::In)),
+            (Some("out"), None, None) => Ok(Cmd::Zoom(Action::Out)),
+            (Some("reset"), None, None) => Ok(Cmd::Zoom(Action::Reset)),
+            (Some("set"), Some(value), None) => value.parse::<f64>().ok().filter(|s| s.is_finite())
+                .map(|s| Cmd::Zoom(Action::Set(s))).ok_or_else(|| "zoom set needs a finite factor".into()),
+            _ => Err("zoom needs in|out|set <factor>|reset".into()),
+        },
         "home" => Ok(Cmd::Home),
         "back" => Ok(Cmd::Back),
         "drag-start" => match arg {
@@ -46,6 +57,7 @@ pub fn parse(line: &str) -> Result<Cmd, String> {
         },
         "drag-end" => Ok(Cmd::DragEnd),
         "status" => Ok(Cmd::Status),
+        "state" => Ok(Cmd::State),
         "quit" => Ok(Cmd::Quit),
         other => Err(format!("unknown command '{other}'")),
     }
@@ -89,5 +101,10 @@ mod tests {
         assert!(parse("pan sideways").is_err());
         assert!(parse("").is_err());
         assert!(parse("explode").is_err());
+        assert_eq!(parse("state"), Ok(Cmd::State));
+        assert_eq!(parse("zoom set 0.5"), Ok(Cmd::Zoom(Action::Set(0.5))));
+        for invalid in ["zoom", "zoom reset extra", "zoom set NaN", "zoom set inf", "zoom set"] {
+            assert!(parse(invalid).is_err());
+        }
     }
 }

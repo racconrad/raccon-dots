@@ -1,19 +1,17 @@
-//! The daemon: state plus the command and event handlers, and the poll loop that drives them.
-//!
-//! The loop blocks in poll(2). With no gesture active it wakes only for a Hyprland event or a CLI
-//! command; during a drag it wakes every frame to sample the cursor, and goes back to sleep after.
+//! Camera state and command, event, and gesture handling.
 
 use crate::canvas::Canvas;
 use crate::config::Config;
-use crate::control::{self, Cmd, DragMode};
-use crate::ipc::{focus_direction_expr, focus_expr, move_expr, Hypr};
+use crate::control::{Cmd, DragMode};
+use crate::ipc::{focus_direction_expr, focus_expr, move_expr, zoom_expr, Hypr};
 use crate::model::{parse_clients, parse_view, Client, Rect, View};
 use crate::nav::find_target;
-use std::io::{self, Read, Write};
-use std::os::fd::AsRawFd;
+use crate::state;
+pub use crate::server::run;
+use crate::zoom::Zoom;
+use std::io;
 use std::time::{Duration, Instant};
 
-const FRAME: Duration = Duration::from_millis(16);
 const DRAG_IDLE_LIMIT: Duration = Duration::from_secs(10);
 
 struct Drag {
@@ -30,6 +28,7 @@ pub struct Daemon {
     canvas: Canvas,
     cfg: Config,
     drag: Option<Drag>,
+    applied_zoom: Option<(i64, (i32, i32), f64)>,
 }
 
 fn other(msg: &str) -> io::Error {
@@ -38,7 +37,7 @@ fn other(msg: &str) -> io::Error {
 
 impl Daemon {
     pub fn new(hypr: Hypr, cfg: Config) -> Self {
-        Self { hypr, canvas: Canvas::default(), cfg, drag: None }
+        Self { hypr, canvas: Canvas::default(), cfg, drag: None, applied_zoom: None }
     }
 
     pub fn dragging(&self) -> bool {
@@ -63,14 +62,50 @@ impl Daemon {
 
     /// Puts the camera at `off` and sends every resulting window move, plus `extra`, as one batch.
     fn glide(&mut self, view: &View, off: (i32, i32), extra: Vec<String>, keep: Option<&str>) -> io::Result<()> {
+        self.place(view, off, extra, keep, None)
+    }
+
+    fn place(&mut self, view: &View, off: (i32, i32), extra: Vec<String>, keep: Option<&str>, requested: Option<Zoom>) -> io::Result<()> {
+        self.apply(view, off, extra, keep, requested)?;
+        state::publish(&self.snapshot(view));
+        Ok(())
+    }
+
+    fn snapshot(&self, view: &View) -> String {
+        let zoom = self.canvas.zoom(view.ws);
+        let off = self.canvas.offset(view.ws);
+        let seen = zoom.viewport(view.rect, view.center);
+        let mut windows = self.canvas.windows_on(view.ws);
+        windows.sort_by(|a, b| a.0.cmp(&b.0));
+        state::json(view.ws, zoom.0, off, Rect::new(seen.x + off.0, seen.y + off.1, seen.w, seen.h), &windows)
+    }
+
+    fn apply(&mut self, view: &View, off: (i32, i32), extra: Vec<String>, keep: Option<&str>, requested: Option<Zoom>) -> io::Result<()> {
+        let zoom = requested.unwrap_or_else(|| self.canvas.zoom(view.ws));
+        let state = (view.ws, view.center, zoom.0);
+        let viewport = zoom.viewport(view.rect, view.center);
         let mut exprs: Vec<String> = self
             .canvas
-            .pan_to(view.ws, off, &view.rect, self.cfg.margin, keep)
+            .pan_to(view.ws, off, &viewport, zoom.distance(self.cfg.margin), keep)
             .iter()
             .map(|m| move_expr(&m.addr, m.x, m.y))
             .collect();
         exprs.extend(extra);
-        self.hypr.batch(&exprs)
+        if requested.is_some() || self.applied_zoom.is_some_and(|old| old != state) {
+            exprs.push(zoom_expr(zoom.0, view.center.0, view.center.1));
+            let result = self.hypr.batch(&exprs);
+            if result.as_ref().is_err_and(|e| e.kind() == io::ErrorKind::Unsupported) {
+                self.canvas.clear_zoom();
+                self.applied_zoom = None;
+                if requested.is_none() { return Ok(()); }
+            }
+            result?;
+            self.canvas.set_zoom(view.ws, zoom);
+            self.applied_zoom = Some(state);
+            Ok(())
+        } else {
+            self.hypr.batch(&exprs)
+        }
     }
 
     pub fn handle(&mut self, cmd: Cmd) -> io::Result<String> {
@@ -80,9 +115,14 @@ impl Daemon {
         };
         let ok = || Ok("ok".to_string());
         match (cmd, view) {
+            (Cmd::Zoom(action), Some(v)) => {
+                let zoom = self.canvas.zoom(v.ws).changed(action, &self.cfg);
+                self.place(&v, self.canvas.offset(v.ws), vec![], None, Some(zoom))?;
+                ok()
+            }
             (Cmd::Pan(dir, px), Some(v)) => {
                 let (vx, vy) = dir.vector();
-                let step = px.unwrap_or(self.cfg.step);
+                let step = self.canvas.zoom(v.ws).distance(px.unwrap_or(self.cfg.step));
                 let off = self.canvas.offset(v.ws);
                 self.canvas.remember(v.ws);
                 self.glide(&v, (off.0 + vx * step, off.1 + vy * step), vec![], None)?;
@@ -110,7 +150,10 @@ impl Daemon {
             (Cmd::Move(dir), Some(v)) => {
                 let Some(win) = self.active()?.filter(|c| c.floating && !c.fullscreen) else { return Ok("none".into()) };
                 let (vx, vy) = dir.vector();
-                let (dx, dy) = (vx * self.cfg.step, vy * self.cfg.step);
+                let zoom = self.canvas.zoom(v.ws);
+                let bounds = zoom.viewport(v.rect, v.center);
+                let step = zoom.distance(self.cfg.step);
+                let (dx, dy) = (vx * step, vy * step);
                 let r = Rect::new(win.rect.x + dx, win.rect.y + dy, win.rect.w, win.rect.h);
                 // Past the screen edge the window stays put and the rest of the canvas moves instead.
                 let over = |lo: i32, hi: i32, vlo: i32, vhi: i32, d: i32| match d.signum() {
@@ -120,8 +163,8 @@ impl Daemon {
                 };
                 let off = self.canvas.offset(v.ws);
                 let to = (
-                    off.0 + over(r.x, r.right(), v.rect.x, v.rect.right(), dx),
-                    off.1 + over(r.y, r.bottom(), v.rect.y, v.rect.bottom(), dy),
+                    off.0 + over(r.x, r.right(), bounds.x, bounds.right(), dx),
+                    off.1 + over(r.y, r.bottom(), bounds.y, bounds.bottom(), dy),
                 );
                 self.canvas.shift_window(&win.addr, dx, dy);
                 self.canvas.priority = Some(win.addr);
@@ -158,9 +201,10 @@ impl Daemon {
                 self.drag = None;
                 ok()
             }
+            (Cmd::State, Some(v)) => Ok(self.snapshot(&v)),
             (Cmd::Status, Some(v)) => {
                 let o = self.canvas.offset(v.ws);
-                Ok(format!("workspace={} offset={},{} windows={}", v.ws, o.0, o.1, self.canvas.windows_on(v.ws).len()))
+                Ok(format!("workspace={} offset={},{} windows={} zoom={}", v.ws, o.0, o.1, self.canvas.windows_on(v.ws).len(), self.canvas.zoom(v.ws).0))
             }
             _ => Ok("bye".into()),
         }
@@ -168,6 +212,11 @@ impl Daemon {
 
     /// Hyprland event socket line, e.g. `activewindowv2>>55d0c0f0`.
     pub fn on_event(&mut self, line: &str) -> io::Result<()> {
+        if self.applied_zoom.is_some() && (line.starts_with("workspacev2>>") || line.starts_with("focusedmon>>")) {
+            self.drag = None;
+            let v = self.refresh()?;
+            return self.glide(&v, self.canvas.offset(v.ws), vec![], None);
+        }
         let Some(addr) = line.strip_prefix("activewindowv2>>").filter(|a| !a.is_empty()) else { return Ok(()) };
         if !self.cfg.follow || self.drag.is_some() {
             return Ok(());
@@ -175,7 +224,7 @@ impl Daemon {
         let addr = format!("0x{addr}");
         let v = self.refresh()?;
         let Some(screen) = self.canvas.screen_rect(&addr) else { return Ok(()) };
-        if screen.overlap_area(&v.rect) * 2 >= screen.area() {
+        if screen.overlap_area(&self.canvas.zoom(v.ws).viewport(v.rect, v.center)) * 2 >= screen.area() {
             return Ok(());
         }
         if let Some(to) = self.canvas.offset_to_center(&addr, &v.rect) {
@@ -205,7 +254,7 @@ impl Daemon {
         let off = self.canvas.offset(d.view.ws);
         match d.mode {
             DragMode::Pan => {
-                let k = self.cfg.speed * if self.cfg.invert { -1.0 } else { 1.0 };
+                let k = self.cfg.speed / self.canvas.zoom(d.view.ws).0 * if self.cfg.invert { -1.0 } else { 1.0 };
                 d.acc = (d.acc.0 + dx as f64 * k, d.acc.1 + dy as f64 * k);
                 let (ix, iy) = (d.acc.0.round() as i32, d.acc.1.round() as i32);
                 d.acc = (d.acc.0 - ix as f64, d.acc.1 - iy as f64);
@@ -216,106 +265,18 @@ impl Daemon {
             DragMode::Edge => {
                 let addr = d.dragged.clone().unwrap_or_default();
                 let Some(win) = self.active()?.filter(|c| c.addr == addr) else { return Ok(false) };
-                let (r, v, m) = (win.rect, d.view.rect, self.cfg.edge);
+                let zoom = self.canvas.zoom(d.view.ws);
+                let (r, v, m) = (win.rect, zoom.viewport(d.view.rect, d.view.center), zoom.distance(self.cfg.edge));
                 let push = |lo: i32, hi: i32, vlo: i32, vhi: i32, delta: i32| {
                     if (delta > 0 && hi >= vhi - m) || (delta < 0 && lo <= vlo + m) { delta } else { 0 }
                 };
                 let (px, py) = (push(r.x, r.right(), v.x, v.right(), dx), push(r.y, r.bottom(), v.y, v.bottom(), dy));
                 if px != 0 || py != 0 {
                     self.canvas.observe(&addr, (r.x, r.y));
-                    self.glide(&d.view, (off.0 + px, off.1 + py), vec![], Some(&addr))?;
+                    self.glide(&d.view, (off.0 + zoom.distance(px), off.1 + zoom.distance(py)), vec![], Some(&addr))?;
                 }
             }
         }
         Ok(true)
-    }
-}
-
-struct SocketGuard(std::path::PathBuf);
-
-impl Drop for SocketGuard {
-    fn drop(&mut self) {
-        let _ = std::fs::remove_file(&self.0);
-    }
-}
-
-fn serve_one(daemon: &mut Daemon, listener: &std::os::unix::net::UnixListener) -> bool {
-    let Ok((mut stream, _)) = listener.accept() else { return true };
-    let _ = stream.set_read_timeout(Some(Duration::from_secs(1)));
-    let mut line = String::new();
-    let _ = stream.read_to_string(&mut line);
-    let (reply, keep_running) = match control::parse(&line) {
-        Ok(Cmd::Quit) => ("bye".to_string(), false),
-        Ok(cmd) => (daemon.handle(cmd).unwrap_or_else(|e| format!("error: {e}")), true),
-        Err(e) => (format!("error: {e}"), true),
-    };
-    let _ = stream.write_all(reply.as_bytes());
-    keep_running
-}
-
-fn poll(fds: &mut [libc::pollfd], timeout_ms: i32) -> io::Result<()> {
-    loop {
-        // SAFETY: `fds` is a valid slice of pollfd for the whole call.
-        let n = unsafe { libc::poll(fds.as_mut_ptr(), fds.len() as libc::nfds_t, timeout_ms) };
-        if n >= 0 {
-            return Ok(());
-        }
-        let err = io::Error::last_os_error();
-        if err.kind() != io::ErrorKind::Interrupted {
-            return Err(err);
-        }
-    }
-}
-
-pub fn run() -> io::Result<()> {
-    let hypr = Hypr::from_env()?;
-    let path = control::socket_path();
-    let listener = control::listen(&path)?;
-    let _guard = SocketGuard(path);
-    let mut events = hypr.events()?;
-    let mut daemon = Daemon::new(hypr, Config::load());
-    let (mut pending, mut chunk) = (String::new(), [0u8; 4096]);
-    let mut last_tick = Instant::now();
-    let mut last_error = String::new();
-    let mut report = |e: io::Error| {
-        let msg = e.to_string();
-        if msg != last_error {
-            eprintln!("hypr-canvas: {msg}");
-            last_error = msg;
-        }
-    };
-
-    loop {
-        let wait = if daemon.dragging() { FRAME.saturating_sub(last_tick.elapsed()).as_millis() as i32 } else { -1 };
-        let mut fds = [
-            libc::pollfd { fd: events.as_raw_fd(), events: libc::POLLIN, revents: 0 },
-            libc::pollfd { fd: listener.as_raw_fd(), events: libc::POLLIN, revents: 0 },
-        ];
-        poll(&mut fds, wait)?;
-
-        if fds[0].revents != 0 {
-            match events.read(&mut chunk) {
-                Ok(0) | Err(_) => return Ok(()), // Hyprland went away
-                Ok(n) => pending.push_str(&String::from_utf8_lossy(&chunk[..n])),
-            }
-            while let Some(end) = pending.find('\n') {
-                if let Err(e) = daemon.on_event(&pending[..end]) {
-                    report(e);
-                }
-                pending.drain(..=end);
-            }
-            if pending.len() > 65536 {
-                pending.clear();
-            }
-        }
-        if fds[1].revents & libc::POLLIN != 0 && !serve_one(&mut daemon, &listener) {
-            return Ok(());
-        }
-        if daemon.dragging() && last_tick.elapsed() >= FRAME {
-            last_tick = Instant::now();
-            if let Err(e) = daemon.tick() {
-                report(e);
-            }
-        }
     }
 }

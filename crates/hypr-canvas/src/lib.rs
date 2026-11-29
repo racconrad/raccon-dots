@@ -6,3 +6,6 @@ pub mod ipc;
 pub mod json;
 pub mod model;
 pub mod nav;
+mod server;
+pub mod state;
+pub mod zoom;

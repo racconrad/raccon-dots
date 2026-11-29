@@ -6,12 +6,15 @@ pub struct Config {
     pub follow: bool,     // center the camera on a window that gets focus off screen
     pub edge: i32,        // px from the screen edge where a dragged window starts pushing the canvas
     pub speed: f64,       // cursor-to-canvas ratio of the desktop drag
+    pub zoom_step: f64,
+    pub zoom_min: f64,
+    pub zoom_max: f64,
     pub invert: bool,
 }
 
 impl Default for Config {
     fn default() -> Self {
-        Self { step: 400, margin: 240, follow: true, edge: 10, speed: 1.6, invert: false }
+        Self { step: 400, margin: 240, follow: true, edge: 10, speed: 1.6, invert: false, zoom_step: 1.25, zoom_min: 0.25, zoom_max: 2.0 }
     }
 }
 
@@ -27,9 +30,22 @@ impl Config {
                 "follow" => c.follow = value.parse().unwrap_or(c.follow),
                 "edge" => c.edge = value.parse().unwrap_or(c.edge).max(0),
                 "speed" => c.speed = value.parse().unwrap_or(c.speed),
+                "zoom_step" | "zoom_min" | "zoom_max" => {
+                    let Ok(n) = value.parse::<f64>() else { continue };
+                    if !n.is_finite() || n <= 0.0 { continue; }
+                    match key.trim() {
+                        "zoom_step" if n > 1.0 => c.zoom_step = n,
+                        "zoom_min" => c.zoom_min = n,
+                        "zoom_max" => c.zoom_max = n,
+                        _ => {}
+                    }
+                }
                 "invert" => c.invert = value.parse().unwrap_or(c.invert),
                 _ => {}
             }
+        }
+        if c.zoom_min > c.zoom_max {
+            (c.zoom_min, c.zoom_max) = (Self::default().zoom_min, Self::default().zoom_max);
         }
         c
     }
@@ -44,6 +60,14 @@ impl Config {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn zoom_settings_ignore_invalid_factors_and_inverted_limits() {
+        let c = Config::parse("zoom_step=1.5\nzoom_min=0.125\nzoom_max=8");
+        assert_eq!((c.zoom_step, c.zoom_min, c.zoom_max), (1.5, 0.125, 8.0));
+        let c = Config::parse("zoom_step=NaN\nzoom_min=5\nzoom_max=0.5");
+        assert_eq!((c.zoom_step, c.zoom_min, c.zoom_max), (1.25, 0.25, 2.0));
+    }
 
     #[test]
     fn parses_known_keys_and_ignores_the_rest() {

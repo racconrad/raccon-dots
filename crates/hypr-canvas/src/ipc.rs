@@ -52,15 +52,28 @@ impl Hypr {
             payload.push_str(e);
         }
         let reply = self.request(&payload)?;
-        match reply.lines().find(|l| l.starts_with("error")) {
-            Some(err) => Err(io::Error::new(io::ErrorKind::Other, err.to_string())),
-            None => Ok(()),
-        }
+        check_batch(exprs, &reply)
     }
 
     pub fn events(&self) -> io::Result<UnixStream> {
         UnixStream::connect(self.dir.join(".socket2.sock"))
     }
+}
+
+const ZOOM_CALL: &str = "hl.plugin.canvas.zoom";
+
+fn check_batch(exprs: &[String], reply: &str) -> io::Result<()> {
+    let mut replies = reply.trim().split("\n\n\n");
+    for expr in exprs {
+        let result = replies.next().unwrap_or("").trim();
+        if result == "ok" { continue; }
+        let reason = result.to_ascii_lowercase();
+        if expr.contains(ZOOM_CALL) && reason.contains("attempt to index") {
+            return Err(io::Error::new(io::ErrorKind::Unsupported, "zoom: plugin canvas not loaded"));
+        }
+        return Err(io::Error::other(result.lines().next().unwrap_or("missing dispatch reply").to_string()));
+    }
+    Ok(())
 }
 
 /// Window addresses come from Hyprland, but they end up inside a Lua expression: keep them to hex.
@@ -70,6 +83,11 @@ fn safe(addr: &str) -> &str {
 
 pub fn move_expr(addr: &str, x: i32, y: i32) -> String {
     format!(r#"hl.dsp.window.move({{ window = "address:{}", x = {x}, y = {y}, relative = false }})"#, safe(addr))
+}
+
+/// Plugin functions live under hl.plugin; /dispatch only accepts a dispatcher or a Lua function.
+pub fn zoom_expr(factor: f64, cx: i32, cy: i32) -> String {
+    format!("function() {ZOOM_CALL}({factor}, {cx}, {cy}) end")
 }
 
 pub fn focus_expr(addr: &str) -> String {
@@ -83,6 +101,14 @@ pub fn focus_direction_expr(dir: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn zoom_failure_is_attributed_to_its_own_batch_entry() {
+        let batch = [move_expr("0x1", 0, 0), zoom_expr(1.0, 100, 100)];
+        assert_eq!(check_batch(&batch, "ok\n\n\nattempt to index a nil value (field 'canvas')").unwrap_err().to_string(), "zoom: plugin canvas not loaded");
+        assert_eq!(check_batch(&batch, "attempt to index a nil value\n\n\nok").unwrap_err().to_string(), "attempt to index a nil value");
+        assert!(check_batch(&batch, "ok").is_err());
+    }
 
     #[test]
     fn expressions_never_carry_non_hex_addresses() {

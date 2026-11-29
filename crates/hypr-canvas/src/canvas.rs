@@ -1,14 +1,16 @@
 //! The camera model. Pure logic: no IO, so it is testable without a compositor.
 //!
 //! Every floating window has a fixed canvas position; the camera offset decides where it sits on the
-//! screen (`screen = canvas - offset`). Windows that are off screen before and after a camera move are
+//! unscaled IPC plane (`position = canvas - offset`). Windows that are off screen before and after a camera move are
 //! not touched, so a pan costs IPC work proportional to what is visible.
 
+use crate::zoom::Zoom;
 use crate::model::{Client, Rect};
 use std::collections::{HashMap, HashSet};
 
 #[derive(Default)]
 struct Camera {
+    zoom: Zoom,
     off: (i32, i32),
     previous: Option<(i32, i32)>,
 }
@@ -41,6 +43,18 @@ pub struct Canvas {
 }
 
 impl Canvas {
+    pub fn zoom(&self, ws: i64) -> Zoom {
+        self.cams.get(&ws).map(|c| c.zoom).unwrap_or_default()
+    }
+
+    pub fn clear_zoom(&mut self) {
+        for c in self.cams.values_mut() { c.zoom = Zoom::default(); }
+    }
+
+    pub fn set_zoom(&mut self, ws: i64, zoom: Zoom) {
+        self.cams.entry(ws).or_default().zoom = zoom;
+    }
+
     pub fn offset(&self, ws: i64) -> (i32, i32) {
         self.cams.get(&ws).map_or((0, 0), |c| c.off)
     }

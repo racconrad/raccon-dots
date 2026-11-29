@@ -85,6 +85,7 @@ pub fn parse_clients(j: &Json) -> Vec<Client> {
 /// The focused monitor's usable area (bars excluded) and its active workspace.
 #[derive(Clone, Copy, Debug)]
 pub struct View {
+    pub center: (i32, i32),
     pub rect: Rect,
     pub ws: i64,
 }
@@ -103,6 +104,7 @@ pub fn parse_view(monitors: &Json) -> Option<View> {
     };
     let (w, h) = ((w as f64 / scale).round() as i32, (h as f64 / scale).round() as i32);
     Some(View {
+        center: (x + w / 2, y + h / 2),
         rect: Rect::new(x + side(0), y + side(1), w - side(0) - side(2), h - side(1) - side(3)),
         ws: m.get("activeWorkspace")?.get("id")?.int()?,
     })
