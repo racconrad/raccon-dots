@@ -1,0 +1,14 @@
+#!/bin/sh
+# Move every window of the focused workspace to workspace $1.
+set -eu
+
+target="${1:-}"
+case "$target" in ''|*[!0-9]*) echo "usage: raccon-move-all <workspace number>" >&2; exit 1 ;; esac
+
+current="$(hyprctl activeworkspace -j | jq -r .id)"
+[ "$current" = "$target" ] && exit 0
+
+hyprctl clients -j | jq -r --argjson ws "$current" '.[] | select(.workspace.id == $ws and .mapped) | .address' |
+  while read -r address; do
+    hyprctl dispatch "hl.dsp.window.move({ workspace = $target, window = \"address:$address\" })" >/dev/null
+  done

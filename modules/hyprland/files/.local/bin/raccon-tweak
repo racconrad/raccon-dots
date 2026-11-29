@@ -1,0 +1,29 @@
+#!/bin/sh
+# Quick Hyprland toggles.
+#   raccon-tweak animations   animations on or off
+#   raccon-tweak game         game mode: no animations, blur, shadows or gaps; off reloads the config
+set -eu
+
+flag="${XDG_RUNTIME_DIR:-/tmp}/raccon-gamemode"
+lua() { hyprctl eval "$1" >/dev/null; }
+say() { notify-send -u low -a hyprland "$1" || true; }
+
+case "${1:-}" in
+  animations)
+    if [ "$(hyprctl getoption animations:enabled -j | jq -r .bool)" = true ]; then next=false; else next=true; fi
+    lua "hl.config({ animations = { enabled = $next } })"
+    say "Animations $next"
+    ;;
+  game)
+    if [ -e "$flag" ]; then
+      rm -f "$flag"
+      hyprctl reload >/dev/null
+      say "Game mode off"
+    else
+      : > "$flag"
+      lua "hl.config({ animations = { enabled = false }, decoration = { blur = { enabled = false }, shadow = { enabled = false } }, general = { gaps_in = 0, gaps_out = 0 } })"
+      say "Game mode on"
+    fi
+    ;;
+  *) echo "usage: raccon-tweak animations|game" >&2; exit 1 ;;
+esac
