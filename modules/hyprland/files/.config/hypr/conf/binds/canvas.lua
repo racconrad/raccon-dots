@@ -37,6 +37,12 @@ hl.bind(mod .. " + equal", canvas("zoom in"))
 hl.bind(mod .. " + minus", canvas("zoom out"))
 hl.bind(mod .. " + ALT + 0",  canvas("zoom reset"))
 
+-- Camera marks: Super+Alt+1..9 return to a saved position, Super+Alt+Shift+1..9 save the current one.
+for i = 1, 9 do
+    hl.bind(mod .. " + ALT + " .. i,           canvas("jump " .. i))
+    hl.bind(mod .. " + ALT + SHIFT + " .. i,   canvas("mark " .. i))
+end
+
 -- Ctrl+Super+scroll zooms (Super+scroll is the workspace switch, Super+Alt+scroll the pan).
 hl.bind(mod .. " + CTRL + mouse_up",   canvas("zoom in"))
 hl.bind(mod .. " + CTRL + mouse_down", canvas("zoom out"))

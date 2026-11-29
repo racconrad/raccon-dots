@@ -4,6 +4,7 @@
 #   raccon-canvas look|move <dir> arrows: canvas camera, or focus/move tiled windows when off
 #   raccon-canvas swap <dir>      swap the focused window with its neighbour: tiled swap, or exchange
 #                                 places with the nearest floating window that way
+#   raccon-canvas mark|jump <a-z0-9>  save the camera position in a slot / return to it
 #   raccon-canvas <anything else> passed to hypr-canvas
 set -euo pipefail
 
@@ -73,6 +74,24 @@ case "${1:-}" in
       while read -r address x y; do
         hyprctl dispatch "hl.dsp.window.move({ x = $x, y = $y, window = \"address:$address\" })" >/dev/null
       done
+    ;;
+  mark|jump)
+    slot="${2:-}"
+    case "$slot" in [a-z0-9]) ;; *) exit 0 ;; esac
+    file="${XDG_STATE_HOME:-$HOME/.local/state}/raccon-canvas/mark-$slot"
+    if [ "$1" = mark ]; then
+      mkdir -p "$(dirname "$file")"
+      if pos="$(jq -r '"\(.offset[0]) \(.offset[1])"' "${XDG_RUNTIME_DIR:-/tmp}/hypr-canvas.state" 2>/dev/null)" && [ -n "$pos" ]; then
+        printf '%s\n' "$pos" > "$file"
+        notify-send -u low -a canvas "Canvas mark $slot saved" || true
+      else
+        notify-send -u low -a canvas "Canvas: no camera state yet" "Move the canvas once, then save the mark." || true
+      fi
+    else
+      [ -s "$file" ] || { notify-send -u low -a canvas "Canvas: mark $slot is empty" || true; exit 0; }
+      read -r x y < "$file"
+      exec "$0" camera "$x" "$y"
+    fi
     ;;
   *)
     # exec_cmd binds discard stderr, so a refused command (daemon down, unknown command) would fail silently.

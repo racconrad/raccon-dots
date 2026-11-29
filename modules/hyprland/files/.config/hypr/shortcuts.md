@@ -83,6 +83,7 @@ The same arrows work in canvas mode and in tiled mode.
 | Super+C | Center the focused window |
 | Super+R | Return to the origin |
 | Super+Backspace | Return to the previous camera position |
+| Super+Alt+1…9 / Super+Alt+Shift+1…9 | Return to a saved camera position / save the current one |
 | Super+Alt+Left drag | Pan by dragging the desktop |
 | Super+Alt+scroll | Pan the canvas with the touchpad or wheel |
 | Super+= / Super+- / Super+Alt+0 | Zoom in, zoom out, reset the zoom (needs the hypr-canvas plugin) |
