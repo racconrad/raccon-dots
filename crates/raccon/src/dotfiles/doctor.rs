@@ -172,6 +172,11 @@ pub fn diagnose(home: &Path) -> Vec<DiagnosticCheck> {
         });
     }
 
+    // Keyed on the config, not the receipt: a hand-copied or older install still needs the check.
+    if home.join(".config/hypr/hyprland.lua").is_file() {
+        checks.extend(crate::dotfiles::doctor_binds::binds_checks(home));
+    }
+
     for (module, bins) in exec_map {
         if receipt.modules.iter().any(|m| m == *module) {
             for bin in *bins {
