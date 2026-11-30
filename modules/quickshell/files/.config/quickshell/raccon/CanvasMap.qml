@@ -19,12 +19,14 @@ PanelWindow {
   property real zoom: 1
   property var offset: [0, 0]
   property bool shown: false
-  // The home view (camera at the origin) frames the map, so panning moves only the outline.
+  // The home view (camera at the origin) and the windows frame the map, so panning mostly moves only the outline.
   readonly property var home: ({ x: 0, y: 0, w: viewport.w * zoom, h: viewport.h * zoom })
   readonly property string active: Hyprland.activeToplevel ? "0x" + Hyprland.activeToplevel.address : ""
 
   readonly property var bounds: {
-    let x1 = home.x, y1 = home.y, x2 = home.x + home.w, y2 = home.y + home.h;
+    // The outline always fits, so the map reframes when the camera leaves everything else behind.
+    let x1 = Math.min(home.x, viewport.x), y1 = Math.min(home.y, viewport.y);
+    let x2 = Math.max(home.x + home.w, viewport.x + viewport.w), y2 = Math.max(home.y + home.h, viewport.y + viewport.h);
     for (const w of windows) {
       x1 = Math.min(x1, w.x); y1 = Math.min(y1, w.y);
       x2 = Math.max(x2, w.x + w.w); y2 = Math.max(y2, w.y + w.h);

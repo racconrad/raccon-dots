@@ -57,7 +57,7 @@ Row {
     HoverHandler { id: hh }
     Text {
       visible: hh.hovered
-      anchors { bottom: dot.top; horizontalCenter: dot.horizontalCenter; bottomMargin: 6 }
+      anchors { bottom: parent.top; horizontalCenter: parent.horizontalCenter; bottomMargin: 6 }
       text: dot.tip
       font.family: Theme.fontMono
       font.pixelSize: 11
