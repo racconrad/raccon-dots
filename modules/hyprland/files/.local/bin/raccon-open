@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""Open the applications this user picked. ~/.config/raccon/apps.json wins over the installer choices."""
+import json
+import os
+import shlex
+import subprocess
+import sys
+from pathlib import Path
+
+HOME = Path.home()
+CONFIG = Path(os.environ.get('XDG_CONFIG_HOME') or HOME / '.config')
+LAUNCHERS = {
+    'desktop-menu': [str(HOME / '.local/bin/desktop-menu')],
+    'fuzzel': ['fuzzel'],
+    'rofi': ['rofi', '-show', 'drun'],
+}
+CENTERS = {
+    'swaync': ['swaync-client', '-t', '-sw'],
+    'mako': ['makoctl', 'restore'],
+    'raccon-notifications': ['qs', '-c', 'raccon', 'ipc', 'call', 'extras', 'notifications'],
+}
+
+
+def load(path):
+    try:
+        data = json.loads(path.read_text())
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def system_default(role, args):
+    if role == 'filemanager':
+        return ['xdg-open', *(args or [str(HOME)])]
+    found = subprocess.run(['xdg-settings', 'get', 'default-web-browser'], capture_output=True, text=True)
+    return ['gtk-launch', found.stdout.strip(), *args]
+
+
+def command(role, args):
+    own = load(CONFIG / 'raccon/apps.json').get(role)
+    receipt = load(HOME / '.rdot')
+    choice = receipt.get('choices', {}).get(role)
+    if own:
+        first, *rest = shlex.split(own)
+        base = [os.path.expanduser(first), *rest]
+        if role in ('launcher', 'notifications'):
+            base = LAUNCHERS.get(own) or CENTERS.get(own) or base
+        return [*base, *args]
+    if role == 'launcher':
+        return [*LAUNCHERS.get(choice, LAUNCHERS['desktop-menu']), *args]
+    if role == 'notifications':
+        return [*CENTERS.get(choice, CENTERS['raccon-notifications']), *args]
+    if role == 'terminal':
+        return [choice or 'kitty', *args]
+    # A browser or file manager nobody installed through us stays whatever the system already uses.
+    if choice and choice in receipt.get('modules', []):
+        return [choice, *args]
+    return system_default(role, args)
+
+
+def main(argv):
+    roles = ('terminal', 'browser', 'filemanager', 'launcher', 'notifications')
+    if not argv or argv[0] not in roles:
+        print(f'usage: raccon-open {"|".join(roles)} [args...]', file=sys.stderr)
+        return 2
+    run = command(argv[0], argv[1:])
+    try:
+        os.execvp(run[0], run)
+    except OSError as error:
+        message = f'Cannot open {argv[0]}: {run[0]} ({error.strerror})'
+        print(message, file=sys.stderr)
+        try:
+            subprocess.run(['notify-send', 'Raccon', message], check=False)
+        except OSError:
+            pass
+        return 1
+
+
+if __name__ == '__main__':
+    raise SystemExit(main(sys.argv[1:]))

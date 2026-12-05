@@ -1,6 +1,8 @@
 pragma Singleton
 import QtQuick
+import QtQml
 import Quickshell
+import Quickshell.Io
 import Quickshell.Services.Notifications
 
 // The desktop notification server: popups on arrival, history until dismissed.
@@ -10,7 +12,11 @@ Singleton {
   readonly property bool dnd: Theme.settings.dnd === true
   readonly property int popupSeconds: Theme.settings.popup_seconds > 0 ? Theme.settings.popup_seconds : 1
   readonly property int historyLimit: 60
-  readonly property int count: server.trackedNotifications.values.length
+  // Someone who picked another daemon keeps it: the shell then leaves the D-Bus name alone.
+  readonly property string daemon: pick(override.text(), "notifications") ?? pick(receipt.text(), "choices")?.notifications ?? ""
+  readonly property bool external: daemon === "swaync" || daemon === "mako"
+  readonly property var tracked: host.object?.trackedNotifications.values ?? []
+  readonly property int count: tracked.length
   property var popups: []
   property bool centerOpen: false
   signal arrived
@@ -18,7 +24,7 @@ Singleton {
   // Newest first, one group per application.
   readonly property var groups: {
     const byApp = new Map();
-    for (const n of [...server.trackedNotifications.values].reverse()) {
+    for (const n of [...root.tracked].reverse()) {
       const app = n.appName || "Other";
       if (!byApp.has(app)) byApp.set(app, []);
       byApp.get(app).push(n);
@@ -26,32 +32,41 @@ Singleton {
     return [...byApp].map(([app, items]) => ({ app, items }));
   }
 
+  function pick(text, key) {
+    try { return JSON.parse(text)[key]; } catch (_) { return undefined; }
+  }
   function hide(n) {
     root.popups = root.popups.filter(p => p !== n);
     if (n && n.transient) n.expire();
   }
   function clear(items) {
-    for (const n of (items ?? [...server.trackedNotifications.values])) n.dismiss();
+    for (const n of (items ?? [...root.tracked])) n.dismiss();
   }
   function toggleDnd() { Theme.setting("dnd", !root.dnd); if (root.dnd) root.popups = []; }
   function toggleCenter() { root.centerOpen = !root.centerOpen; if (root.centerOpen) root.popups = []; }
 
-  NotificationServer {
-    id: server
-    keepOnReload: true
-    bodySupported: true
-    actionsSupported: true
-    imageSupported: true
-    persistenceSupported: true
-    onNotification: n => {
-      n.tracked = true;
-      n.closed.connect(() => root.popups = root.popups.filter(p => p !== n));
-      root.arrived();
-      const quiet = root.centerOpen || (root.dnd && n.urgency !== NotificationUrgency.Critical);
-      if (!quiet) root.popups = [n, ...root.popups].slice(0, 4);
-      else if (n.transient) n.expire();
-      const all = server.trackedNotifications.values;
-      if (all.length > root.historyLimit) all[0].expire();
+  FileView { id: receipt; path: Quickshell.env("HOME") + "/.rdot"; blockLoading: true; printErrors: false }
+  FileView { id: override; path: Quickshell.env("HOME") + "/.config/raccon/apps.json"; blockLoading: true; printErrors: false }
+
+  Instantiator {
+    id: host
+    active: !root.external
+    delegate: NotificationServer {
+      keepOnReload: true
+      bodySupported: true
+      actionsSupported: true
+      imageSupported: true
+      persistenceSupported: true
+      onNotification: n => {
+        n.tracked = true;
+        n.closed.connect(() => root.popups = root.popups.filter(p => p !== n));
+        root.arrived();
+        const quiet = root.centerOpen || (root.dnd && n.urgency !== NotificationUrgency.Critical);
+        if (!quiet) root.popups = [n, ...root.popups].slice(0, 4);
+        else if (n.transient) n.expire();
+        const all = root.tracked;
+        if (all.length > root.historyLimit) all[0].expire();
+      }
     }
   }
 }

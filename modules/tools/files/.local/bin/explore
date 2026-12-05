@@ -6,8 +6,8 @@ if [[ -e "$target" ]]; then
   target="$(realpath "$target" 2>/dev/null || echo "$target")"
 fi
 
-if command -v nautilus >/dev/null 2>&1; then
-  setsid -f nautilus "$target" >/dev/null 2>&1
+if [[ -x "$HOME/.local/bin/raccon-open" ]]; then
+  setsid -f "$HOME/.local/bin/raccon-open" filemanager "$target" >/dev/null 2>&1
 elif command -v xdg-open >/dev/null 2>&1; then
   setsid -f xdg-open "$target" >/dev/null 2>&1
 else

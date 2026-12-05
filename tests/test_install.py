@@ -172,7 +172,7 @@ class InstallTests(unittest.TestCase):
         modules, plan = self.plan(requested, choices)
         self.assertNotIn('kitty', modules)
         self.assertNotIn('swaync', modules)
-        self.assertIn('alacritty', plan['.config/hypr/conf/programs.lua'][0].decode())
+        self.assertIn('.local/bin/raccon-open', plan)
         with redirect_stdout(self.output):
             installer.apply_plan(self.home, plan, modules, choices)
         receipt = installer.read_receipt(self.home)

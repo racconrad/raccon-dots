@@ -57,7 +57,7 @@ Grid {
     MouseArea {
       anchors.fill: parent
       cursorShape: Qt.PointingHandCursor
-      onClicked: Quickshell.execDetached(["kitty", "-e", Quickshell.env("HOME") + "/.local/bin/raccon-update", "run"])
+      onClicked: Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/raccon-open", "terminal", "-e", Quickshell.env("HOME") + "/.local/bin/raccon-update", "run"])
     }
   }
 

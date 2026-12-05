@@ -3,6 +3,7 @@ import QtQuick
 Paper {
   id: root
   property string iconFont: "Eva-Icons"
+  visible: !Notify.external
 
   readonly property int count: Notify.count
   readonly property bool dnd: Notify.dnd

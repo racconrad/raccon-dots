@@ -21,7 +21,7 @@ Overlay {
   ] : []
 
   function terminal(args) {
-    Quickshell.execDetached(["kitty", "--hold", "-e", root.home + "/.local/bin/raccon", ...args]);
+    Quickshell.execDetached([root.home + "/.local/bin/raccon-open", "terminal", "--hold", "-e", root.home + "/.local/bin/raccon", ...args]);
     root.closeRequested();
   }
 

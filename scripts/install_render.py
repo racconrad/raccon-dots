@@ -48,8 +48,6 @@ def render(relative, content, home, modules, choices, ctx=None):
             if enabled:
                 kept.append(block)
         text = ''.join(kept)
-    if relative == '.config/hypr/conf/programs.lua':
-        text = text.replace('terminal = "kitty"', 'terminal = "' + terminal + '"')
     if relative == '.config/fuzzel/fuzzel.ini':
         text = re.sub(r'^terminal=.*$', 'terminal=' + terminal, text, flags=re.M)
     style_import = None

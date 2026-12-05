@@ -40,11 +40,13 @@ Column {
     onTriggered: Theme.setting("canvas_dots", !Theme.canvasDots)
   }
   ConfigRow {
+    visible: !Notify.external
     width: root.width; label: "Do not disturb"; icon: "󰂛"; on: Notify.dnd
     state_: Notify.dnd ? "Only critical popups" : "Popups on"
     onTriggered: Notify.toggleDnd()
   }
   ConfigRow {
+    visible: !Notify.external
     width: root.width; label: "Popup duration"; icon: "󰔛"
     state_: Notify.popupSeconds + " s"
     onTriggered: Theme.setting("popup_seconds", root.durations[(root.durations.indexOf(Notify.popupSeconds) + 1) % root.durations.length])

@@ -217,9 +217,11 @@ pub fn shortcut(name: &str) -> Result<(), String> {
             let _ = close_menu();
             return widget("open", "wallpaper");
         }
-        "files" => Command::new("dolphin"),
-        "browser" => Command::new("brave"),
-        "terminal" => Command::new("kitty"),
+        "files" | "browser" | "terminal" => {
+            let mut command = Command::new(home_dir().join(".local/bin/raccon-open"));
+            command.arg(if name == "files" { "filemanager" } else { name });
+            command
+        }
         "notifications" => {
             let mut command = Command::new("qs");
             command.args(["-c", "raccon", "ipc", "call", "extras", "notifications"]);

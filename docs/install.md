@@ -48,7 +48,7 @@ Nothing is installed while browsing or checking.
 | Terminal | Kitty, Alacritty |
 | Shell | Zsh, Fish |
 | Launcher | Raccon Menu, Fuzzel, Rofi |
-| Notifications | SwayNC, Mako |
+| Notifications | Raccon shell, SwayNC, Mako |
 | Screen lock | GTKLock, Swaylock |
 | Browser | Firefox, Chromium |
 | File manager | Dolphin, Thunar |
@@ -73,6 +73,18 @@ Packages are installed with `sudo pacman -S --needed`, keeping pacman's confirma
 ```
 
 Each run starts from the last installed choices in `~/.rdot`; `--profile` takes precedence. `--modules` without a profile adds to the previous selection.
+
+## Your applications
+
+Shortcuts, the bar and the menu open the terminal, browser, file manager, launcher and notification center you chose. A browser or file manager you did not select stays the system default.
+
+To use any other program, create `~/.config/raccon/apps.json`; installs and updates never write it:
+
+```json
+{ "terminal": "foot", "browser": "librewolf", "filemanager": "nautilus" }
+```
+
+`terminal` must accept `-e command`. `launcher` accepts `desktop-menu`, `fuzzel`, `rofi` or a command; `notifications` accepts `raccon-notifications`, `swaync` or `mako` and applies after restarting the shell.
 
 ## Setup actions
 

@@ -99,7 +99,7 @@ Item {
           NumberAnimation { duration: Theme.motionFast }
         }
 
-        BarStat { iconFont: root.iconFont; glyph: "\uea02"; value: root.cpuPercent + "%"; onClicked: Quickshell.execDetached(["kitty", "-e", "btop"]) }
+        BarStat { iconFont: root.iconFont; glyph: "\uea02"; value: root.cpuPercent + "%"; onClicked: Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/raccon-open", "terminal", "-e", "btop"]) }
         BarStat { iconFont: root.iconFont; glyph: "\ueb03"; value: root.memPercent + "%" }
         BarStat { iconFont: root.iconFont; glyph: "\uebc0"; value: root.tempC + "°"; tint: root.tempC > 80 ? Theme.tone("error").bg : root.colors.fg }
         BarStat { iconFont: root.iconFont; glyph: "\ueaf1"; value: root.diskRoot + "%" }
