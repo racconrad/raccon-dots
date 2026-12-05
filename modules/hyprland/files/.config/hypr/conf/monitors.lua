@@ -5,7 +5,7 @@ hl.monitor({ output = "eDP-1", mode = "preferred", position = "0x0", scale = "au
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
 
 local function restore_projection()
-    hl.exec_cmd("~/.local/bin/display-mode --restore")
+    hl.exec_cmd("~/.local/bin/display-mode --restore; ~/.local/bin/raccon-rotate restore")
 end
 
 hl.on("hyprland.start", restore_projection)

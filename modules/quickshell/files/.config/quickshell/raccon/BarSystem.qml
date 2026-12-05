@@ -6,6 +6,7 @@ import Quickshell.Wayland
 Row {
   id: root
   property string iconFont: "Eva-Icons"
+  property bool batteryOnly: false
   spacing: 5
   height: 30
 
@@ -67,6 +68,7 @@ Row {
   }
 
   Paper {
+    visible: !root.batteryOnly
     width: 30
     height: 30
     implicitWidth: width
@@ -94,6 +96,7 @@ Row {
   }
 
   Paper {
+    visible: !root.batteryOnly
     width: 30
     height: 30
     implicitWidth: width
@@ -115,7 +118,7 @@ Row {
     }
     WheelHandler {
       onWheel: (event) => {
-        Quickshell.execDetached(["swayosd-client", "--brightness", event.angleDelta.y > 0 ? "raise" : "lower"]);
+        Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/raccon-osd", "brightness", event.angleDelta.y > 0 ? "up" : "down"]);
       }
     }
   }

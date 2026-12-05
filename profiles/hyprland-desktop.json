@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "name": "raccon-dots",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "requested": [
     "hyprland",
     "quickshell",
@@ -20,7 +20,7 @@
   "choices": {
     "terminal": "kitty",
     "launcher": "desktop-menu",
-    "notifications": "swaync",
+    "notifications": "raccon-notifications",
     "lock": "gtklock",
     "shell": "zsh",
     "browser": "firefox",

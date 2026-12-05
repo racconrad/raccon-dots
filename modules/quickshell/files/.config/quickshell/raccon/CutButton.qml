@@ -18,7 +18,9 @@ Item {
   // Small buttons sit flat; only large ones cast the hard shadow.
   readonly property bool small: height < 44
 
+  property bool holdable: false
   signal clicked()
+  signal held()
 
   activeFocusOnTab: root.enabled
   Keys.onReturnPressed: event => { if (!event.isAutoRepeat) root.clicked(); }
@@ -126,6 +128,15 @@ Item {
     anchors.fill: parent
     hoverEnabled: root.enabled
     cursorShape: root.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-    onClicked: if (root.enabled) root.clicked()
+    property bool wasHeld: false
+    onPressed: wasHeld = false
+    onClicked: if (root.enabled && !wasHeld) root.clicked()
+  }
+
+  // A timer, because merely handling pressAndHold would swallow every other button's long click.
+  Timer {
+    interval: 700
+    running: root.holdable && root.enabled && area.pressed
+    onTriggered: { area.wasHeld = true; root.held(); }
   }
 }

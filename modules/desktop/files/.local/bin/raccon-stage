@@ -1,0 +1,12 @@
+#!/bin/sh
+# Toggle the full-screen music stage (the separate `music-foreground` Quickshell config).
+set -eu
+[ -f "${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/music-foreground/shell.qml" ] || {
+    notify-send -a Raccoon "Music stage" "music-foreground is not installed." || true
+    exit 1
+}
+if pgrep -f '^qs -c music-foreground' >/dev/null; then
+    pkill -f '^qs -c music-foreground'
+else
+    setsid -f qs -c music-foreground --no-duplicate >/dev/null 2>&1
+fi

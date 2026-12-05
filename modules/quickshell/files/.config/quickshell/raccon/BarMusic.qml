@@ -109,7 +109,7 @@ Item {
     }
 
     WheelHandler {
-      onWheel: (event) => Quickshell.execDetached(["swayosd-client", "--output-volume", event.angleDelta.y > 0 ? "raise" : "lower"])
+      onWheel: (event) => Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/raccon-osd", "volume", event.angleDelta.y > 0 ? "up" : "down"])
     }
   }
 }

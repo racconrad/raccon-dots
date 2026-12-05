@@ -5,6 +5,7 @@ import Quickshell.Hyprland
 Item {
   id: root
   property string iconFont: "Eva-Icons"
+  property int count: 9
 
   readonly property int currentWs: Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : 1
 
@@ -46,11 +47,11 @@ Item {
     }
 
     Repeater {
-      model: 9
+      model: root.count
       delegate: Item {
         id: wsItem
         required property int index
-        readonly property int wsId: index + 1
+        readonly property int wsId: index + 1 + Math.max(0, Math.min(root.currentWs, 9) - root.count)
         readonly property bool active: root.currentWs === wsId
         readonly property bool hasWindows: {
           const wsList = (Hyprland.workspaces && Hyprland.workspaces.values) ? Hyprland.workspaces.values : [];

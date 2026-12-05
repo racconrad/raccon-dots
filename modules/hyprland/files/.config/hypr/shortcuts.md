@@ -17,7 +17,16 @@
 | Super+Ctrl+K | Show this shortcut list |
 | Super+Ctrl+B | Hide or show the bar |
 | Super+Ctrl+R | Reload the Hyprland configuration |
-| Super+N | Toggle notifications |
+| Super+N | Notification center |
+| Super+Alt+I | About Raccoon: version and machine |
+| Super+Alt+M | System load, weather and screen tools |
+| Super+Alt+Y | Lyrics of the playing track |
+| Super+Alt+A | Animated ASCII wallpaper |
+| Super+Alt+V | Full-screen music stage |
+| Super+Alt+C | Pick a colour from the screen |
+| Super+Alt+T | Copy text from a screen region |
+| Super+Alt+O | Rotate the built-in screen |
+| Super+Alt+K | Show or hide the on-screen keyboard |
 | Super+Alt+N | Toggle the night light |
 | Super+P | Choose a display mode |
 | Super+W / Super+Ctrl+W | Browse wallpapers |
@@ -30,7 +39,7 @@
 | Super+Alt+G | Game mode: no animations, blur, shadows or gaps (press again to restore) |
 | Super+L / Super+Ctrl+Q | Open session controls |
 | Super+Shift+L / Super+Ctrl+L | Lock the session |
-| Super+Alt+L | Lock the session with the Quickshell lock screen |
+| Super+Alt+L | Lock with the Quickshell lock screen (after one unlock it becomes the default) |
 | Super+Shift+S | Capture manager (screenshots and recordings) |
 | Super+Ctrl+S / Super+Alt+S | Capture a region |
 | Print / Super+Alt+F | Capture the full screen |

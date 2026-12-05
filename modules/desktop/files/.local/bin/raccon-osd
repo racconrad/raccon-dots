@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""Change volume, microphone or brightness, then show the shell's on-screen indicator.
+
+Usage: raccon-osd volume up|down|mute | mic mute | brightness up|down
+"""
+import subprocess
+import sys
+
+SINK, SOURCE = "@DEFAULT_AUDIO_SINK@", "@DEFAULT_AUDIO_SOURCE@"
+COMMANDS = {
+    ("volume", "up"): ["wpctl", "set-volume", "-l", "1.0", SINK, "5%+"],
+    ("volume", "down"): ["wpctl", "set-volume", SINK, "5%-"],
+    ("volume", "mute"): ["wpctl", "set-mute", SINK, "toggle"],
+    ("mic", "mute"): ["wpctl", "set-mute", SOURCE, "toggle"],
+    ("brightness", "up"): ["brightnessctl", "-c", "backlight", "set", "5%+"],
+    ("brightness", "down"): ["brightnessctl", "-c", "backlight", "-n", "2", "set", "5%-"],
+}
+# Desktops have no backlight device; their monitors take brightness over DDC/CI (VCP feature 10).
+# shortcut: ddcutil drives only the first monitor it finds; loop over `ddcutil detect` if more need it.
+DDC_COMMANDS = {
+    ("brightness", "up"): ["ddcutil", "setvcp", "10", "+", "5"],
+    ("brightness", "down"): ["ddcutil", "setvcp", "10", "-", "5"],
+}
+
+
+def output(argv):
+    return subprocess.run(argv, capture_output=True, text=True, check=True, timeout=10).stdout
+
+
+def has_backlight():
+    probe = ["brightnessctl", "-c", "backlight", "-m"]
+    return subprocess.run(probe, capture_output=True, timeout=5, check=False).returncode == 0
+
+
+def level(kind, ddc=False):
+    if ddc:
+        fields = output(["ddcutil", "getvcp", "10", "--brief"]).split()  # VCP 10 C <current> <max>
+        return round(int(fields[3]) * 100 / int(fields[4])), False
+    if kind == "brightness":
+        return int(output(["brightnessctl", "-c", "backlight", "-m"]).split(",")[3].rstrip("%")), False
+    text = output(["wpctl", "get-volume", SOURCE if kind == "mic" else SINK])
+    return round(float(text.split()[1]) * 100), "MUTED" in text
+
+
+def main(args):
+    command = COMMANDS.get(tuple(args))
+    if command is None:
+        print(__doc__, file=sys.stderr)
+        return 2
+    try:
+        ddc = args[0] == "brightness" and not has_backlight()
+        output(DDC_COMMANDS[tuple(args)] if ddc else command)
+        percent, muted = level(args[0], ddc)
+    except (OSError, subprocess.SubprocessError, ValueError, IndexError, ZeroDivisionError) as error:
+        print(f"raccon-osd: {error}", file=sys.stderr)
+        return 1
+    # The level already changed; a shell that is down only costs the indicator.
+    subprocess.run(["qs", "-c", "raccon", "ipc", "call", "extras", "osd", args[0], str(percent),
+                    "true" if muted else "false"], capture_output=True, timeout=5, check=False)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

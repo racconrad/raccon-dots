@@ -20,6 +20,20 @@ Full-screen pickers open over IPC (`qs -c raccon ipc call raccon toggle NAME`) a
 - `profiles` (<kbd>Super</kbd>+<kbd>Alt</kbd>+<kbd>P</kbd>): `raccon-profile save|load|list|delete NAME` stores wallpaper, palette, power mode and display mode.
 - `session`, `display` and `wallpaper`: session actions, projection modes and the wallpaper wall.
 
+## Notifications, indicators and utility screens
+
+The shell is the notification server: popups close after the configured duration (1, 3, 5 or 8 s in the menu's Config page) and stay in the center (<kbd>Super</kbd>+<kbd>N</kbd>), grouped by application, until dismissed. Volume, microphone and brightness keys go through `raccon-osd`.
+
+| Shortcut | Screen or tool |
+| --- | --- |
+| <kbd>Super</kbd>+<kbd>Alt</kbd>+<kbd>I</kbd> | About Raccoon: version, machine, diagnostics |
+| <kbd>Super</kbd>+<kbd>Alt</kbd>+<kbd>M</kbd> | System load, weather, colour picker and screen text |
+| <kbd>Super</kbd>+<kbd>Alt</kbd>+<kbd>Y</kbd> | Lyrics of the playing track |
+| <kbd>Super</kbd>+<kbd>Alt</kbd>+<kbd>A</kbd> | ASCII wallpaper that follows the audio (paused in Working and power-saving modes) |
+| <kbd>Super</kbd>+<kbd>Alt</kbd>+<kbd>V</kbd> | Music stage, if a `music-foreground` Quickshell config is installed |
+
+Weather is off until you save a city, which is sent to open-meteo.com. Opening the lyrics sends the track's artist, title, album and duration to lrclib.net.
+
 ## Lock screen
 
 The Quickshell lock shows the current wallpaper with a slow zoom; a video or gif wallpaper appears as a still frame.
@@ -54,6 +68,10 @@ To use it in an existing Oh My Zsh setup, copy [`raccon.zsh-theme`](../modules/z
 - **Your overrides:** `~/.config/hypr/custom.lua` loads last and installs never replace an existing one. Put monitor scale, mirroring or keyboard rules there.
 - **Keyboard:** the layout follows `/etc/vconsole.conf` or `/etc/default/keyboard`.
 - **Desktop computers:** without a built-in panel, projection modes treat the first connector name (alphabetically) as the main screen.
+- **Touch screens:** the bar shows keyboard and rotation buttons (<kbd>Super</kbd>+<kbd>Alt</kbd>+<kbd>K</kbd> and <kbd>O</kbd>); hold the rotation button to lock auto-rotation. The `touch` module installs `squeekboard` and `iio-sensor-proxy`.
+- **Handheld consoles:** a portrait built-in panel is turned to landscape at login.
+- **Lock screen without a keyboard:** only the Quickshell lock has an on-screen keypad (button at the bottom right). Unlock it once with `qs -c raccon ipc call raccon lock` so it replaces `gtklock`.
+- **Monitor brightness:** without a backlight, `raccon-osd` uses DDC/CI through `ddcutil` on the first monitor found. Enable DDC/CI in the monitor menu and reboot once after installing `ddcutil`.
 
 ## Login, boot and authorization
 

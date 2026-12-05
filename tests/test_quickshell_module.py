@@ -1,3 +1,4 @@
+import json
 import re
 import tomllib
 import unittest
@@ -36,6 +37,12 @@ class QuickshellModuleTests(unittest.TestCase):
         config = tomllib.loads((MATUGEN / 'config.toml').read_text())
         path = config['templates']['quickshell']['input_path'].removeprefix('~/.config/matugen/')
         self.assertTrue((MATUGEN / path).is_file())
+
+    def test_release_file_matches_the_repository_version(self):
+        raccon = SHELL.parent
+        release = json.loads((raccon / 'release.json').read_text())
+        version = json.loads((MODULES.parent / '.rdot').read_text())['version']
+        self.assertEqual(release['version'], version)
 
     def test_lock_screen_ships_its_own_pam_service(self):
         raccon = SHELL.parent

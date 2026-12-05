@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""Rotate the built-in panel and keep touch and pen input aligned with it.
+
+Usage: raccon-rotate normal|left|inverted|right|next | lock | restore | auto | status
+"""
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+
+ORIENTATIONS = ('normal', 'left', 'inverted', 'right')  # position is the Wayland output transform
+SENSOR = {'normal': 'normal', 'left-up': 'left', 'bottom-up': 'inverted', 'right-up': 'right'}
+READING = re.compile(r'(?:orientation changed: |Has accelerometer \(orientation: )([a-z-]+)')
+STATE = Path(os.environ.get('XDG_STATE_HOME', Path.home() / '.local/state')) / 'raccon'
+SAVED, LOCK = STATE / 'rotation', STATE / 'rotation-lock'
+SENSORS = Path(os.environ.get('RACCON_IIO', '/sys/bus/iio/devices'))
+
+
+def hyprctl(*args):
+    return subprocess.check_output(['hyprctl', *args], text=True, timeout=3)
+
+
+def saved():
+    try:
+        value = SAVED.read_text().strip()
+    except FileNotFoundError:
+        return None
+    return value if value in ORIENTATIONS else None
+
+
+def internal_panel():
+    for output in json.loads(hyprctl('-j', 'monitors', 'all')):
+        if output['name'].startswith(('eDP', 'LVDS', 'DSI')):
+            return output
+    raise ValueError('no built-in panel to rotate')
+
+
+def has_touch():
+    return bool(json.loads(hyprctl('-j', 'devices')).get('touch'))
+
+
+def base_transform(panel):
+    # Handheld consoles ship portrait panels mounted sideways; 3 turns them upright.
+    return 3 if panel['width'] < panel['height'] else 0
+
+
+def apply(orientation, panel=None):
+    panel = panel or internal_panel()
+    if panel.get('disabled'):
+        return
+    transform = (base_transform(panel) + ORIENTATIONS.index(orientation)) % 4
+    name = json.dumps(panel['name'])
+    rules = [f'hl.monitor({{output={name}, mode="{panel["width"]}x{panel["height"]}@{panel["refreshRate"]}", '
+             f'position="{panel["x"]}x{panel["y"]}", scale={panel["scale"]}, transform={transform}}})']
+    if has_touch():
+        aligned = f'{{transform={transform}, output={name}}}'
+        rules.append(f'hl.config({{input={{touchdevice={aligned}, tablet={aligned}}}}})')
+    reply = hyprctl('eval', '; '.join(rules)).strip()
+    if reply != 'ok':
+        raise ValueError(reply)
+    STATE.mkdir(parents=True, exist_ok=True)
+    SAVED.write_text(orientation + '\n')
+
+
+def restore():
+    orientation, panel = saved(), internal_panel()
+    # Never rotated and nothing to correct: leave whatever custom.lua configured.
+    if orientation is None and (base_transform(panel) == 0 or panel.get('transform', 0) != 0):
+        return
+    apply(orientation or 'normal', panel)
+
+
+def follow_sensor():
+    # Without a sensor monitor-sensor would wait forever for its service.
+    if not shutil.which('monitor-sensor') or not any(SENSORS.glob('*/in_accel*')):
+        return
+    with subprocess.Popen(['monitor-sensor', '--accel'], stdout=subprocess.PIPE, text=True) as sensor:
+        for line in sensor.stdout:
+            if 'No accelerometer' in line:
+                sensor.terminate()
+                return
+            reading = READING.search(line)
+            if reading and reading[1] in SENSOR and not LOCK.exists():
+                try:
+                    apply(SENSOR[reading[1]])
+                except (OSError, ValueError, subprocess.SubprocessError) as error:
+                    print(f'raccon-rotate: {error}', file=sys.stderr)
+
+
+def main(args):
+    action = args[0] if len(args) == 1 else None
+    if action in ORIENTATIONS:
+        apply(action)
+    elif action == 'next':
+        apply(ORIENTATIONS[(ORIENTATIONS.index(saved() or 'normal') + 1) % 4])
+    elif action == 'lock':
+        STATE.mkdir(parents=True, exist_ok=True)
+        if LOCK.exists():
+            LOCK.unlink()
+        else:
+            LOCK.touch()
+        print('locked' if LOCK.exists() else 'unlocked')
+    elif action == 'restore':
+        restore()
+    elif action == 'auto':
+        follow_sensor()
+    elif action == 'status':
+        print(json.dumps({'touch': has_touch(), 'orientation': saved() or 'normal', 'locked': LOCK.exists()}))
+    else:
+        print(__doc__, file=sys.stderr)
+        return 2
+    return 0
+
+
+if __name__ == '__main__':
+    try:
+        raise SystemExit(main(sys.argv[1:]))
+    except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
+        raise SystemExit(f'raccon-rotate: {error}') from None

@@ -1,0 +1,39 @@
+import QtQuick
+import Quickshell
+import Quickshell.Io
+
+// Notifications, indicators and utility screens:
+//   qs -c raccon ipc call extras toggle about
+Scope {
+  id: root
+
+  LazyLoader { id: about; About { onCloseRequested: about.active = false } }
+  LazyLoader { id: system; SysPanel { onCloseRequested: system.active = false } }
+  LazyLoader { id: lyrics; Lyrics { onCloseRequested: lyrics.active = false } }
+  LazyLoader { active: Notify.centerOpen; NotifyCenter {} }
+  NotifyPopups {}
+  Osd { id: indicator }
+  AsciiWallpaper {}
+
+  readonly property var screens: ({ about, system, lyrics })
+
+  function show(name) {
+    const target = root.screens[name];
+    if (target) target.active = true;
+  }
+
+  IpcHandler {
+    target: "extras"
+
+    function toggle(name: string): void {
+      const target = root.screens[name];
+      if (target) target.active = !target.active;
+    }
+    function open(name: string): void { root.show(name); }
+    function notifications(): void { Notify.toggleCenter(); }
+    function dnd(): void { Notify.toggleDnd(); }
+    function clearNotifications(): void { Notify.clear(); }
+    function ascii(): void { Theme.setting("ascii_wallpaper", Theme.settings.ascii_wallpaper !== true); }
+    function osd(kind: string, percent: int, muted: bool): void { indicator.show(kind, percent, muted); }
+  }
+}

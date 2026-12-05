@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+"""Pick a colour or read text from a screen region and copy it to the clipboard.
+
+Usage: raccon-grab color|text
+"""
+import subprocess
+import sys
+
+
+def run(argv, data=None):
+    return subprocess.run(argv, input=data, capture_output=True, check=True, timeout=120).stdout
+
+
+def ppm_color(data):
+    """Hex colour of the first pixel of a binary PPM (P6) image."""
+    parts = data.split(b"\n", 3)
+    if len(parts) < 4 or parts[0] != b"P6" or len(parts[3]) < 3:
+        raise ValueError("not a PPM image")
+    return "#%02x%02x%02x" % tuple(parts[3][:3])
+
+
+def languages():
+    installed = run(["tesseract", "--list-langs"]).decode().split()
+    return "+".join(code for code in ("eng", "spa") if code in installed) or "eng"
+
+
+def notify(title, body):
+    subprocess.run(["notify-send", "-a", "Raccoon", "--", title, body], check=False)
+
+
+def main(args):
+    if args not in (["color"], ["text"]):
+        print(__doc__, file=sys.stderr)
+        return 2
+    point = ["-p"] if args == ["color"] else []
+    try:
+        region = run(["slurp", *point]).decode().strip()
+    except subprocess.CalledProcessError:
+        return 0  # selection cancelled
+    try:
+        if args == ["color"]:
+            value = ppm_color(run(["grim", "-g", region, "-t", "ppm", "-"]))
+        else:
+            image = run(["grim", "-g", region, "-"])
+            value = run(["tesseract", "stdin", "stdout", "-l", languages()], image).decode().strip()
+        if not value:
+            notify("No text found", "Select a larger or sharper area.")
+            return 1
+        subprocess.run(["wl-copy", "--", value], check=True, timeout=10)
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        notify("Screen capture failed", str(error))
+        return 1
+    notify("Copied", value[:200])
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

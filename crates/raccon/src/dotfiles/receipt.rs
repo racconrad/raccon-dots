@@ -29,7 +29,7 @@ impl Default for Receipt {
         Self {
             schema: 1,
             name: "raccon-dots".to_string(),
-            version: "0.3.0".to_string(),
+            version: "0.4.0".to_string(),
             modules: Vec::new(),
             choices: HashMap::new(),
             files: HashMap::new(),

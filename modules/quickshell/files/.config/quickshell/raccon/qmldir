@@ -77,6 +77,7 @@ BarStatus 1.0 BarStatus.qml
 BarSystem 1.0 BarSystem.qml
 BarTaskbar 1.0 BarTaskbar.qml
 BarTray 1.0 BarTray.qml
+BarTouch 1.0 BarTouch.qml
 BarWorkspaces 1.0 BarWorkspaces.qml
 
 CutButton 1.0 CutButton.qml
@@ -107,3 +108,20 @@ CanvasMap 1.0 CanvasMap.qml
 Capture 1.0 Capture.qml
 CaptureFrame 1.0 CaptureFrame.qml
 CapturePreview 1.0 CapturePreview.qml
+singleton Notify 1.0 Notify.qml
+NotifyCard 1.0 NotifyCard.qml
+NotifyCenter 1.0 NotifyCenter.qml
+NotifyPopups 1.0 NotifyPopups.qml
+Overlay 1.0 Overlay.qml
+InfoRow 1.0 InfoRow.qml
+About 1.0 About.qml
+Meter 1.0 Meter.qml
+SysWeather 1.0 SysWeather.qml
+SysPanel 1.0 SysPanel.qml
+Osd 1.0 Osd.qml
+Lyrics 1.0 Lyrics.qml
+AsciiWallpaper 1.0 AsciiWallpaper.qml
+Extras 1.0 Extras.qml
+MenuAudioApps 1.0 MenuAudioApps.qml
+ConfigRow 1.0 ConfigRow.qml
+MenuConfigToggles 1.0 MenuConfigToggles.qml

@@ -13,7 +13,7 @@ hl.bind(mod .. " + SHIFT + Return",          run(p.launcher))
 hl.bind(mod .. " + CTRL + Return",           run(p.search))
 hl.bind(mod .. " + SHIFT + Escape",          run(p.terminal .. " -e btop"))
 hl.bind(mod .. " + V",                       run("~/.local/bin/raccon-clip"))
-hl.bind(mod .. " + N",                       run("swaync-client -t -sw"))
+hl.bind(mod .. " + N",                       run("qs -c raccon ipc call extras notifications"))
 -- Overview of every workspace and window; Tab itself cycles windows (windows.lua).
 hl.bind(mod .. " + S",                       run("qs -c raccon ipc call raccon toggle overview"))
 hl.bind(mod .. " + space",                   run("qs -c raccon ipc call raccon toggle overview"))
@@ -35,10 +35,21 @@ hl.bind(mod .. " + SHIFT + W",               run("~/.local/bin/wallpaper-pick --
 
 hl.bind(mod .. " + SHIFT + L",               run(p.lock))
 hl.bind(mod .. " + CTRL + L",                run(p.lock))
--- Quickshell lock screen, an opt-in alternative to gtklock.
+-- Unlocking here once makes it the default for the two binds above and for the idle lock.
 hl.bind(mod .. " + ALT + L",                 run("qs -c raccon ipc call raccon lock"))
 hl.bind(mod .. " + CTRL + Q",                run(p.session))
 hl.bind(mod .. " + L",                       run(p.session))
+
+-- Utility screens and tools.
+hl.bind(mod .. " + ALT + I",                 run("qs -c raccon ipc call extras toggle about"))
+hl.bind(mod .. " + ALT + M",                 run("qs -c raccon ipc call extras toggle system"))
+hl.bind(mod .. " + ALT + Y",                 run("qs -c raccon ipc call extras toggle lyrics"))
+hl.bind(mod .. " + ALT + A",                 run("qs -c raccon ipc call extras ascii"))
+hl.bind(mod .. " + ALT + V",                 run("~/.local/bin/raccon-stage"))
+hl.bind(mod .. " + ALT + C",                 run("~/.local/bin/raccon-grab color"))
+hl.bind(mod .. " + ALT + T",                 run("~/.local/bin/raccon-grab text"))
+hl.bind(mod .. " + ALT + O",                 run("~/.local/bin/raccon-rotate next"))
+hl.bind(mod .. " + ALT + K",                 run("~/.local/bin/raccon-osk toggle"))
 
 -- Capture manager panel, quick area shot, full screen, and recording toggle.
 hl.bind(mod .. " + SHIFT + S",               run("qs -c raccon ipc call raccon toggle capture"))

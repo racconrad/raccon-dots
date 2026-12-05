@@ -15,7 +15,7 @@
 ⠀⠀⠀⠀⠀⠀⠙⢄⣾⡿⠃⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
 ```
 
-Your personal desktop, packed for the next machine. Version **0.3.0**, defined in [`.rdot`](.rdot).
+Your personal desktop, packed for the next machine. Version **0.4.0**, defined in [`.rdot`](.rdot).
 
 ## Gallery
 

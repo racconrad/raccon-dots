@@ -4,6 +4,7 @@ import Quickshell
 Row {
   id: root
   property string iconFont: "Eva-Icons"
+  property bool narrow: false
   spacing: 5
   height: 30
 
@@ -84,6 +85,7 @@ Row {
       }
 
       Sticker {
+        visible: !root.narrow
         text: root.dateString
         tone: "primary"
         tilt: 2.0

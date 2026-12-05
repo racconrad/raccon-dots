@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""Show or hide the on-screen keyboard (squeekboard).
+
+Usage: raccon-osk toggle|show|hide
+"""
+import shutil
+import subprocess
+import sys
+import time
+
+OSK = ['sm.puri.OSK0', '/sm/puri/OSK0', 'sm.puri.OSK0']
+
+
+def run(argv):
+    return subprocess.run(argv, capture_output=True, text=True, timeout=3, check=False)
+
+
+def visible():
+    """True or False, or None while no keyboard is running."""
+    reply = run(['busctl', '--user', 'get-property', *OSK, 'Visible'])
+    return reply.stdout.strip() == 'b true' if reply.returncode == 0 else None
+
+
+def start():
+    subprocess.Popen(['squeekboard'], start_new_session=True,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    for _ in range(30):
+        time.sleep(0.1)
+        if visible() is not None:
+            return
+
+
+def show(wanted):
+    if shutil.which('gsettings'):
+        run(['gsettings', 'set', 'org.gnome.desktop.a11y.applications', 'screen-keyboard-enabled',
+             str(wanted).lower()])
+    reply = run(['busctl', '--user', 'call', *OSK, 'SetVisible', 'b', str(wanted).lower()])
+    if reply.returncode != 0:
+        raise OSError(reply.stderr.strip() or 'the keyboard did not answer')
+
+
+def main(args):
+    action = args[0] if len(args) == 1 else None
+    if action not in ('toggle', 'show', 'hide'):
+        print(__doc__, file=sys.stderr)
+        return 2
+    state = visible()
+    wanted = not state if action == 'toggle' else action == 'show'
+    if state is None:
+        if not wanted:
+            return 0
+        if not shutil.which('squeekboard'):
+            run(['notify-send', '-a', 'Raccoon', 'On-screen keyboard', 'Install the squeekboard package'])
+            return 1
+        start()
+    show(wanted)
+    return 0
+
+
+if __name__ == '__main__':
+    try:
+        raise SystemExit(main(sys.argv[1:]))
+    except (OSError, subprocess.SubprocessError) as error:
+        raise SystemExit(f'raccon-osk: {error}') from None

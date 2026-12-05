@@ -14,6 +14,7 @@ from install_render import render
 
 HYPR = ROOT / 'modules/hyprland/files/.config/hypr'
 DISPLAY_MODE = ROOT / 'modules/hyprland/files/.local/bin/display-mode'
+OSD = ROOT / 'modules/desktop/files/.local/bin/raccon-osd'
 
 
 class DeviceCompatTests(unittest.TestCase):
@@ -51,6 +52,15 @@ class DeviceCompatTests(unittest.TestCase):
         self.monitors({'name': 'DP-1', 'scale': 0})
         self.assertEqual(self.run_tool(DISPLAY_MODE, '--restore').returncode, 0)
         self.assertIn('output="DP-1", position="0x0", scale=1, mirror="", disabled=false', self.log.read_text())
+
+    def test_brightness_uses_ddc_without_a_backlight(self):
+        self.fake('brightnessctl', 'exit 1')
+        self.fake('ddcutil', '[ "$1" = getvcp ] && echo "VCP 10 C 30 60" || true')
+        self.fake('qs')
+        self.assertEqual(self.run_tool(OSD, 'brightness', 'up').returncode, 0)
+        calls = self.log.read_text()
+        self.assertIn('ddcutil setvcp 10 + 5', calls)
+        self.assertIn('extras osd brightness 50 false', calls)
 
     def test_shipped_defaults_force_no_particular_hardware(self):
         for name in ('custom.lua', 'conf/monitors.lua'):

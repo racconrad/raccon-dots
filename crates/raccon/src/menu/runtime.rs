@@ -221,8 +221,8 @@ pub fn shortcut(name: &str) -> Result<(), String> {
         "browser" => Command::new("brave"),
         "terminal" => Command::new("kitty"),
         "notifications" => {
-            let mut command = Command::new("swaync-client");
-            command.args(["-t", "-sw"]);
+            let mut command = Command::new("qs");
+            command.args(["-c", "raccon", "ipc", "call", "extras", "notifications"]);
             command
         }
         "lock" if lock.is_file() => Command::new(lock),

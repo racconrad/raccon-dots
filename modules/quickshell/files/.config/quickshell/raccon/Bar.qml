@@ -9,6 +9,9 @@ PanelWindow {
   property bool musicOpen: false
   // Fades the bar out while a full-screen picker shows the bare wallpaper.
   property bool hidden: false
+  // Laptop panels at 1366 and handhelds at 1280 drop the meters; portrait tablets also drop the extras.
+  readonly property bool compact: width < 1500
+  readonly property bool narrow: width < 1000
 
   anchors { bottom: true; left: true; right: true }
   margins { left: 10; right: 10; bottom: 10 }
@@ -40,13 +43,14 @@ PanelWindow {
   RowLayout {
     id: barContent
     anchors { fill: parent; leftMargin: 14; rightMargin: 14 + Theme.shadowOffset + 2; topMargin: 15; bottomMargin: 5 }
-    spacing: 24
+    spacing: root.narrow ? 8 : 24
     opacity: root.hidden ? 0 : 1
     Behavior on opacity { NumberAnimation { duration: Theme.motionBase } }
 
     BarWorkspaces {
       id: leftSection
       iconFont: root.iconFont
+      count: root.narrow ? 5 : 9
       Layout.alignment: Qt.AlignVCenter
       Layout.preferredWidth: implicitWidth
     }
@@ -71,16 +75,21 @@ PanelWindow {
       Layout.alignment: Qt.AlignVCenter
       Layout.preferredWidth: implicitWidth
 
-      BarMusic { iconFont: root.iconFont; cardOpen: root.musicOpen }
-      BarTray {}
+      RowLayout {
+        visible: !root.narrow
+        spacing: 3
+        BarMusic { iconFont: root.iconFont; cardOpen: root.musicOpen }
+        BarTray {}
+      }
       BarPrivacy { iconFont: root.iconFont }
-      BarHardware { iconFont: root.iconFont }
-      BarSystem { iconFont: root.iconFont }
-      BarNet { iconFont: root.iconFont }
+      BarHardware { iconFont: root.iconFont; visible: !root.compact }
+      BarSystem { iconFont: root.iconFont; batteryOnly: root.narrow }
+      BarNet { iconFont: root.iconFont; visible: !root.compact }
       BarStatus { iconFont: root.iconFont }
-      BarNight { iconFont: root.iconFont }
+      BarNight { iconFont: root.iconFont; visible: !root.compact }
+      BarTouch {}
       BarNotify { iconFont: root.iconFont }
-      BarClock { iconFont: root.iconFont }
+      BarClock { iconFont: root.iconFont; narrow: root.narrow }
     }
   }
 }

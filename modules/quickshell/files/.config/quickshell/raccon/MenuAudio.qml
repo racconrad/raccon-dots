@@ -56,4 +56,6 @@ MenuControlPage {
     }
     onVolumeRequested: percent => root.volumeRequested(channel, percent)
   }
+
+  MenuAudioApps { width: root.width }
 }

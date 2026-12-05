@@ -34,7 +34,7 @@ hl.window_rule({
 -- Bar, notifications and OSD blur like windows do.
 hl.layer_rule({
     name  = "blur-shell-layers",
-    match = { namespace = "^(swaync-control-center|swaync-notification-window|swayosd)$" },
+    match = { namespace = "^(raccon-notifications|raccon-osd)$" },
     blur  = true,
     ignore_alpha = 0.3,
 })

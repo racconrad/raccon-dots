@@ -32,8 +32,9 @@
       ]
     },
     "notifications": {
-      "default": "swaync",
+      "default": "raccon-notifications",
       "options": [
+        "raccon-notifications",
         "swaync",
         "mako"
       ]
@@ -125,8 +126,12 @@
         "jq",
         "swappy",
         "rofi",
-        "swayosd",
         "brightnessctl",
+        "ddcutil",
+        "cava",
+        "pciutils",
+        "tesseract",
+        "tesseract-data-eng",
         "playerctl",
         "libnotify",
         "pavucontrol",
@@ -231,6 +236,25 @@
       "packages": [
         "alacritty"
       ]
+    },
+    "touch": {
+      "label": "Touch screens: auto-rotation and on-screen keyboard",
+      "requires": [
+        "hyprland",
+        "quickshell"
+      ],
+      "packages": [
+        "squeekboard",
+        "iio-sensor-proxy"
+      ]
+    },
+    "raccon-notifications": {
+      "label": "Raccoon shell notifications",
+      "requires": [
+        "base",
+        "quickshell"
+      ],
+      "packages": []
     },
     "swaync": {
       "label": "SwayNC notification center",

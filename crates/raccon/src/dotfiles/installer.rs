@@ -181,7 +181,7 @@ pub fn apply_plan(
     let receipt = Receipt {
         schema: 1,
         name: "raccon-dots".to_string(),
-        version: "0.3.0".to_string(),
+        version: "0.4.0".to_string(),
         modules: modules.to_vec(),
         choices: choices.clone(),
         files: receipt_files,

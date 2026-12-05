@@ -1,14 +1,12 @@
 import QtQuick
-import Quickshell
-import Quickshell.Io
 
 Paper {
   id: root
   property string iconFont: "Eva-Icons"
 
-  property int count: 0
-  property bool dnd: false
-  property bool hasNotifications: count > 0
+  readonly property int count: Notify.count
+  readonly property bool dnd: Notify.dnd
+  readonly property bool hasNotifications: count > 0
 
   readonly property var tertiaryColors: Theme.tone("tertiary")
   readonly property var paperColors: Theme.tone("paper")
@@ -28,43 +26,10 @@ Paper {
   bare: !dnd
   tilt: 0
 
-  Process {
-    id: swayncProc
-    command: ["swaync-client", "-swb"]
-    running: true
-    stdout: SplitParser {
-      onRead: line => {
-        const text = line.trim();
-        if (!text) return;
-        try {
-          const data = JSON.parse(text);
-          root.count = parseInt(data.text, 10) || 0;
-          const alt = String(data.alt || "");
-          root.dnd = alt.startsWith("dnd");
-        } catch (_) {}
-      }
-    }
-    onExited: (exitCode, exitStatus) => {
-      restartTimer.restart();
-    }
-  }
-
-  Timer {
-    id: restartTimer
-    interval: 3000
-    repeat: false
-    onTriggered: {
-      if (!swayncProc.running) {
-        swayncProc.running = true;
-      }
-    }
-  }
-
-  property int lastCount: 0
   // A new notification shakes the bell once.
-  onCountChanged: {
-    if (count > lastCount && !dnd) wiggle.restart();
-    lastCount = count;
+  Connections {
+    target: Notify
+    function onArrived() { if (!Notify.dnd) wiggle.restart(); }
   }
 
   Text {
@@ -116,13 +81,9 @@ Paper {
     acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
     cursorShape: Qt.PointingHandCursor
     onClicked: mouse => {
-      if (mouse.button === Qt.LeftButton) {
-        Quickshell.execDetached(["swaync-client", "-t", "-sw"]);
-      } else if (mouse.button === Qt.RightButton) {
-        Quickshell.execDetached(["swaync-client", "-d", "-sw"]);
-      } else if (mouse.button === Qt.MiddleButton) {
-        Quickshell.execDetached(["swaync-client", "-C", "-sw"]);
-      }
+      if (mouse.button === Qt.LeftButton) Notify.toggleCenter();
+      else if (mouse.button === Qt.RightButton) Notify.toggleDnd();
+      else Notify.clear();
     }
   }
 }

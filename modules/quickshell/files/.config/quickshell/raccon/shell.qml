@@ -119,13 +119,22 @@ ShellRoot {
   LazyLoader {
     id: bar
     active: true
-    Bar { musicOpen: music.active; hidden: wallpaper.active; onCloseRequested: bar.active = false }
+    Variants {
+      model: Quickshell.screens
+      Bar {
+        required property var modelData
+        screen: modelData
+        musicOpen: music.active; hidden: wallpaper.active
+        onCloseRequested: bar.active = false
+      }
+    }
   }
 
   // Resident but invisible: it only appears while hypr-canvas moves the camera.
   CanvasMap {}
   CanvasDots {}
   Lock { id: lockScreen }
+  Extras {}
 
   readonly property var widgets: ({ music, wallpaper, session, display, clipboard, emoji, schemes, overview, profiles, capture, captureframe, capturepreview, countdown, menu, bar })
 
