@@ -36,3 +36,8 @@ class QuickshellModuleTests(unittest.TestCase):
         config = tomllib.loads((MATUGEN / 'config.toml').read_text())
         path = config['templates']['quickshell']['input_path'].removeprefix('~/.config/matugen/')
         self.assertTrue((MATUGEN / path).is_file())
+
+    def test_lock_screen_ships_its_own_pam_service(self):
+        raccon = SHELL.parent
+        self.assertIn('config: "raccon-lock"', (raccon / 'Lock.qml').read_text())
+        self.assertIn('include /etc/pam.d/system-auth', (raccon / 'pam/raccon-lock').read_text())

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Lock the session with gtklock (blurred/dimmed wallpaper backdrop + powerbar).
+# Lock the session: the Quickshell lock screen once it has unlocked successfully, gtklock otherwise.
 set -euo pipefail
 
 if pgrep -x gtklock >/dev/null 2>&1; then
@@ -25,11 +25,22 @@ if [[ -f "$cur_file" ]]; then
         -frames:v 1 "$lock_bg" 2>/dev/null || true
     fi
   fi
-  if [[ -f "$lock_bg" ]]; then
-    exec gtklock -d -b "$lock_bg"
-  elif [[ -f "$still" ]]; then
-    exec gtklock -d -b "$still"
-  fi
+fi
+
+quickshell_lock() {
+  jq -e '.lock_verified == true' "$HOME/.config/raccon/config.json" >/dev/null 2>&1 || return 1
+  qs -c raccon ipc call raccon lock >/dev/null 2>&1 || return 1
+  [[ "$(qs -c raccon ipc call raccon locked 2>/dev/null)" == true ]]
+}
+
+if quickshell_lock; then
+  exit 0
+fi
+
+if [[ -f "$lock_bg" ]]; then
+  exec gtklock -d -b "$lock_bg"
+elif [[ -n "${still:-}" && -f "$still" ]]; then
+  exec gtklock -d -b "$still"
 fi
 
 exec gtklock -d

@@ -152,6 +152,7 @@ ShellRoot {
 
     function toggleMusicPill(): void { Theme.setting("music_shown", !Theme.musicShown); }
     function lock(): void { lockScreen.lock(); }
+    function locked(): bool { return lockScreen.locked; }
     function toggleCanvasDots(): void { Theme.setting("canvas_dots", !Theme.canvasDots); }
 
     function openMenu(page: int): void {

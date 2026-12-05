@@ -3,9 +3,9 @@ import Quickshell
 import Quickshell.Wayland
 import Quickshell.Services.Pam
 
-// Session lock drawn by Quickshell (see LockFace). Opt-in next to gtklock:
+// Session lock drawn by Quickshell (see LockFace):
 //   qs -c raccon ipc call raccon lock
-// The password is checked by PAM with the same service gtklock uses, so whatever unlocks that unlocks this.
+// ~/.local/bin/lock uses it only after one successful unlock, so a broken PAM stack cannot lock anyone out.
 Scope {
   id: root
 
@@ -13,6 +13,7 @@ Scope {
   property string message: ""
   property bool checking: false
   signal cleared
+  readonly property bool locked: lockState.locked
 
   readonly property string background: Quickshell.env("HOME") + "/.cache/lock-wallpaper.png"
 
@@ -29,11 +30,13 @@ Scope {
 
   PamContext {
     id: pam
-    config: "gtklock"
+    configDirectory: "pam"
+    config: "raccon-lock"
     onPamMessage: if (responseRequired) respond(root.typed)
     onCompleted: result => {
       root.checking = false;
       if (result === PamResult.Success) {
+        if (Theme.settings.lock_verified !== true) Theme.setting("lock_verified", true);
         lockState.locked = false;
         root.typed = "";
       } else {

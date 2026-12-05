@@ -20,6 +20,12 @@ Full-screen pickers open over IPC (`qs -c raccon ipc call raccon toggle NAME`) a
 - `profiles` (<kbd>Super</kbd>+<kbd>Alt</kbd>+<kbd>P</kbd>): `raccon-profile save|load|list|delete NAME` stores wallpaper, palette, power mode and display mode.
 - `session`, `display` and `wallpaper`: session actions, projection modes and the wallpaper wall.
 
+## Lock screen
+
+The Quickshell lock shows the current wallpaper with a slow zoom; a video or gif wallpaper appears as a still frame.
+
+`~/.local/bin/lock` uses gtklock until the Quickshell lock screen (<kbd>Super</kbd>+<kbd>Alt</kbd>+<kbd>L</kbd>) has unlocked successfully once; from then on it is the default and gtklock remains the fallback. Delete `lock_verified` from `~/.config/raccon/config.json` to go back.
+
 ## Power modes
 
 With the `power` module, use the Raccon Menu power page to cycle Auto → Ahorro → Balanced → Complete → Working, or run `desktop-power set MODE`.
