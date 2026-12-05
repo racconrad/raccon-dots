@@ -8,7 +8,7 @@ import subprocess
 from tempfile import NamedTemporaryFile
 
 MODES = {
-    'laptop': 'Solo laptop',
+    'laptop': 'Solo pantalla principal',
     'mirror': 'Duplicar',
     'extend-right': 'Extender a la derecha',
     'extend-left': 'Extender a la izquierda',
@@ -24,9 +24,10 @@ def notify(title, body=''):
         pass
 
 
-def monitor_rule(name, *, position='0x0', scale=1, mirror='', disabled=False):
+def monitor_rule(name, *, position='0x0', scale=1, mirror='', disabled=False, transform=0):
     return (f'hl.monitor({{output={json.dumps(name)}, position="{position}", '
-            f'scale={json.dumps(scale)}, mirror={json.dumps(mirror)}, disabled={str(disabled).lower()}}})')
+            f'scale={json.dumps(scale)}, mirror={json.dumps(mirror)}, disabled={str(disabled).lower()}, '
+            f'transform={transform}}})')
 
 
 def main():
@@ -45,7 +46,8 @@ def main():
             return 0
     outputs = json.loads(subprocess.check_output(['hyprctl', '-j', 'monitors', 'all'], timeout=3))
     names = [output['name'] for output in outputs if output['name'] != 'FALLBACK']
-    internal = next((name for name in names if name.startswith(('eDP', 'LVDS', 'DSI'))), None)
+    # shortcut: without a built-in panel the first connector name is the main screen; add a setting if that is wrong.
+    internal = next((name for name in names if name.startswith(('eDP', 'LVDS', 'DSI'))), min(names, default=None))
     external = next((name for name in names if name != internal), None)
     if not internal or not external:
         if mode is None:
@@ -56,11 +58,12 @@ def main():
     elif mode is None:
         subprocess.run(['qs', '-c', 'raccon', 'ipc', 'call', 'raccon', 'toggle', 'display'])
         return 0
-    internal_scale = next((output.get('scale', 1) for output in outputs if output.get('name') == internal), 1)
-    rules = [monitor_rule(internal, scale=internal_scale, disabled=mode == 'external')]
+    scales = {output['name']: output.get('scale') or 1 for output in outputs}
+    turns = {output['name']: output.get('transform', 0) for output in outputs}
+    rules = [monitor_rule(internal, scale=scales[internal], transform=turns[internal], disabled=mode == 'external')]
     if external:
         position = {'extend-right': 'auto-right', 'extend-left': 'auto-left'}.get(mode, '0x0')
-        rules.append(monitor_rule(external, position=position, scale=1,
+        rules.append(monitor_rule(external, position=position, scale=scales[external], transform=turns[external],
                                   mirror=internal if mode == 'mirror' else '', disabled=mode == 'laptop'))
     reply = subprocess.check_output(['hyprctl', 'eval', '; '.join(rules)], text=True, timeout=3).strip()
     if reply != 'ok':

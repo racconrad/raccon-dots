@@ -17,6 +17,9 @@ ZSH_PERSONAL = '# >>> personal (kept on reinstall, never captured)'
 
 
 def render(relative, content, home, modules, choices, ctx=None):
+    # custom.lua belongs to the user: an install or update must never replace it.
+    if relative == '.config/hypr/custom.lua' and (home / relative).is_file():
+        return (home / relative).read_bytes()
     try:
         text = content.decode()
     except UnicodeDecodeError:

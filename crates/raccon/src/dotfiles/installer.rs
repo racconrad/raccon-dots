@@ -21,6 +21,13 @@ pub fn render(
     home: &Path,
     choices: &HashMap<String, String>,
 ) -> Vec<u8> {
+    // custom.lua belongs to the user: an install or update must never replace it.
+    if relative == ".config/hypr/custom.lua" {
+        if let Ok(existing) = fs::read(home.join(relative)) {
+            return existing;
+        }
+    }
+
     let text = match std::str::from_utf8(content) {
         Ok(t) => t,
         Err(_) => return content.to_vec(),
@@ -203,4 +210,20 @@ fn chrono_like_now() -> String {
         }
     }
     "2026-11-14T00:00:00Z".to_string()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn existing_personal_overrides_survive_a_reinstall() {
+        let home = std::env::temp_dir().join(format!("raccon-custom-{}", std::process::id()));
+        let relative = ".config/hypr/custom.lua";
+        fs::create_dir_all(home.join(".config/hypr")).unwrap();
+        fs::write(home.join(relative), b"-- mine\n").unwrap();
+        let rendered = render(relative, b"-- shipped\n", &home, &HashMap::new());
+        fs::remove_dir_all(&home).unwrap();
+        assert_eq!(rendered, b"-- mine\n");
+    }
 }

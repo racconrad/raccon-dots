@@ -17,7 +17,7 @@ PanelWindow {
     { action: "poweroff", title: "Shut down", icon: "", tone: "error", danger: true }
   ]
   readonly property var displayChoices: [
-    { action: "laptop", title: "Laptop", icon: "", tone: "tertiary", danger: false },
+    { action: "laptop", title: "Main", icon: "", tone: "tertiary", danger: false },
     { action: "mirror", title: "Mirror", icon: "", tone: "secondary", danger: false },
     { action: "extend-right", title: "Right", icon: "", tone: "primary", danger: false },
     { action: "extend-left", title: "Left", icon: "", tone: "tertiary", danger: false },

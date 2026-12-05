@@ -43,6 +43,12 @@ It shows git state (`+` staged, `*` modified, `?` untracked, `!` conflicts, `↑
 
 To use it in an existing Oh My Zsh setup, copy [`raccon.zsh-theme`](../modules/zsh/files/.oh-my-zsh/custom/themes/raccon.zsh-theme) into `${ZSH_CUSTOM:-$ZSH/custom}/themes/` and set `ZSH_THEME="raccon"`.
 
+## Other hardware
+
+- **Your overrides:** `~/.config/hypr/custom.lua` loads last and installs never replace an existing one. Put monitor scale, mirroring or keyboard rules there.
+- **Keyboard:** the layout follows `/etc/vconsole.conf` or `/etc/default/keyboard`.
+- **Desktop computers:** without a built-in panel, projection modes treat the first connector name (alphabetically) as the main screen.
+
 ## Login, boot and authorization
 
 - **SDDM theme:** `./extras/install-sddm.sh --preview`, then `--apply` (sudo, saves a backup). See [extras/sddm](../extras/sddm/README.md).

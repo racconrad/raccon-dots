@@ -1,3 +1,6 @@
 -- Personal overrides, loaded last: whatever you set here wins over conf/*.lua.
--- Later hl.monitor() rules for the same output replace earlier ones.
-hl.monitor({ output = "eDP-1", mode = "preferred", position = "0x0", scale = 1 })
+-- This file is yours: installs and updates never replace an existing one.
+-- Later hl.monitor() rules for the same output replace earlier ones. Examples:
+-- hl.monitor({ output = "eDP-1", mode = "preferred", position = "0x0", scale = 1 })
+-- hl.monitor({ output = "HDMI-A-1", mode = "preferred", position = "auto", scale = 1, mirror = "eDP-1" })
+-- hl.config({ input = { kb_layout = "latam", kb_variant = "" } })
