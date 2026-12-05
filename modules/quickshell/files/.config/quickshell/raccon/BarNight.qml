@@ -82,7 +82,7 @@ Paper {
 
     Text {
       anchors.verticalCenter: parent.verticalCenter
-      visible: hh.hovered
+      visible: hh.hovered && !Theme.barVertical
       text: root.temp + "K" + (root.auto ? " auto" : "")
       font.family: Theme.fontMono
       font.pixelSize: 11

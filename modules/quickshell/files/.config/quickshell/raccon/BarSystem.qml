@@ -3,12 +3,13 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 
-Row {
+Grid {
   id: root
   property string iconFont: "Eva-Icons"
   property bool batteryOnly: false
+  columns: Theme.barVertical ? 1 : 32
   spacing: 5
-  height: 30
+  horizontalItemAlignment: Grid.AlignHCenter
 
   property int updateCount: 0
 
@@ -33,7 +34,7 @@ Row {
   readonly property var primaryColors: Theme.tone("primary")
 
   Paper {
-    width: root.updateCount > 0 ? 46 : 0
+    width: root.updateCount > 0 ? (Theme.barVertical ? 40 : 46) : 0
     height: 30
     implicitWidth: width
     implicitHeight: height

@@ -1,12 +1,13 @@
 import QtQuick
 import Quickshell
 
-Row {
+Grid {
   id: root
   property string iconFont: "Eva-Icons"
   property bool narrow: false
+  columns: Theme.barVertical ? 1 : 32
   spacing: 5
-  height: 30
+  horizontalItemAlignment: Grid.AlignHCenter
 
   property string timeString: ""
   property string dateString: ""
@@ -58,8 +59,8 @@ Row {
 
   Paper {
     id: clockPaper
-    width: clockRow.width + 20
-    height: 30
+    width: Theme.barVertical ? 34 : clockRow.width + 20
+    height: Theme.barVertical ? clockRow.height + 14 : 30
     implicitWidth: width
     implicitHeight: height
     fill: root.clockColors.bg
@@ -67,7 +68,7 @@ Row {
     shadowColor: "transparent"
     border: 0
     shadowOffset: 4
-    radius: height / 2
+    radius: Math.min(width, height) / 2
     bare: true
     tilt: 0
     Row {
@@ -76,7 +77,9 @@ Row {
       spacing: 8
 
       Text {
-        text: root.timeString
+        text: Theme.barVertical ? root.timeString.replace(":", "\n") : root.timeString
+        horizontalAlignment: Text.AlignHCenter
+        lineHeight: 0.9
         font.family: Theme.fontDisplay
         font.pixelSize: 15
         font.weight: 800
@@ -85,7 +88,7 @@ Row {
       }
 
       Sticker {
-        visible: !root.narrow
+        visible: !root.narrow && !Theme.barVertical
         text: root.dateString
         tone: "primary"
         tilt: 2.0

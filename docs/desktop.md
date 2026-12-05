@@ -34,6 +34,10 @@ The shell is the notification server: popups close after the configured duration
 
 Weather is off until you save a city, which is sent to open-meteo.com. Opening the lyrics sends the track's artist, title, album and duration to lrclib.net.
 
+## Bar position
+
+The bar sits on the bottom edge by default. Cycle bottom, left, top and right from the menu's Config page, or set `bar_position` in `~/.config/raccon/config.json`. Side bars drop labels that do not fit, such as network speeds and the date.
+
 ## Lock screen
 
 The Quickshell lock shows the current wallpaper with a slow zoom; a video or gif wallpaper appears as a still frame.

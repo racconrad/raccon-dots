@@ -12,7 +12,7 @@ PanelWindow {
   readonly property string countdownBin: home + "/.local/bin/countdown"
   readonly property string statePath: (Quickshell.env("XDG_STATE_HOME") || (home + "/.local/state")) + "/raccon-countdown/pos"
 
-  property string barPosition: "bottom"
+  property string barPosition: Theme.barPosition
   property bool placed: false
   property string prevState: "idle"
   property var statusData: ({
@@ -39,7 +39,7 @@ PanelWindow {
   function dock() {
     if (root.width <= 0) return;
     chip.x = (root.width - chip.width) / 2;
-    chip.y = root.barPosition === "top" ? 68 : 18;
+    chip.y = root.barPosition === "top" ? 88 : 18;
   }
   onWidthChanged: if (!placed && width > 0) dock()
   onBarPositionChanged: if (!placed) dock()

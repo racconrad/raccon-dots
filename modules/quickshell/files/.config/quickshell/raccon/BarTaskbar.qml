@@ -5,8 +5,8 @@ import Quickshell.Wayland
 Item {
   id: root
   property string iconFont: "Eva-Icons"
-  implicitWidth: taskRow.implicitWidth
-  implicitHeight: 38
+  implicitWidth: Theme.barVertical ? 38 : taskRow.implicitWidth
+  implicitHeight: Theme.barVertical ? taskRow.implicitHeight : 38
   clip: true
 
   readonly property var toplevels: (ToplevelManager.toplevels && ToplevelManager.toplevels.values) ? ToplevelManager.toplevels.values : []
@@ -14,7 +14,9 @@ Item {
   WheelHandler {
     target: flick
     onWheel: (event) => {
-      if (flick.contentWidth > flick.width) {
+      if (Theme.barVertical) {
+        flick.contentY = Math.max(0, Math.min(flick.contentHeight - flick.height, flick.contentY - event.angleDelta.y));
+      } else if (flick.contentWidth > flick.width) {
         flick.contentX = Math.max(0, Math.min(flick.contentWidth - flick.width, flick.contentX - event.angleDelta.y));
       }
     }
@@ -23,17 +25,16 @@ Item {
   Flickable {
     id: flick
     anchors.fill: parent
-    contentWidth: taskRow.implicitWidth
-    contentHeight: parent.height
+    contentWidth: Theme.barVertical ? width : taskRow.implicitWidth
+    contentHeight: Theme.barVertical ? taskRow.implicitHeight : height
     boundsBehavior: Flickable.StopAtBounds
-    interactive: contentWidth > width
+    interactive: contentWidth > width || contentHeight > height
     clip: true
 
-    Row {
+    Grid {
       id: taskRow
+      columns: Theme.barVertical ? 1 : 32
       spacing: 6
-      height: parent.height
-      anchors.verticalCenter: parent.verticalCenter
       x: Math.max(0, (flick.width - width) / 2)
 
       Repeater {
@@ -48,8 +49,8 @@ Item {
 
           // New windows grow into the row (neighbours slide aside) and pop in.
           property real appear: Theme.animations ? 0 : 1
-          width: 34 * appear
-          height: 34
+          width: Theme.barVertical ? 34 : 34 * appear
+          height: Theme.barVertical ? 34 * appear : 34
           Component.onCompleted: if (Theme.animations) appearAnim.start()
           NumberAnimation {
             id: appearAnim

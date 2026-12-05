@@ -25,6 +25,9 @@ FocusScope {
   property alias sideRegion: side
   signal closeRequested()
   signal commandRequested(var args)
+  // The cards grow out of whichever corner touches the bar.
+  readonly property bool fromTop: Theme.barPosition === "top"
+  readonly property bool fromRight: Theme.barPosition === "right"
 
   // Fixed footprint: the side card animates inside it, so the layer surface never resizes (the mask limits input).
   implicitWidth: main.width + 12 + side.panelWidth
@@ -99,7 +102,8 @@ FocusScope {
 
   MenuMain {
     id: main
-    anchors.bottom: parent.bottom
+    x: root.fromRight ? root.width - width : 0
+    y: root.fromTop ? 0 : root.height - height
     desktop: root.desktop; catalogue: root.catalogue
     editing: menuState.editing; page: menuState.page; query: menuState.query; error: root.error
     onEditRequested: menuState.editing = !menuState.editing
@@ -116,7 +120,8 @@ FocusScope {
 
   MenuSide {
     id: side
-    anchors { left: main.right; leftMargin: 12; bottom: parent.bottom }
+    x: root.fromRight ? main.x - width - 12 : main.x + main.width + 12
+    y: root.fromTop ? 0 : root.height - height
     page: menuState.page; desktop: root.desktop; modes: root.modes; shortcuts: root.shortcuts; busy: root.busy
     selected: menuState.selected; confirmation: menuState.confirmation
     onBackRequested: root.openPage(0)

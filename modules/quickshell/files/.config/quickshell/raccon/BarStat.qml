@@ -12,9 +12,11 @@ Item {
   implicitWidth: content.width
   implicitHeight: content.height
 
-  Row {
+  Grid {
     id: content
-    spacing: 3
+    columns: Theme.barVertical ? 1 : 32
+    spacing: Theme.barVertical ? 0 : 3
+    horizontalItemAlignment: Grid.AlignHCenter
 
     Text {
       text: root.glyph
@@ -25,7 +27,7 @@ Item {
     Text {
       text: root.value
       font.family: Theme.fontMono
-      font.pixelSize: 12
+      font.pixelSize: Theme.barVertical ? 10 : 12
       color: root.tint
     }
   }

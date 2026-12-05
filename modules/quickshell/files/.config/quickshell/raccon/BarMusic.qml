@@ -17,7 +17,9 @@ Item {
   readonly property var colors: Theme.tone("tertiary")
 
   visible: !cardOpen && Theme.musicShown
-  implicitWidth: isPlaying ? content.implicitWidth + 16 : 30
+  // The transport controls only fit along a horizontal edge; a side bar keeps the round button.
+  readonly property bool expanded: isPlaying && !Theme.barVertical
+  implicitWidth: expanded ? content.implicitWidth + 16 : 30
   implicitHeight: 30
   width: implicitWidth
   height: implicitHeight
@@ -50,10 +52,10 @@ Item {
       x: 8
       anchors.verticalCenter: parent.verticalCenter
       spacing: 6
-      visible: root.isPlaying
+      visible: root.expanded
 
       Spectrum {
-        active: root.isPlaying
+        active: root.expanded
         anchors.verticalCenter: parent.verticalCenter
         height: 18
       }
@@ -88,9 +90,9 @@ Item {
 
     Text {
       anchors.centerIn: parent
-      visible: !root.isPlaying
-      text: "\ueb68"
-      font.family: root.iconFont
+      visible: !root.expanded
+      text: root.isPlaying ? "󰝚" : "\ueb68"
+      font.family: root.isPlaying ? Theme.fontMono : root.iconFont
       font.pixelSize: 16
       color: root.colors.fg
     }

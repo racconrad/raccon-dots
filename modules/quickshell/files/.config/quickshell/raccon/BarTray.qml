@@ -5,8 +5,8 @@ import Quickshell.Services.SystemTray
 Paper {
   id: root
   visible: SystemTray.items.values.length > 0
-  width: trayRow.width + 16
-  height: 34
+  width: Theme.barVertical ? 34 : trayRow.width + 16
+  height: Theme.barVertical ? trayRow.height + 16 : 34
   implicitWidth: width
   implicitHeight: height
   fill: Theme.tone("paper").bg
@@ -14,12 +14,13 @@ Paper {
   shadowColor: Theme.shadowColor
   border: Theme.border
   shadowOffset: 4
-  radius: height / 2
+  radius: Math.min(width, height) / 2
   bare: true
   tilt: 0
-  Row {
+  Grid {
     id: trayRow
     anchors.centerIn: parent
+    columns: Theme.barVertical ? 1 : 32
     spacing: 6
 
     Repeater {

@@ -7,12 +7,18 @@ Column {
 
   readonly property bool ascii: Theme.settings.ascii_wallpaper === true
   readonly property var durations: [1, 3, 5, 8]
+  readonly property var edges: ["bottom", "left", "top", "right"]
 
   function openScreen(name) {
     Quickshell.execDetached(["qs", "-c", "raccon", "ipc", "call", "extras", "open", name]);
     Quickshell.execDetached(["qs", "-c", "raccon", "ipc", "call", "raccon", "close", "menu"]);
   }
 
+  ConfigRow {
+    width: root.width; label: "Bar position"; icon: "󰘔"
+    state_: Theme.barPosition.charAt(0).toUpperCase() + Theme.barPosition.slice(1) + " edge"
+    onTriggered: Theme.setting("bar_position", root.edges[(root.edges.indexOf(Theme.barPosition) + 1) % root.edges.length])
+  }
   ConfigRow {
     width: root.width; label: "Music indicator"; icon: "󰝚"; on: Theme.musicShown
     state_: Theme.musicShown ? "Shown in the bar" : "Hidden from the bar"

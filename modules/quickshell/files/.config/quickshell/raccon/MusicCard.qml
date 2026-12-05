@@ -18,7 +18,7 @@ PanelWindow {
     const all = Mpris.players.values;
     return all.find(p => p.isPlaying) ?? all[0] ?? null;
   }
-  property string barPosition: "bottom"
+  property string barPosition: Theme.barPosition
   property bool placed: false
 
   anchors { top: true; bottom: true; left: true; right: true }
@@ -38,11 +38,11 @@ PanelWindow {
     }
   }
 
-  // Offsets position the card with at least 12px clearance above the 64px+10px bottom bar.
+  // Offsets leave at least 12px between the card and the 64px bar and its 10px margin.
   function dock() {
     const w = root.width, h = root.height, c = card;
     switch (barPosition) {
-      case "bottom": c.x = w - c.width - 14; c.y = h - c.height - 88; break;
+      case "top": c.x = w - c.width - 14; c.y = 88; break;
       case "left": c.x = 88; c.y = 14; break;
       case "right": c.x = w - c.width - 88; c.y = 14; break;
       default: c.x = w - c.width - 14; c.y = h - c.height - 88;

@@ -60,7 +60,7 @@ PanelWindow {
 
   visible: shown || card.opacity > 0
   anchors { bottom: true; right: true }
-  margins { bottom: 74; right: 14 }
+  margins { bottom: Theme.barPosition === "bottom" ? 74 : 14; right: Theme.barPosition === "right" ? 80 : 14 }
   implicitWidth: mapW + 12
   implicitHeight: mapH + 12
   color: "transparent"

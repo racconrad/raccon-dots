@@ -3,11 +3,12 @@ import Quickshell
 import Quickshell.Bluetooth
 import Quickshell.Services.Pipewire
 
-Row {
+Grid {
   id: root
   property string iconFont: "Eva-Icons"
+  columns: Theme.barVertical ? 1 : 32
   spacing: 5
-  height: 30
+  horizontalItemAlignment: Grid.AlignHCenter
 
   readonly property var sink: Pipewire.defaultAudioSink
   // Without a tracker the sink's audio object stays null and the volume reads as a fixed 100%.
@@ -23,8 +24,8 @@ Row {
   readonly property string volumeGlyph: muted ? "\uebe2" : (volume < 40 ? "\uebe0" : "\uebe6")
 
   Paper {
-    width: 54
-    height: 30
+    width: Theme.barVertical ? 34 : 54
+    height: Theme.barVertical ? 42 : 30
     implicitWidth: width
     implicitHeight: height
     fill: root.volumeColors.bg
@@ -32,14 +33,15 @@ Row {
     shadowColor: root.muted ? Theme.error : Theme.shadowColor
     border: Theme.border
     shadowOffset: 4
-    radius: height / 2
+    radius: Math.min(width, height) / 2
     bare: !root.muted
     tilt: 0
     Text {
       anchors.centerIn: parent
-      text: root.volumeGlyph + " " + root.volume + "%"
+      horizontalAlignment: Text.AlignHCenter
+      text: root.volumeGlyph + (Theme.barVertical ? "\n" : " ") + root.volume + "%"
       font.family: root.iconFont
-      font.pixelSize: 13
+      font.pixelSize: Theme.barVertical ? 11 : 13
       color: root.volumeColors.fg
     }
 

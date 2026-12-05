@@ -29,8 +29,8 @@ Paper {
   Timer { id: refresh; interval: 400; onTriggered: statusProc.running = true }
 
   visible: touch
-  width: visible ? content.width + 12 : 0
-  height: 30
+  width: !visible ? 0 : (Theme.barVertical ? 36 : content.width + 12)
+  height: Theme.barVertical ? content.height + 12 : 30
   implicitWidth: width
   implicitHeight: height
   fill: paperColors.bg
@@ -38,13 +38,14 @@ Paper {
   shadowColor: Theme.shadowColor
   border: Theme.border
   shadowOffset: 4
-  radius: height / 2
+  radius: Math.min(width, height) / 2
   bare: true
   tilt: 0
 
-  Row {
+  Grid {
     id: content
     anchors.centerIn: parent
+    columns: Theme.barVertical ? 1 : 32
     spacing: 4
 
     CutButton {

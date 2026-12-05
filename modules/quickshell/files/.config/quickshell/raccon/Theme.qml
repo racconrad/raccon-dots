@@ -109,6 +109,8 @@ Singleton {
   property bool musicShown: true
   property bool canvasDots: true
   property string avatarPath: ""
+  readonly property string barPosition: ["top", "left", "right"].includes(settings.bar_position) ? settings.bar_position : "bottom"
+  readonly property bool barVertical: barPosition === "left" || barPosition === "right"
   property var settings: ({})
 
   function setting(key, value) {

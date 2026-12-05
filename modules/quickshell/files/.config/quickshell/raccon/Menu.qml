@@ -41,8 +41,10 @@ PanelWindow {
 
   MenuBody {
     id: body
-    anchors { left: parent.left; bottom: parent.bottom; leftMargin: 16; bottomMargin: 74 }
     width: implicitWidth; height: implicitHeight
+    // 80 clears the bar plus its margin on whichever edge it sits.
+    x: Theme.barPosition === "right" ? root.width - width - 80 : (Theme.barPosition === "left" ? 80 : 16)
+    y: Theme.barPosition === "top" ? 80 : root.height - height - (Theme.barPosition === "bottom" ? 74 : 16)
     catalogue: backend.catalogue
     desktop: backend.desktop
     modes: backend.modes

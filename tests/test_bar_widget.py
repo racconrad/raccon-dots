@@ -53,6 +53,15 @@ class BarWidgetTests(unittest.TestCase):
                 self.assertEqual(float(spin), 0, f"{file_path.name} spins a Spark at idle")
 
 
+    def test_bar_sits_on_any_of_the_four_edges(self):
+        theme = (RACCON / 'Theme.qml').read_text()
+        self.assertIn('["top", "left", "right"].includes(settings.bar_position)', theme)
+        bar = (RACCON / 'Bar.qml').read_text()
+        for edge, opposite in (('top', 'bottom'), ('bottom', 'top'), ('left', 'right'), ('right', 'left')):
+            self.assertIn(f'{edge}: root.edge !== "{opposite}"', bar)
+        toggles = (RACCON / 'MenuConfigToggles.qml').read_text()
+        self.assertIn('Theme.setting("bar_position"', toggles)
+
     def test_open_widgets_do_not_keep_the_render_loop_busy(self):
         # Endless animations redraw at the display rate even when nothing visibly changes.
         search = (RACCON / 'MenuSearch.qml').read_text()

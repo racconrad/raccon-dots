@@ -15,14 +15,15 @@ Item {
 
   readonly property var colors: Theme.tone("paper")
 
-  implicitWidth: open ? (drawerRow.width + 46) : 30
-  implicitHeight: 30
+  implicitWidth: Theme.barVertical ? 34 : (open ? drawerRow.width + 46 : 30)
+  implicitHeight: Theme.barVertical && open ? drawerRow.height + 40 : 30
   width: implicitWidth
   height: implicitHeight
   Behavior on implicitWidth {
     enabled: Theme.animations
     NumberAnimation { duration: Theme.motionBase; easing.type: Easing.OutBack }
   }
+  Behavior on implicitHeight { enabled: Theme.animations; NumberAnimation { duration: Theme.motionBase; easing.type: Easing.OutBack } }
 
   Process {
     id: hwProc
@@ -60,24 +61,25 @@ Item {
     shadowColor: Theme.primary
     border: Theme.border
     shadowOffset: 4
-    radius: height / 2
+    radius: Math.min(width, height) / 2
     bare: true
     tilt: 0
     clip: true
 
 
-    Row {
-      anchors.left: parent.left
-      anchors.leftMargin: 10
-      anchors.verticalCenter: parent.verticalCenter
+    Grid {
+      columns: Theme.barVertical ? 1 : 32
+      x: Theme.barVertical ? (parent.width - width) / 2 : 10
+      y: Theme.barVertical ? 6 : (parent.height - height) / 2
       spacing: 8
+      horizontalItemAlignment: Grid.AlignHCenter
+      verticalItemAlignment: Grid.AlignVCenter
 
       Text {
         text: "\uea02"
         font.family: root.iconFont
         font.pixelSize: 15
         color: root.colors.fg
-        anchors.verticalCenter: parent.verticalCenter
         MouseArea {
           anchors.fill: parent
           cursorShape: Qt.PointingHandCursor
@@ -85,9 +87,11 @@ Item {
         }
       }
 
-      Row {
+      Grid {
         id: drawerRow
+        columns: Theme.barVertical ? 1 : 32
         spacing: 8
+        horizontalItemAlignment: Grid.AlignHCenter
         visible: root.open
         opacity: root.open ? 1 : 0
         Behavior on opacity {

@@ -73,9 +73,10 @@ Paper {
   HoverHandler { id: hh }
 
   // Collapsed to the two arrows; the speeds and the network name open on hover.
-  width: content.width + 16
+  readonly property bool details: hh.hovered && !Theme.barVertical
+  width: Theme.barVertical ? 30 : content.width + 16
   Behavior on width { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
-  height: 30
+  height: Theme.barVertical ? content.height + 12 : 30
   implicitWidth: width
   implicitHeight: height
   fill: root.vpnActive ? root.primaryColors.bg : root.paperColors.bg
@@ -83,21 +84,23 @@ Paper {
   shadowColor: root.vpnActive ? Theme.primary : Theme.shadowColor
   border: Theme.border
   shadowOffset: 4
-  radius: height / 2
+  radius: Math.min(width, height) / 2
   bare: !root.vpnActive
   tilt: 0
 
-  Row {
+  Grid {
     id: content
     anchors.centerIn: parent
-    spacing: 5
+    columns: Theme.barVertical ? 1 : 32
+    spacing: Theme.barVertical ? 2 : 5
+    horizontalItemAlignment: Grid.AlignHCenter
+    verticalItemAlignment: Grid.AlignVCenter
 
     Repeater {
       model: [{ glyph: "\uea14", speed: root.downText }, { glyph: "\uea26", speed: root.upText }]
       Row {
         required property var modelData
         spacing: 2
-        anchors.verticalCenter: parent.verticalCenter
         Text {
           text: modelData.glyph
           font.family: root.iconFont; font.pixelSize: 13
@@ -105,7 +108,7 @@ Paper {
           anchors.verticalCenter: parent.verticalCenter
         }
         Text {
-          visible: hh.hovered
+          visible: root.details
           text: modelData.speed
           font.family: Theme.fontMono; font.pixelSize: 11
           color: root.vpnActive ? root.primaryColors.fg : root.paperColors.fg
@@ -115,12 +118,11 @@ Paper {
     }
 
     Text {
-      visible: hh.hovered
+      visible: root.details
       text: root.netLabel
       font.family: Theme.fontDisplay
       font.pixelSize: 11
       color: root.vpnActive ? root.primaryColors.fg : root.paperColors.fg
-      anchors.verticalCenter: parent.verticalCenter
     }
   }
 

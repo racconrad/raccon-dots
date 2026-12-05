@@ -25,8 +25,8 @@ Paper {
   }
 
   visible: hasBattery
-  width: visible ? content.width + 20 : 0
-  height: 30
+  width: !visible ? 0 : (Theme.barVertical ? 36 : content.width + 20)
+  height: Theme.barVertical ? content.height + 12 : 30
   implicitWidth: width
   implicitHeight: height
   Behavior on width { enabled: Theme.animations; NumberAnimation { duration: Theme.motionBase; easing.type: Easing.OutCubic } }
@@ -35,21 +35,23 @@ Paper {
   shadowColor: Theme.error
   border: Theme.border
   shadowOffset: 4
-  radius: height / 2
+  radius: Math.min(width, height) / 2
   bare: !low
   tilt: 0
 
   HoverHandler { id: hh }
 
-  Row {
+  Grid {
     id: content
     anchors.centerIn: parent
+    columns: Theme.barVertical ? 1 : 32
     spacing: 5
+    horizontalItemAlignment: Grid.AlignHCenter
+    verticalItemAlignment: Grid.AlignVCenter
 
     // Cell that fills with the charge; the bolt shows while charging, the arrow while draining.
     Item {
       width: 22; height: 12
-      anchors.verticalCenter: parent.verticalCenter
 
       Rectangle {
         width: 20; height: parent.height; radius: 3
@@ -88,17 +90,15 @@ Paper {
       font.family: Theme.fontMono
       font.pixelSize: 12
       color: root.low ? root.errorColors.fg : root.paperColors.fg
-      anchors.verticalCenter: parent.verticalCenter
     }
 
     // Charging shows the time to full, draining the time left; only on hover so the bar stays compact.
     Text {
-      visible: hh.hovered && root.remaining !== ""
+      visible: hh.hovered && root.remaining !== "" && !Theme.barVertical
       text: (root.charging ? "↑ " : "↓ ") + root.remaining
       font.family: Theme.fontMono
       font.pixelSize: 11
       color: root.low ? root.errorColors.fg : root.paperColors.fg
-      anchors.verticalCenter: parent.verticalCenter
     }
   }
 

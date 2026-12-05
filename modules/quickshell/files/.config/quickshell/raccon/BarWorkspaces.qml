@@ -9,8 +9,8 @@ Item {
 
   readonly property int currentWs: Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : 1
 
-  implicitWidth: wsRow.implicitWidth + 4
-  implicitHeight: 38
+  implicitWidth: Theme.barVertical ? 38 : wsRow.implicitWidth + 4
+  implicitHeight: Theme.barVertical ? wsRow.implicitHeight + 4 : 38
 
   WheelHandler {
     onWheel: (event) => Hyprland.dispatch("hl.dsp.focus({ workspace = '" + (event.angleDelta.y > 0 ? "e-1" : "e+1") + "' })")
@@ -18,19 +18,22 @@ Item {
 
   // One capsule holds the workspaces; the launcher stays outside it.
   Rectangle {
-    x: launcherBtn.width + wsRow.spacing
-    width: wsRow.width - x + 4
-    height: 34
+    x: Theme.barVertical ? 2 : launcherBtn.width + wsRow.spacing
+    y: Theme.barVertical ? launcherBtn.height + wsRow.spacing : 2
+    width: Theme.barVertical ? 34 : wsRow.width - x + 4
+    height: Theme.barVertical ? wsRow.height - y + 4 : 34
     radius: 17
-    anchors.verticalCenter: parent.verticalCenter
     color: Theme.surface_container_highest
   }
 
-  Row {
+  Grid {
     id: wsRow
+    columns: Theme.barVertical ? 1 : 32
     spacing: 5
-    height: 38
-    anchors.verticalCenter: parent.verticalCenter
+    horizontalItemAlignment: Grid.AlignHCenter
+    verticalItemAlignment: Grid.AlignVCenter
+    x: Theme.barVertical ? (root.width - width) / 2 : 0
+    y: Theme.barVertical ? 0 : (root.height - height) / 2
 
     CutButton {
       id: launcherBtn
@@ -42,7 +45,6 @@ Item {
       radius: 17
       shadowColor: "transparent"
       outline: "transparent"
-      anchors.verticalCenter: parent.verticalCenter
       onClicked: Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/desktop-menu"])
     }
 
@@ -60,9 +62,8 @@ Item {
         }
         readonly property var colors: active ? Theme.tone("primary") : Theme.tone("paper")
 
-        width: active ? 34 : 28
-        height: 34
-        anchors.verticalCenter: parent.verticalCenter
+        width: Theme.barVertical || active ? 34 : 28
+        height: !Theme.barVertical || active ? 34 : 28
 
         onActiveChanged: {
           if (active && Theme.animations) {
@@ -95,7 +96,7 @@ Item {
           shadowColor: "transparent"
           border: 0
           shadowOffset: 4
-          radius: height / 2
+          radius: Math.min(width, height) / 2
           bare: !active
           lifted: active || wsHover.containsMouse
           tilt: 0

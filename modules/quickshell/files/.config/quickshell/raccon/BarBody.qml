@@ -13,7 +13,14 @@ Item {
   property real lowTop: 12      // top of the apps and right pills; the wing reaches 0
   property real rightLift: 5    // the right pill floats this much above the left blob
   property real bodyHeight: 56
-  property real bodyY: 3
+  // flipped mirrors the shape for the top edge; turned means the whole body is rotated onto a side edge.
+  property bool flipped: false
+  property bool turned: false
+  property real bodyY: turned ? 7 : 3
+  readonly property real leftY: flipped ? bodyY - 1 : bodyY
+  readonly property real rightY: flipped ? leftY + rightLift : bodyY - rightLift
+  // Rotated a quarter turn, the shadow must go up locally to still fall down and right on screen.
+  readonly property real shadowY: turned ? -Theme.shadowOffset : Theme.shadowOffset
   property real corner: 8       // wing top corners
   property real fillet: 4
   property real pill: 16        // rounded ends of the pills
@@ -51,6 +58,7 @@ Item {
     width: root.width
     height: root.height
     preferredRendererType: Shape.CurveRenderer
+    transform: Scale { origin.y: root.bodyHeight / 2; yScale: root.flipped ? -1 : 1 }
     ShapePath {
       fillColor: layer.fillColor
       strokeColor: layer.lineColor
@@ -61,10 +69,10 @@ Item {
     }
   }
 
-  Layer { x: Theme.shadowOffset; y: root.bodyY + Theme.shadowOffset; path: root.leftOutline; fillColor: Theme.shadowColor }
-  Layer { x: Theme.shadowOffset; y: root.bodyY - root.rightLift + Theme.shadowOffset; path: root.rightOutline; fillColor: Theme.shadowColor }
-  Layer { y: root.bodyY; path: root.leftOutline; fillColor: root.fill }
-  Layer { y: root.bodyY - root.rightLift; path: root.rightOutline; fillColor: root.fill }
-  Layer { y: root.bodyY; path: root.leftRidge; lineColor: root.ridge; lineWidth: 6 }
-  Layer { y: root.bodyY - root.rightLift; path: root.rightRidge; lineColor: root.ridge; lineWidth: 6 }
+  Layer { x: Theme.shadowOffset; y: root.leftY + root.shadowY; path: root.leftOutline; fillColor: Theme.shadowColor }
+  Layer { x: Theme.shadowOffset; y: root.rightY + root.shadowY; path: root.rightOutline; fillColor: Theme.shadowColor }
+  Layer { y: root.leftY; path: root.leftOutline; fillColor: root.fill }
+  Layer { y: root.rightY; path: root.rightOutline; fillColor: root.fill }
+  Layer { y: root.leftY; path: root.leftRidge; lineColor: root.ridge; lineWidth: 6 }
+  Layer { y: root.rightY; path: root.rightRidge; lineColor: root.ridge; lineWidth: 6 }
 }

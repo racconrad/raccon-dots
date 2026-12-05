@@ -4,11 +4,11 @@ import Quickshell.Io
 import Quickshell.Services.Pipewire
 
 // Appears only while something is live: an app recording the microphone or camera, or a VPN connection.
-Row {
+Grid {
   id: root
   property string iconFont: "Eva-Icons"
+  columns: Theme.barVertical ? 1 : 32
   spacing: 5
-  height: 30
 
   readonly property var nodes: Pipewire.nodes.values
   // Properties are only filled in for tracked nodes.
@@ -56,7 +56,8 @@ Row {
     }
     HoverHandler { id: hh }
     Text {
-      visible: hh.hovered
+      // A side bar is too thin for the label.
+      visible: hh.hovered && !Theme.barVertical
       anchors { bottom: parent.top; horizontalCenter: parent.horizontalCenter; bottomMargin: 6 }
       text: dot.tip
       font.family: Theme.fontMono
