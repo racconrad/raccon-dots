@@ -5,7 +5,9 @@ use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use walkdir::WalkDir;
 
-use crate::dotfiles::receipt::{write_receipt, Receipt, ReceiptFileEntry};
+use crate::dotfiles::receipt::{
+    edited_since_install, read_receipt, write_receipt, Receipt, ReceiptFileEntry,
+};
 use crate::util::atomic::write_atomic_with_mode;
 
 pub fn sha256_digest(data: &[u8]) -> String {
@@ -102,13 +104,23 @@ pub fn apply_plan(
     modules: &[String],
     choices: &HashMap<String, String>,
     dry_run: bool,
+    force: bool,
 ) -> Result<Option<PathBuf>, String> {
+    let previous = read_receipt(home);
     let mut changes = Vec::new();
+    let mut kept = Vec::new();
 
     for (rel, (data, mode)) in plan {
         let target = home.join(rel);
         let needs_write = match fs::read(&target) {
             Ok(existing) => {
+                if !force
+                    && existing != *data
+                    && edited_since_install(previous.as_ref(), rel, &sha256_digest(&existing))
+                {
+                    kept.push(rel.clone());
+                    continue;
+                }
                 if let Ok(meta) = fs::metadata(&target) {
                     existing != *data || (meta.permissions().mode() & 0o777) != *mode
                 } else {
@@ -121,6 +133,11 @@ pub fn apply_plan(
         if needs_write {
             changes.push((rel.clone(), data.clone(), *mode));
         }
+    }
+
+    kept.sort();
+    for rel in &kept {
+        println!("Kept your edited file: {} (use --force to replace it)", rel);
     }
 
     if dry_run {
@@ -167,8 +184,9 @@ pub fn apply_plan(
         })?;
     }
 
-    let mut receipt_files = HashMap::new();
-    for (rel, (data, mode)) in plan {
+    // Entries outside this plan, and kept files, retain their hash so later runs still protect them.
+    let mut receipt_files = previous.map(|receipt| receipt.files).unwrap_or_default();
+    for (rel, (data, mode)) in plan.iter().filter(|(rel, _)| !kept.contains(rel)) {
         receipt_files.insert(
             rel.clone(),
             ReceiptFileEntry {
@@ -225,5 +243,24 @@ mod tests {
         let rendered = render(relative, b"-- shipped\n", &home, &HashMap::new());
         fs::remove_dir_all(&home).unwrap();
         assert_eq!(rendered, b"-- mine\n");
+    }
+
+    #[test]
+    fn files_edited_after_installing_are_kept_unless_forced() {
+        let home = std::env::temp_dir().join(format!("raccon-edited-{}", std::process::id()));
+        let relative = ".config/app.conf".to_string();
+        let target = home.join(&relative);
+        let apply = |text: &str, force| {
+            let plan = HashMap::from([(relative.clone(), (text.as_bytes().to_vec(), 0o644))]);
+            apply_plan(&home, &plan, &[], &HashMap::new(), false, force).unwrap();
+            fs::read_to_string(&target).unwrap()
+        };
+        assert_eq!(apply("v1", false), "v1");
+        assert_eq!(apply("v2", false), "v2");
+        fs::write(&target, "mine").unwrap();
+        assert_eq!(apply("v3", false), "mine");
+        assert_eq!(apply("v4", false), "mine");
+        assert_eq!(apply("v4", true), "v4");
+        fs::remove_dir_all(&home).unwrap();
     }
 }

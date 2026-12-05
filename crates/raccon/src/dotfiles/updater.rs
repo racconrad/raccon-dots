@@ -10,6 +10,7 @@ pub fn update_modules(
     home: &Path,
     selected_modules: Option<Vec<String>>,
     dry_run: bool,
+    force: bool,
 ) -> Result<(), String> {
     let receipt = read_receipt(home)
         .ok_or_else(|| "No installation receipt found. Run 'raccon install' first.".to_string())?;
@@ -33,7 +34,7 @@ pub fn update_modules(
     let plan = build_plan(root, home, &target_modules, &choices)?;
 
     println!("Updating {} module(s): {:?}", target_modules.len(), target_modules);
-    apply_plan(home, &plan, &receipt.modules, &choices, dry_run)?;
+    apply_plan(home, &plan, &receipt.modules, &choices, dry_run, force)?;
 
     Ok(())
 }

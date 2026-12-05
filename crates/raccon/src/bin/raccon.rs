@@ -6,6 +6,7 @@ use raccon::dotfiles::capture::capture_module_configs;
 use raccon::dotfiles::catalog::Catalog;
 use raccon::dotfiles::doctor::diagnose;
 use raccon::dotfiles::installer::{apply_plan, build_plan};
+use raccon::dotfiles::receipt::read_receipt;
 use raccon::dotfiles::updater::update_modules;
 use raccon::util::paths;
 
@@ -57,6 +58,9 @@ enum Commands {
         /// Package installation flag (noop/forwarded)
         #[arg(long)]
         packages: bool,
+        /// Replace files you edited after installing (a backup is kept)
+        #[arg(long)]
+        force: bool,
     },
     /// Update installed module files
     Update {
@@ -69,6 +73,9 @@ enum Commands {
         /// Comma-separated list of installed modules to refresh
         #[arg(long)]
         modules: Option<String>,
+        /// Replace files you edited after installing (a backup is kept)
+        #[arg(long)]
+        force: bool,
     },
     /// Diagnostics for installed components and processes
     Doctor {
@@ -103,7 +110,9 @@ fn repo_root() -> PathBuf {
             return ancestor.to_path_buf();
         }
     }
-    PathBuf::from("/mnt/code/projects/raccon-dots")
+    // Binaries run from outside a checkout fall back to the one they were built from.
+    let built_from = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    built_from.ancestors().nth(2).map(PathBuf::from).unwrap_or(current)
 }
 
 fn resolve_wallpaper_dir() -> PathBuf {
@@ -206,6 +215,7 @@ fn main() {
             modules,
             yes: _,
             packages: _,
+            force,
         } => {
             let home = target_home.unwrap_or_else(paths::home_dir);
             let catalog = match Catalog::load_from_root(&root) {
@@ -216,7 +226,13 @@ fn main() {
                 }
             };
 
-            let choices = catalog.default_choices();
+            // Earlier picks win over the defaults, so reinstalling never swaps someone's apps.
+            let mut choices = catalog.default_choices();
+            if let Some(previous) = read_receipt(&home) {
+                choices.extend(previous.choices.into_iter().filter(|(role, app)| {
+                    catalog.choices.get(role).is_some_and(|info| info.options.contains(app))
+                }));
+            }
             let requested: Vec<String> = match modules {
                 Some(mods) => mods.split(',').map(|s| s.trim().to_string()).collect(),
                 None => catalog.defaults.clone(),
@@ -238,7 +254,7 @@ fn main() {
                 }
             };
 
-            if let Err(err) = apply_plan(&home, &plan, &resolved, &choices, dry_run) {
+            if let Err(err) = apply_plan(&home, &plan, &resolved, &choices, dry_run, force) {
                 eprintln!("raccon install: {}", err);
                 process::exit(1);
             }
@@ -247,11 +263,12 @@ fn main() {
             target_home,
             dry_run,
             modules,
+            force,
         } => {
             let home = target_home.unwrap_or_else(paths::home_dir);
             let selected = modules.map(|m| m.split(',').map(|s| s.trim().to_string()).collect());
 
-            if let Err(err) = update_modules(&root, &home, selected, dry_run) {
+            if let Err(err) = update_modules(&root, &home, selected, dry_run, force) {
                 eprintln!("raccon update: {}", err);
                 process::exit(1);
             }

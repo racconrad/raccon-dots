@@ -48,6 +48,13 @@ pub fn read_receipt(home: &Path) -> Option<Receipt> {
     None
 }
 
+/// True when a file we installed was edited afterwards, so replacing it would lose the user's work.
+pub fn edited_since_install(previous: Option<&Receipt>, relative: &str, current_sha256: &str) -> bool {
+    previous
+        .and_then(|receipt| receipt.files.get(relative))
+        .is_some_and(|entry| entry.sha256 != current_sha256)
+}
+
 pub fn write_receipt(home: &Path, receipt: &Receipt) -> std::io::Result<()> {
     let content = serde_json::to_vec_pretty(receipt)?;
     write_atomic_with_mode(&home.join(".rdot"), &content, 0o644)
