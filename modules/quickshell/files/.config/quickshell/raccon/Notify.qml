@@ -9,7 +9,7 @@ import Quickshell.Services.Notifications
 Singleton {
   id: root
 
-  readonly property bool dnd: Theme.settings.dnd === true
+  readonly property bool dnd: Theme.settings.dnd === true || Focus.active
   readonly property int popupSeconds: Theme.settings.popup_seconds > 0 ? Theme.settings.popup_seconds : 1
   readonly property int historyLimit: 60
   // Someone who picked another daemon keeps it: the shell then leaves the D-Bus name alone.
@@ -42,7 +42,7 @@ Singleton {
   function clear(items) {
     for (const n of (items ?? [...root.tracked])) n.dismiss();
   }
-  function toggleDnd() { Theme.setting("dnd", !root.dnd); if (root.dnd) root.popups = []; }
+  function toggleDnd() { Theme.setting("dnd", Theme.settings.dnd !== true); if (root.dnd) root.popups = []; }
   function toggleCenter() { root.centerOpen = !root.centerOpen; if (root.centerOpen) root.popups = []; }
 
   FileView { id: receipt; path: Quickshell.env("HOME") + "/.rdot"; blockLoading: true; printErrors: false }

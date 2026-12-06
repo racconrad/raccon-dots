@@ -9,6 +9,7 @@ PanelWindow {
   // Fades the bar out while a full-screen picker shows the bare wallpaper.
   property bool hidden: false
   readonly property string edge: Theme.barPosition
+  visible: !Focus.active
 
   anchors {
     top: root.edge !== "bottom"

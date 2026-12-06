@@ -21,4 +21,9 @@ Singleton {
   readonly property bool clock12h: Theme.settings.clock_12h === true
   readonly property bool clockDate: Theme.settings.clock_date !== false
   readonly property bool clockSeconds: Theme.settings.clock_seconds === true
+  readonly property int focusMinutes: number("focus_minutes", 25, 1, 180)
+  readonly property bool alertBattery: Theme.settings.alert_battery === true
+  readonly property bool alertDisk: Theme.settings.alert_disk === true
+  readonly property bool calculator: Theme.settings.calculator === true
+  readonly property string notesDir: typeof Theme.settings.notes_dir === "string" ? Theme.settings.notes_dir : ""
 }

@@ -9,6 +9,9 @@ Scope {
 
   LazyLoader { id: about; About { onCloseRequested: about.active = false } }
   LazyLoader { id: system; SysPanel { onCloseRequested: system.active = false } }
+  property string noteDraft: ""
+  LazyLoader { id: note; QuickNote { draft: root.noteDraft; onDraftEdited: text => root.noteDraft = text; onCloseRequested: note.active = false } }
+  Alerts {}
   LazyLoader { id: workshop; Workshop { onCloseRequested: workshop.active = false } }
   LazyLoader { id: lyrics; Lyrics { onCloseRequested: lyrics.active = false } }
   LazyLoader { active: Notify.centerOpen; NotifyCenter {} }
@@ -16,7 +19,7 @@ Scope {
   Osd { id: indicator }
   AsciiWallpaper {}
 
-  readonly property var screens: ({ about, system, lyrics, workshop })
+  readonly property var screens: ({ about, system, lyrics, workshop, note })
 
   function show(name) {
     const target = root.screens[name];
@@ -33,6 +36,7 @@ Scope {
     function open(name: string): void { root.show(name); }
     function notifications(): void { Notify.toggleCenter(); }
     function dnd(): void { Notify.toggleDnd(); }
+    function focus(): void { Focus.toggle(); }
     function clearNotifications(): void { Notify.clear(); }
     function ascii(): void { Theme.setting("ascii_wallpaper", Theme.settings.ascii_wallpaper !== true); }
     function osd(kind: string, percent: int, muted: bool): void { indicator.show(kind, percent, muted); }

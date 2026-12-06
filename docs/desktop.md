@@ -49,9 +49,19 @@ The bar sits on the bottom edge by default. Cycle bottom, left, top and right fr
 | Windows | Hyprland gaps, border, corners, unfocused opacity, blur, shadows and animation speed |
 | Style | Shell corner roundness, shadow depth, motion, wallpaper and palette |
 | Apps | Terminal, browser, file manager and launcher (`~/.config/raccon/apps.json`) |
+| Daily | Focus length, battery and disk warnings, calculator and notes folder |
 | More | Desktop toggles and weather |
 
 Shell choices live in `~/.config/raccon/config.json`; without them nothing changes. Window choices are written to `~/.config/hypr/workshop.lua`, which loads before `power` mode rules and `custom.lua`, so both still win.
+
+## Everyday helpers
+
+Warnings and the calculator are off until switched on in the workshop's Daily section.
+
+- **Focus mode** (<kbd>Super</kbd>+<kbd>Alt</kbd>+<kbd>D</kbd>): hides the bar, holds popups other than critical ones and starts the countdown, replacing one already running. Press again to end it. With SwayNC or Mako, popups are not held.
+- **Warnings:** a notification at 20% and 10% battery, and when the system disk passes 90% and 95%.
+- **Calculator:** type a sum or a conversion such as `10 km to mi` or `72 f to c` in the menu search; <kbd>Enter</kbd> copies the answer.
+- **Quick note** (<kbd>Super</kbd>+<kbd>Alt</kbd>+<kbd>J</kbd>): <kbd>Ctrl</kbd>+<kbd>Enter</kbd> appends to `YYYY-MM-DD.md` in the folder you choose.
 
 ## Lock screen
 

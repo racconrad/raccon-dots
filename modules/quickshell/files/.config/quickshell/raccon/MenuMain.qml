@@ -1,5 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
+import "Calc.js" as Calc
 
 Item {
   id: root
@@ -17,6 +19,12 @@ Item {
     const words = search.words(query);
     const entries = catalogue.search ?? [];
     return words.length ? entries.filter(app => words.every(word => (app.search ?? "").includes(word))) : entries;
+  }
+
+  readonly property string answer: Prefs.calculator ? (Calc.evaluate(query) ?? "") : ""
+  function copyAnswer() {
+    Quickshell.execDetached(["wl-copy", "--", root.answer]);
+    root.closeRequested();
   }
 
   signal editRequested(); signal closeRequested(); signal pageRequested(int page)
@@ -69,15 +77,22 @@ Item {
         text: root.query; ascii: root.ascii
         onEdited: value => { root.searchEdited(value); apps.resetPosition(); }
         onAccepted: {
-          if (root.results.length) root.activated(root.results[0]);
+          if (root.answer) root.copyAnswer();
+          else if (root.results.length) root.activated(root.results[0]);
           else if (root.page !== 1) root.pageRequested(1);
         }
       }
 
+      MenuCalc {
+        Layout.fillWidth: true; visible: root.answer !== ""
+        result: root.answer; onCopied: root.copyAnswer()
+      }
+      Item { Layout.fillHeight: true; visible: root.answer !== "" }
+
       MenuHome {
         id: home
         Layout.fillWidth: true; Layout.fillHeight: true
-        visible: root.page !== 1; editing: root.editing; catalogue: root.catalogue
+        visible: root.page !== 1 && root.answer === ""; editing: root.editing; catalogue: root.catalogue
         onActivated: app => root.activated(app); onCommandRequested: args => root.commandRequested(args)
         onBrowseRequested: root.pageRequested(1); onPageRequested: p => root.pageRequested(p)
       }
@@ -85,7 +100,7 @@ Item {
       MenuApps {
         id: apps
         Layout.fillWidth: true; Layout.fillHeight: true
-        visible: root.page === 1; results: root.results; editing: root.editing; canAdd: home.canAdd
+        visible: root.page === 1 && root.answer === ""; results: root.results; editing: root.editing; canAdd: home.canAdd
         onActivated: app => root.activated(app); onCommandRequested: args => root.commandRequested(args)
       }
 

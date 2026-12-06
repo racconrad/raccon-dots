@@ -1,0 +1,32 @@
+#!/usr/bin/env python3
+"""Append the text on stdin to today's note inside the folder given as the only argument."""
+import datetime
+import os
+import sys
+from pathlib import Path
+
+
+def main(argv):
+    folder = Path(os.path.expanduser(argv[0])) if len(argv) == 1 and argv[0] else None
+    if folder is None or not folder.is_absolute():
+        print('Choose a notes folder first.', file=sys.stderr)
+        return 2
+    text = sys.stdin.read().strip()
+    if not text:
+        print('The note is empty.', file=sys.stderr)
+        return 1
+    now = datetime.datetime.now()
+    target = folder / f'{now:%Y-%m-%d}.md'
+    try:
+        folder.mkdir(parents=True, exist_ok=True)
+        with target.open('a', encoding='utf-8') as out:
+            out.write(f'## {now:%H:%M}\n\n{text}\n\n')
+    except OSError as error:
+        print(f'Could not write {target}: {error.strerror}', file=sys.stderr)
+        return 1
+    print(target)
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main(sys.argv[1:]))

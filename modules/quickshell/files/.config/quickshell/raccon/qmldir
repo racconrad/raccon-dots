@@ -143,3 +143,9 @@ WorkshopSwitch 1.0 WorkshopSwitch.qml
 WorkshopWindows 1.0 WorkshopWindows.qml
 singleton Prefs 1.0 Prefs.qml
 singleton WindowLook 1.0 WindowLook.qml
+Alerts 1.0 Alerts.qml
+MenuCalc 1.0 MenuCalc.qml
+NoteFolder 1.0 NoteFolder.qml
+QuickNote 1.0 QuickNote.qml
+WorkshopDaily 1.0 WorkshopDaily.qml
+singleton Focus 1.0 Focus.qml
