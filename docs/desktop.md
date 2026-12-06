@@ -48,11 +48,20 @@ The bar sits on the bottom edge by default. Cycle bottom, left, top and right fr
 | Bar | Edge, distance, opacity, workspace count, open windows, clock, and the order or visibility of the status pieces |
 | Windows | Hyprland gaps, border, corners, unfocused opacity, blur, shadows and animation speed |
 | Style | Shell corner roundness, shadow depth, motion, wallpaper and palette |
+| Colors | Where accents come from (wallpaper, Matugen style or your own colour), tuning, and fixed palettes you can retouch or refresh |
 | Apps | Terminal, browser, file manager and launcher (`~/.config/raccon/apps.json`) |
 | Daily | Focus length, battery and disk warnings, calculator and notes folder |
 | More | Desktop toggles and weather |
 
 Shell choices live in `~/.config/raccon/config.json`; without them nothing changes. Window choices are written to `~/.config/hypr/workshop.lua`, which loads before `power` mode rules and `custom.lua`, so both still win.
+
+## Colour studio
+
+Without choices in the Colors section the palette is built from the wallpaper as before. Needs the `desktop-styles` module. Choices live in `~/.config/raccon/palette.json`; the palettes are dark.
+
+- **Wallpaper** builds the accents from the picture; pick which of its colours leads. **Matugen style** and **My colour** use the generator's accents, so the style choice shows.
+- **Pin** keeps the previewed palette when the wallpaper changes. A pinned palette can be retouched, refreshed from the current wallpaper (**Update**) or unpinned.
+- Colours too dim to read against the background are adjusted.
 
 ## Everyday helpers
 

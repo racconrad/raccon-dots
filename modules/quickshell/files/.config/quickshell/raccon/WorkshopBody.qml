@@ -8,7 +8,7 @@ Item {
   property int section: 0
   readonly property var sections: [
     { name: "Looks", icon: 0xf056e, tone: "primary" }, { name: "Bar", icon: 0xf10a9, tone: "secondary" },
-    { name: "Windows", icon: 0xf05b2, tone: "tertiary" }, { name: "Style", icon: 0xf03d8, tone: "primary" },
+    { name: "Windows", icon: 0xf05b2, tone: "tertiary" }, { name: "Style", icon: 0xf03d8, tone: "primary" }, { name: "Colors", icon: 0xf0266, tone: "tertiary" },
     { name: "Apps", icon: 0xf003b, tone: "secondary" }, { name: "Daily", icon: 0xf00ed, tone: "primary" },
     { name: "More", icon: 0xf0493, tone: "tertiary" }
   ]
@@ -68,7 +68,7 @@ Item {
       Loader {
         id: page
         width: scroll.width
-        sourceComponent: [looks, bar, windows, style, apps, daily, more][root.section]
+        sourceComponent: [looks, bar, windows, style, colors, apps, daily, more][root.section]
         onLoaded: scroll.contentY = 0
       }
     }
@@ -78,6 +78,7 @@ Item {
   Component { id: bar; WorkshopBar { width: page.width } }
   Component { id: windows; WorkshopWindows { width: page.width } }
   Component { id: style; WorkshopStyle { width: page.width; onLeaving: root.closeRequested() } }
+  Component { id: colors; WorkshopColors { width: page.width } }
   Component { id: apps; WorkshopApps { width: page.width } }
   Component { id: daily; WorkshopDaily { width: page.width } }
   Component { id: more; WorkshopMore { width: page.width; onLeaving: root.closeRequested() } }

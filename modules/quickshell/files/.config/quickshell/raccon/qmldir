@@ -149,3 +149,8 @@ NoteFolder 1.0 NoteFolder.qml
 QuickNote 1.0 QuickNote.qml
 WorkshopDaily 1.0 WorkshopDaily.qml
 singleton Focus 1.0 Focus.qml
+PaletteStudio 1.0 PaletteStudio.qml
+WorkshopColors 1.0 WorkshopColors.qml
+WorkshopField 1.0 WorkshopField.qml
+WorkshopPalettes 1.0 WorkshopPalettes.qml
+WorkshopPicker 1.0 WorkshopPicker.qml

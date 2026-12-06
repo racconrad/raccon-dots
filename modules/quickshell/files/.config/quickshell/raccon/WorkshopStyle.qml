@@ -49,6 +49,6 @@ Row {
         }
       }
     }
-    Text { width: parent.width; wrapMode: Text.Wrap; text: "Every colour in the shell follows the wallpaper and palette you pick."; color: Theme.on_surface_variant; font { family: Theme.fontTag; pixelSize: 12 } }
+    Text { width: parent.width; wrapMode: Text.Wrap; text: "The Colors section decides how the palette is made, or pins one."; color: Theme.on_surface_variant; font { family: Theme.fontTag; pixelSize: 12 } }
   }
 }

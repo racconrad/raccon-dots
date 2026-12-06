@@ -108,6 +108,9 @@ def main():
             apply('collage', wallpaper=True)
             write(CONFIG / '_palette.scss', ''.join(f'${k}: {v};\n' for k, v in source_palette().items()))
             prepare_sddm_cache()
+        elif command == 'colors':
+            from desktop_style import studio_run
+            studio_run.command(args[1:], lambda: apply('collage', wallpaper=True))
         elif command == 'extra':
             extra_action(args[1])
         elif command == 'background':
@@ -121,7 +124,7 @@ def main():
         elif command == 'list':
             print(json.dumps(PROFILES, ensure_ascii=False, indent=2))
         else:
-            raise ValueError('Usage: desktop-style apply [collage]|wallpaper|sddm|reset|status|list')
+            raise ValueError('Usage: desktop-style apply [collage]|wallpaper|colors|sddm|reset|status|list')
     except Exception as exc:
         message = exc.stderr.strip() if isinstance(exc, subprocess.CalledProcessError) else str(exc)
         print(message, file=sys.stderr)

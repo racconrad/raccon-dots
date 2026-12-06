@@ -47,7 +47,9 @@ def apply(style='collage', wallpaper=False, ctx=None):
         for key, value in before_settings.items():
             original_geometry.setdefault(key, value)
         c.save(c.STATE / 'geometry.json', original_geometry)
-        colors, swatches = c.palette(style, source)
+        from desktop_style import studio_run
+        colors = studio_run.resolve(source, c)
+        swatches = [colors[key] for key in ('surface', 'primary', 'secondary', 'tertiary', 'secondary_container')]
         outputs = {}
         for name, entry in c.templates().items():
             if name == 'desktop_style_source':
