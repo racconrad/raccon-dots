@@ -17,7 +17,7 @@ PanelWindow {
     right: root.edge !== "left"
   }
   // The compositor ignores margins on edges the bar is not anchored to.
-  margins { top: 10; bottom: 10; left: 10; right: 10 }
+  margins { top: Prefs.barGap; bottom: Prefs.barGap; left: Prefs.barGap; right: Prefs.barGap }
   implicitWidth: 64
   implicitHeight: 64
   color: "transparent"

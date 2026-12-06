@@ -18,12 +18,13 @@ Item {
   readonly property real mainCentre: ({ bottom: 37, top: 24, left: 23, right: 36 })[edge]
   readonly property real endCentre: ({ bottom: 32, top: 29, left: 28, right: 31 })[edge]
   readonly property real startRun: vertical ? start.height : start.width
-  readonly property real appsRun: vertical ? apps.height : apps.width
+  readonly property real appsRun: !apps.visible ? 0 : vertical ? apps.height : apps.width
   readonly property real endRun: vertical ? status.height : status.width
   readonly property real appsAt: 14 + startRun + (narrow ? 8 : 24)
   readonly property real appsRoom: Math.max(0, run - startRun - endRun - 120)
 
   BarBody {
+    opacity: Prefs.barOpacity
     width: root.length
     height: 64
     x: root.vertical ? 64 : 0
@@ -40,7 +41,7 @@ Item {
     id: start
     iconFont: root.iconFont
     // A side bar is much shorter than a bottom one, so it lists fewer workspaces sooner.
-    count: root.run < (root.vertical ? 1300 : 1000) ? 5 : 9
+    count: Prefs.barWorkspaces || (root.run < (root.vertical ? 1300 : 1000) ? 5 : 9)
     width: implicitWidth; height: implicitHeight
     x: root.vertical ? root.mainCentre - width / 2 : 14
     y: root.vertical ? 14 : root.mainCentre - height / 2
@@ -48,6 +49,7 @@ Item {
 
   BarTaskbar {
     id: apps
+    visible: Prefs.barApps
     iconFont: root.iconFont
     width: root.vertical ? implicitWidth : Math.min(implicitWidth, root.appsRoom)
     height: root.vertical ? Math.min(implicitHeight, root.appsRoom) : implicitHeight

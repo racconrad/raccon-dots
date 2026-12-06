@@ -18,7 +18,10 @@ Grid {
 
   function updateTime() {
     const d = new Date();
-    root.timeString = Qt.formatTime(d, "hh:mm");
+    const seconds = Prefs.clockSeconds ? ":ss" : "";
+    const text = Qt.formatTime(d, Prefs.clock12h ? "h:mm" + seconds + " AP" : "hh:mm" + seconds);
+    // A side bar has no room for AM or PM beside the digits.
+    root.timeString = Theme.barVertical ? text.split(" ")[0] : text;
     root.dateString = Qt.formatDate(d, "ddd d MMM");
   }
 
@@ -77,7 +80,7 @@ Grid {
       spacing: 8
 
       Text {
-        text: Theme.barVertical ? root.timeString.replace(":", "\n") : root.timeString
+        text: Theme.barVertical ? root.timeString.replace(/:/g, "\n") : root.timeString
         horizontalAlignment: Text.AlignHCenter
         lineHeight: 0.9
         font.family: Theme.fontDisplay
@@ -88,7 +91,7 @@ Grid {
       }
 
       Sticker {
-        visible: !root.narrow && !Theme.barVertical
+        visible: Prefs.clockDate && !root.narrow && !Theme.barVertical
         text: root.dateString
         tone: "primary"
         tilt: 2.0

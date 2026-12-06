@@ -17,6 +17,8 @@ local function source_optional(path)
 end
 source_optional(config .. "/matugen/out/hyprland-colors.lua")
 source_optional(config .. "/hypr/desktop-style.lua")
+-- Written by the workshop; power modes still get the last word over it.
+source_optional(config .. "/hypr/workshop.lua")
 source_optional(config .. "/hypr/desktop-power.lua")
 
 require("conf.layouts")

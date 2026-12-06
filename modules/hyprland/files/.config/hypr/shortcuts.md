@@ -18,6 +18,7 @@
 | Super+Ctrl+B | Hide or show the bar |
 | Super+Ctrl+R | Reload the Hyprland configuration |
 | Super+N | Notification center |
+| Super+, | Workshop: bar edge, pieces and preferences |
 | Super+Alt+I | About Raccoon: version and machine |
 | Super+Alt+M | System load, weather and screen tools |
 | Super+Alt+Y | Lyrics of the playing track |

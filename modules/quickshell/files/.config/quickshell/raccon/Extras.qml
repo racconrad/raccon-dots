@@ -9,13 +9,14 @@ Scope {
 
   LazyLoader { id: about; About { onCloseRequested: about.active = false } }
   LazyLoader { id: system; SysPanel { onCloseRequested: system.active = false } }
+  LazyLoader { id: workshop; Workshop { onCloseRequested: workshop.active = false } }
   LazyLoader { id: lyrics; Lyrics { onCloseRequested: lyrics.active = false } }
   LazyLoader { active: Notify.centerOpen; NotifyCenter {} }
   NotifyPopups {}
   Osd { id: indicator }
   AsciiWallpaper {}
 
-  readonly property var screens: ({ about, system, lyrics })
+  readonly property var screens: ({ about, system, lyrics, workshop })
 
   function show(name) {
     const target = root.screens[name];

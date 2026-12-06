@@ -14,6 +14,7 @@ hl.bind(mod .. " + CTRL + Return",           run(p.search))
 hl.bind(mod .. " + SHIFT + Escape",          run(p.terminal .. " -e btop"))
 hl.bind(mod .. " + V",                       run("~/.local/bin/raccon-clip"))
 hl.bind(mod .. " + N",                       run(p.notifications))
+hl.bind(mod .. " + comma",                   run("qs -c raccon ipc call extras toggle workshop"))
 -- Overview of every workspace and window; Tab itself cycles windows (windows.lua).
 hl.bind(mod .. " + S",                       run("qs -c raccon ipc call raccon toggle overview"))
 hl.bind(mod .. " + space",                   run("qs -c raccon ipc call raccon toggle overview"))

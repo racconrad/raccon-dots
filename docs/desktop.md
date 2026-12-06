@@ -38,6 +38,21 @@ Weather is off until you save a city, which is sent to open-meteo.com. Opening t
 
 The bar sits on the bottom edge by default. Cycle bottom, left, top and right from the menu's Config page, or set `bar_position` in `~/.config/raccon/config.json`. Side bars drop labels that do not fit, such as network speeds and the date.
 
+## Workshop
+
+<kbd>Super</kbd>+<kbd>,</kbd> (or the button on the menu's Config page) opens the workshop. Changes apply at once.
+
+| Section | What it changes |
+| --- | --- |
+| Looks | Whole presets, plus one slot (`Mine`) for your own |
+| Bar | Edge, distance, opacity, workspace count, open windows, clock, and the order or visibility of the status pieces |
+| Windows | Hyprland gaps, border, corners, unfocused opacity, blur, shadows and animation speed |
+| Style | Shell corner roundness, shadow depth, motion, wallpaper and palette |
+| Apps | Terminal, browser, file manager and launcher (`~/.config/raccon/apps.json`) |
+| More | Desktop toggles and weather |
+
+Shell choices live in `~/.config/raccon/config.json`; without them nothing changes. Window choices are written to `~/.config/hypr/workshop.lua`, which loads before `power` mode rules and `custom.lua`, so both still win.
+
 ## Lock screen
 
 The Quickshell lock shows the current wallpaper with a slow zoom; a video or gif wallpaper appears as a still frame.

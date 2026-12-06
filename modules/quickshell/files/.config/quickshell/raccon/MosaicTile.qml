@@ -87,7 +87,7 @@ Item {
       Text {
         x: 16; y: root.small ? 10 : 14
         text: root.armed ? "" : root.icon
-        font.family: Theme.iconFont; font.pixelSize: root.small ? 26 : 38
+        font.family: root.iconFont; font.pixelSize: root.small ? 26 : 38
         color: root.colors.fg
       }
 

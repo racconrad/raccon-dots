@@ -71,6 +71,7 @@ BarClock 1.0 BarClock.qml
 BarNet 1.0 BarNet.qml
 BarNight 1.0 BarNight.qml
 BarNotify 1.0 BarNotify.qml
+singleton BarPieces 1.0 BarPieces.qml
 BarPrivacy 1.0 BarPrivacy.qml
 BarHardware 1.0 BarHardware.qml
 BarMusic 1.0 BarMusic.qml
@@ -127,3 +128,18 @@ Extras 1.0 Extras.qml
 MenuAudioApps 1.0 MenuAudioApps.qml
 ConfigRow 1.0 ConfigRow.qml
 MenuConfigToggles 1.0 MenuConfigToggles.qml
+Workshop 1.0 Workshop.qml
+WorkshopBar 1.0 WorkshopBar.qml
+WorkshopPieces 1.0 WorkshopPieces.qml
+WorkshopApps 1.0 WorkshopApps.qml
+WorkshopBody 1.0 WorkshopBody.qml
+WorkshopCard 1.0 WorkshopCard.qml
+WorkshopChoice 1.0 WorkshopChoice.qml
+WorkshopLooks 1.0 WorkshopLooks.qml
+WorkshopMore 1.0 WorkshopMore.qml
+WorkshopSlider 1.0 WorkshopSlider.qml
+WorkshopStyle 1.0 WorkshopStyle.qml
+WorkshopSwitch 1.0 WorkshopSwitch.qml
+WorkshopWindows 1.0 WorkshopWindows.qml
+singleton Prefs 1.0 Prefs.qml
+singleton WindowLook 1.0 WindowLook.qml

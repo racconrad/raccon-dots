@@ -54,11 +54,11 @@ Singleton {
   Behavior on outline_variant { ColorAnimation { duration: 700; easing.type: Easing.InOutQuad } }
   Behavior on shadow { ColorAnimation { duration: 700; easing.type: Easing.InOutQuad } }
 
-  readonly property int radius: 20
+  readonly property int radius: Math.round(20 * Prefs.roundness)
   readonly property int border: 0
-  readonly property int shadowOffset: 5
-  readonly property int motionFast: 140
-  readonly property int motionBase: 220
+  readonly property int shadowOffset: Prefs.shadow
+  readonly property int motionFast: Math.round(140 * Prefs.pace)
+  readonly property int motionBase: Math.round(220 * Prefs.pace)
   // Motion is part of the look: there is no switch to turn it off.
   readonly property bool animations: true
   readonly property string fontDisplay: "Fira Sans Compressed"
@@ -71,7 +71,7 @@ Singleton {
   FontLoader { id: evaFont; source: "fonts/Eva-Icons.ttf" }
   // Outline icon family shared with the bar.
   readonly property string iconFont: evaFont.name || "Eva-Icons"
-  readonly property int panelRadius: 18
+  readonly property int panelRadius: Math.round(18 * Prefs.roundness)
 
   function tone(name) {
     switch (name) {
@@ -114,8 +114,13 @@ Singleton {
   property var settings: ({})
 
   function setting(key, value) {
-    const next = Object.assign({}, root.settings);
-    next[key] = value;
+    const one = {};
+    one[key] = value;
+    merge(one);
+  }
+
+  function merge(values) {
+    const next = Object.assign({}, root.settings, values);
     root.settings = next;
     settingsFile.setText(JSON.stringify(next, null, 2) + "\n");
   }

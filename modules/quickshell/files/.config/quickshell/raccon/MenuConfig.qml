@@ -78,7 +78,13 @@ Item {
       }
     }
 
-    MenuConfigToggles { width: col.width }
+    MenuConfigToggles { id: toggles; width: col.width }
+
+    CutButton {
+      width: col.width; height: 44
+      text: "Open the workshop"; tone: "primary"
+      onClicked: toggles.openScreen("workshop")
+    }
 
     // Avatar image path; only a readable image can be applied.
     RowLayout {
