@@ -43,6 +43,8 @@ class QuickshellModuleTests(unittest.TestCase):
         release = json.loads((raccon / 'release.json').read_text())
         version = json.loads((MODULES.parent / '.rdot').read_text())['version']
         self.assertEqual(release['version'], version)
+        crate = tomllib.loads((MODULES.parent / 'crates/raccon/Cargo.toml').read_text())
+        self.assertEqual(crate['package']['version'], version)
 
     def test_lock_screen_ships_its_own_pam_service(self):
         raccon = SHELL.parent

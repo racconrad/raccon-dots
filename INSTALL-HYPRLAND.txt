@@ -2,10 +2,9 @@ Raccon Dots for Hyprland - install commands
 Arch / CachyOS, Hyprland 0.57 (Lua config). Run in order. Wayfire has been retired on this branch
 (the `rad-dots-wayfire-old` branch preserves the previous Wayfire setup).
 
-1. Get the branch
+1. Get the repository
    git clone https://github.com/racconrad/raccon-dots.git
    cd raccon-dots
-   git checkout raccon-dots
 
 2. System packages (needs sudo)
    sudo pacman -S --needed hyprland hyprpm hypridle hyprlock xdg-desktop-portal-hyprland \

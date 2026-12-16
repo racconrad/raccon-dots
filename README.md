@@ -15,7 +15,7 @@
 ⠀⠀⠀⠀⠀⠀⠙⢄⣾⡿⠃⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
 ```
 
-Your personal desktop, packed for the next machine. Version **0.4.0**, defined in [`.rdot`](.rdot).
+Your personal desktop, packed for the next machine. Version **1.0.0**, defined in [`.rdot`](.rdot).
 
 ## Gallery
 
@@ -42,10 +42,10 @@ The desktop uses the **Collage** style: sharp Vocaloid/UTAU-inspired paper-cutou
 
 ## Install
 
-Needs Linux, Python 3.11+ and Hyprland. Automatic package installation needs Arch or CachyOS.
+Needs Linux, Python 3.11+, Hyprland and, for Raccon Menu, Rust. Automatic package installation needs Arch or CachyOS.
 
 ```sh
-git clone https://github.com/racconrad/dotfiles.git ~/projects/raccon-dots
+git clone https://github.com/racconrad/raccon-dots.git ~/projects/raccon-dots
 cd ~/projects/raccon-dots
 ./install.sh                                          # interactive installer
 ./install.sh --profile profiles/hyprland-desktop.json # full desktop

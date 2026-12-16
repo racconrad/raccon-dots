@@ -1,7 +1,6 @@
 {
   "schema": 1,
   "name": "raccon-dots",
-  "version": "0.4.0",
   "requested": [
     "hyprland",
     "quickshell",
