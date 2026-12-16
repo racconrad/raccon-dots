@@ -25,6 +25,7 @@ Item {
     height: Theme.barVertical ? wsRow.height - y + 4 : 34
     radius: 17
     color: Theme.surface_container_highest
+    visible: root.count > 0
   }
 
   Grid {
@@ -55,8 +56,9 @@ Item {
       delegate: Item {
         id: wsItem
         required property int index
-        readonly property int wsId: index + 1 + Math.max(0, Math.min(root.currentWs, 9) - root.count)
+        readonly property int wsId: index + 1 + Math.max(0, root.currentWs - root.count)
         readonly property bool active: root.currentWs === wsId
+        readonly property string tag: Prefs.workspaceTags[wsId - 1] ?? String(wsId)
         readonly property bool hasWindows: {
           const wsList = (Hyprland.workspaces && Hyprland.workspaces.values) ? Hyprland.workspaces.values : [];
           const ws = wsList.find(w => w && w.id === wsId);
@@ -64,7 +66,7 @@ Item {
         }
         readonly property var colors: active ? Theme.tone("primary") : Theme.tone("paper")
 
-        width: Theme.barVertical || active ? 34 : 28
+        width: Theme.barVertical ? 34 : Math.max(active ? 34 : 28, label.implicitWidth + 14)
         height: !Theme.barVertical || active ? 34 : 28
 
         onActiveChanged: {
@@ -107,8 +109,12 @@ Item {
           Behavior on width { enabled: Theme.animations; NumberAnimation { duration: Theme.motionFast } }
 
           Text {
+            id: label
             anchors.centerIn: parent
-            text: String(wsId)
+            width: Theme.barVertical ? 30 : implicitWidth
+            horizontalAlignment: Text.AlignHCenter
+            elide: Text.ElideRight
+            text: wsItem.tag
             font.family: Theme.fontDisplay
             font.pixelSize: active ? 15 : 12
             font.bold: true

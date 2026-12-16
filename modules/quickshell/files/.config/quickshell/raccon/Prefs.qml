@@ -32,6 +32,10 @@ Singleton {
   readonly property int barWorkspaces: number("bar_workspaces", 0, 0, 10)
   readonly property bool barApps: Theme.settings.bar_apps !== false
   readonly property string barStyle: ["island", "off"].includes(Theme.settings.bar_style) ? Theme.settings.bar_style : "classic"
+  // Own labels for workspaces 1, 2, 3...; missing ones keep their number.
+  readonly property var workspaceTags: String(Theme.settings.workspace_tags ?? "").split(/\s+/).filter(tag => tag).map(tag => tag.slice(0, 8))
+  readonly property string clockFormat: String(Theme.settings.clock_format ?? "")
+  readonly property string dateFormat: String(Theme.settings.date_format || "ddd d MMM")
   readonly property bool lockPower: Theme.settings.lock_power !== false
   // Parts of a bar piece are shown unless switched off.
   function option(key) { return Theme.settings[key] !== false; }

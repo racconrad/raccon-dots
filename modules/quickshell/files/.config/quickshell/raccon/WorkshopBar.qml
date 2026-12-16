@@ -34,23 +34,8 @@ Column {
         WorkshopSlider { width: parent.width; label: "Backdrop opacity"; from: 30; to: 100; step: 5; suffix: "%"; value: Math.round(Prefs.barOpacity * 100); onMoved: v => Theme.setting("bar_opacity", v) }
       }
 
-      WorkshopCard {
-        width: parent.width; title: "WORKSPACES"; tone: "secondary"
-        WorkshopChoice {
-          width: parent.width; label: "How many to list"
-          options: [0, 3, 5, 7, 9].map(n => ({ value: n, text: n ? String(n) : "Auto" }))
-          value: Prefs.barWorkspaces
-          onPicked: n => Theme.setting("bar_workspaces", n)
-        }
-        WorkshopSwitch { width: parent.width; label: "Open windows in the middle"; checked: Prefs.barApps; onToggled: on => Theme.setting("bar_apps", on) }
-      }
-
-      WorkshopCard {
-        width: parent.width; title: "CLOCK"; tone: "tertiary"
-        WorkshopSwitch { width: parent.width; label: "12-hour time"; checked: Prefs.clock12h; onToggled: on => Theme.setting("clock_12h", on) }
-        WorkshopSwitch { width: parent.width; label: "Seconds"; checked: Prefs.clockSeconds; onToggled: on => Theme.setting("clock_seconds", on) }
-        WorkshopSwitch { width: parent.width; label: "Date sticker"; checked: Prefs.clockDate; onToggled: on => Theme.setting("clock_date", on) }
-      }
+      WorkshopWorkspaces { width: parent.width }
+      WorkshopClock { width: parent.width }
     }
 
     Column {
@@ -59,6 +44,7 @@ Column {
 
     WorkshopCard {
       width: parent.width; title: "PIECES"
+      WorkshopSwitch { width: parent.width; label: "Show this area"; checked: Prefs.option("bar_status"); onToggled: on => Theme.setting("bar_status", on) }
       WorkshopPieces { width: parent.width }
       Row {
         spacing: 10

@@ -188,4 +188,6 @@ IslandContent 1.0 IslandContent.qml
 LockPower 1.0 LockPower.qml
 WorkshopWidgets 1.0 WorkshopWidgets.qml
 WorkshopSystem 1.0 WorkshopSystem.qml
+WorkshopWorkspaces 1.0 WorkshopWorkspaces.qml
+WorkshopClock 1.0 WorkshopClock.qml
 WorkshopDiagnostics 1.0 WorkshopDiagnostics.qml

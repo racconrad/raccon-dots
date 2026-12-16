@@ -70,9 +70,9 @@ Item {
   }
 
   Layer { x: Theme.shadowOffset; y: root.leftY + root.shadowY; path: root.leftOutline; fillColor: Theme.shadowColor }
-  Layer { x: Theme.shadowOffset; y: root.rightY + root.shadowY; path: root.rightOutline; fillColor: Theme.shadowColor }
+  Layer { x: Theme.shadowOffset; visible: root.rightWidth > 0; y: root.rightY + root.shadowY; path: root.rightOutline; fillColor: Theme.shadowColor }
   Layer { y: root.leftY; path: root.leftOutline; fillColor: root.fill }
-  Layer { y: root.rightY; path: root.rightOutline; fillColor: root.fill }
+  Layer { visible: root.rightWidth > 0; y: root.rightY; path: root.rightOutline; fillColor: root.fill }
   Layer { y: root.leftY; path: root.leftRidge; lineColor: root.ridge; lineWidth: 6 }
-  Layer { y: root.rightY; path: root.rightRidge; lineColor: root.ridge; lineWidth: 6 }
+  Layer { visible: root.rightWidth > 0; y: root.rightY; path: root.rightRidge; lineColor: root.ridge; lineWidth: 6 }
 }

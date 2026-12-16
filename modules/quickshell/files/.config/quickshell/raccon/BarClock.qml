@@ -20,20 +20,21 @@ Grid {
   function updateTime() {
     const d = ticker.date;
     const seconds = Prefs.clockSeconds ? ":ss" : "";
-    const text = Qt.formatTime(d, Prefs.clock12h ? "h:mm" + seconds + " AP" : "hh:mm" + seconds);
+    const custom = Prefs.clockFormat;
+    const text = Qt.formatDateTime(d, custom || (Prefs.clock12h ? "h:mm" + seconds + " AP" : "hh:mm" + seconds));
     // A side bar has no room for AM or PM beside the digits.
-    root.timeString = Theme.barVertical ? text.split(" ")[0] : text;
-    root.dateString = Qt.formatDate(d, "ddd d MMM");
+    root.timeString = Theme.barVertical && !custom ? text.split(" ")[0] : text;
+    root.dateString = Qt.formatDate(d, Prefs.dateFormat);
     root.longDate = Qt.formatDate(d, "dddd, d MMMM yyyy");
   }
 
   SystemClock {
     id: ticker
-    precision: Prefs.clockSeconds ? SystemClock.Seconds : SystemClock.Minutes
+    precision: (Prefs.clockFormat ? Prefs.clockFormat.includes("s") : Prefs.clockSeconds) ? SystemClock.Seconds : SystemClock.Minutes
     onDateChanged: root.updateTime()
   }
   // The time format depends on settings that can change between ticks.
-  readonly property string format: [Prefs.clock12h, Prefs.clockSeconds, Theme.barVertical].join()
+  readonly property string format: [Prefs.clock12h, Prefs.clockSeconds, Prefs.clockFormat, Prefs.dateFormat, Theme.barVertical].join()
   onFormatChanged: updateTime()
   Component.onCompleted: updateTime()
 

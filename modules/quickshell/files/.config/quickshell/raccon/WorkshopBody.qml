@@ -70,7 +70,15 @@ Item {
         id: page
         width: scroll.width
         sourceComponent: [looks, bar, windows, style, colors, apps, daily, widgets, system, more][root.section]
-        onLoaded: scroll.contentY = 0
+        onLoaded: {
+          scroll.contentY = 0;
+          if (Theme.animations) enter.restart();
+        }
+      }
+      ParallelAnimation {
+        id: enter
+        NumberAnimation { target: page; property: "opacity"; from: 0; to: 1; duration: 220; easing.type: Easing.OutQuad }
+        NumberAnimation { target: page; property: "x"; from: 32; to: 0; duration: 340; easing.type: Easing.OutCubic }
       }
     }
   }

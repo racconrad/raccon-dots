@@ -22,8 +22,10 @@ PanelWindow {
 
   FocusScope {
     anchors.centerIn: parent
-    width: Math.min(body.implicitWidth, root.width - 40)
-    height: Math.min(body.implicitHeight, root.height - 40)
+    width: body.implicitWidth
+    height: body.implicitHeight
+    // A share of the screen, so it reads the same on a laptop and on a 4K monitor.
+    scale: Math.min(2, root.width * 0.82 / width, root.height * 0.88 / height)
     focus: true
     Keys.onEscapePressed: root.closeRequested()
 

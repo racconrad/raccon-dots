@@ -19,7 +19,7 @@ Grid {
     net: netPiece, status: statusPiece, canvas: canvasPiece, awake: awakePiece, night: nightPiece, touch: touchPiece, notify: notifyPiece, clock: clockPiece
   })
   // Meters drop out on small screens. Hiding is decided here, never by a piece's own visible flag: a flag that flips while the piece waits in the pool left it blank once placed.
-  readonly property var wanted: BarPieces.visibleOrder.filter(id => !(narrow && (id === "music" || id === "tray")) && !(compact && (id === "net" || id === "night" || id === "awake")))
+  readonly property var wanted: !Prefs.option("bar_status") ? [] : BarPieces.visibleOrder.filter(id => !(narrow && (id === "music" || id === "tray")) && !(compact && (id === "net" || id === "night" || id === "awake")))
 
   // A Grid places its children in child order, so rearranging means handing them over again.
   function arrange() {

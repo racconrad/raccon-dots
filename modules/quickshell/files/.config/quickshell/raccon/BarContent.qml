@@ -34,14 +34,15 @@ Item {
     flipped: root.edge === "top" || root.edge === "right"
     leftWing: root.startRun + 28
     appsWidth: root.appsRun > 0 ? root.appsRun + 20 : 0
-    rightWidth: root.endRun + 28
+    rightWidth: Prefs.option("bar_status") ? root.endRun + 28 : 0
   }
 
   BarWorkspaces {
     id: start
     iconFont: root.iconFont
     // A side bar is much shorter than a bottom one, so it lists fewer workspaces sooner.
-    count: Prefs.barWorkspaces || 5
+    count: Prefs.option("bar_spaces") ? (Prefs.barWorkspaces || 5) : 0
+    visible: Prefs.option("bar_spaces") || Prefs.option("bar_launcher")
     width: implicitWidth; height: implicitHeight
     x: root.vertical ? root.mainCentre - width / 2 : 14
     y: root.vertical ? 14 : root.mainCentre - height / 2

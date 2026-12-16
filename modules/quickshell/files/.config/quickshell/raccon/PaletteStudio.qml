@@ -11,6 +11,8 @@ Item {
   property string problem: ""
   property var queue: []
   readonly property bool busy: worker.running
+  readonly property bool live: Theme.settings.colors_live !== false
+  property string sentDraft: ""
   readonly property bool changed: Object.keys(draft).length > 0
 
   function value(key, fallback) {
@@ -25,8 +27,8 @@ Item {
   function discard() { draft = ({}); request("show", {}); }
 
   function request(action, argument) {
-    // Only the newest preview matters; saving actions are never dropped.
-    const kept = action === "show" ? queue.filter(item => item.action !== "show") : queue;
+    // Only the newest preview or recipe matters; other saving actions are never dropped.
+    const kept = action === "show" || action === "recipe" ? queue.filter(item => item.action !== action) : queue;
     queue = kept.concat([{ action: action, argument: argument }]);
     advance();
   }
@@ -35,11 +37,12 @@ Item {
     const next = queue[0];
     queue = queue.slice(1);
     worker.action = next.action;
+    sentDraft = JSON.stringify(draft);
     worker.command = ["sh", "-c", 'exec "$HOME/.local/bin/desktop-style" colors "$@"', "sh", next.action, JSON.stringify(next.argument)];
     worker.running = true;
   }
 
-  Timer { id: debounce; interval: 300; onTriggered: root.request("show", root.draft) }
+  Timer { id: debounce; interval: root.live ? 600 : 300; onTriggered: root.request(root.live ? "recipe" : "show", root.draft) }
 
   Process {
     id: worker
@@ -51,7 +54,8 @@ Item {
         try {
           root.info = JSON.parse(out.text.trim().split("\n").pop());
           root.problem = "";
-          if (action !== "show") root.draft = ({});
+          // A change made while this ran is still waiting to be sent.
+          if (action !== "show" && JSON.stringify(root.draft) === root.sentDraft) root.draft = ({});
         } catch (_) { root.problem = "The style engine answered with something unreadable."; }
       } else root.problem = code === 127 ? "Install the desktop-styles module to use the colour studio." : err.text.trim().split("\n").pop();
       Qt.callLater(root.advance);

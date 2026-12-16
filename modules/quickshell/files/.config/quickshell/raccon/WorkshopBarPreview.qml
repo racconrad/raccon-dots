@@ -37,9 +37,9 @@ Item {
       anchors.centerIn: parent
       spacing: 8
       // A Grid wraps at four columns unless told otherwise.
-      columns: root.vertical ? 1 : BarPieces.visibleOrder.length
+      columns: root.vertical ? 1 : 32
       Repeater {
-        model: BarPieces.visibleOrder
+        model: Prefs.option("bar_status") ? BarPieces.visibleOrder : []
         Text {
           required property string modelData
           text: BarPieces.glyph(modelData)

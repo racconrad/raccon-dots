@@ -33,7 +33,8 @@ Item {
 
     BarWorkspaces {
       iconFont: root.iconFont
-      count: Prefs.barWorkspaces || 5
+      count: Prefs.option("bar_spaces") ? (Prefs.barWorkspaces || 5) : 0
+      visible: Prefs.option("bar_spaces") || Prefs.option("bar_launcher")
       width: implicitWidth; height: implicitHeight
     }
     BarTaskbar {

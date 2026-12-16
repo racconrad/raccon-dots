@@ -118,10 +118,11 @@ Row {
           }
         }
       }
+      WorkshopSwitch { width: parent.width; label: "Apply as you change"; checked: studio.live; onToggled: on => Theme.setting("colors_live", on) }
       Flow {
         width: parent.width; spacing: 8
-        CutButton { text: "Apply"; tone: "primary"; enabled: studio.changed && !studio.busy; onClicked: studio.request("recipe", studio.draft) }
-        CutButton { text: "Discard"; enabled: studio.changed; onClicked: studio.discard() }
+        CutButton { visible: !studio.live; text: "Apply"; tone: "primary"; enabled: studio.changed && !studio.busy; onClicked: studio.request("recipe", studio.draft) }
+        CutButton { visible: !studio.live; text: "Discard"; enabled: studio.changed; onClicked: studio.discard() }
         CutButton { text: "Defaults"; tone: "tertiary"; enabled: !studio.busy; onClicked: studio.request("recipe", { mode: "wallpaper", lead: 0, intensity: 100, tint: 100, contrast: 0, scheme: "scheme-tonal-spot" }) }
       }
       Text {
