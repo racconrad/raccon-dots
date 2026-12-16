@@ -12,6 +12,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("hypridle")
 
     hl.exec_cmd("~/.local/bin/hypr-canvas daemon")
+    hl.exec_cmd("~/.local/bin/raccon-workspace-profile watch")
     hl.exec_cmd("~/.local/bin/raccon-rotate auto")
 
     hl.exec_cmd("qs -c raccon --no-duplicate")

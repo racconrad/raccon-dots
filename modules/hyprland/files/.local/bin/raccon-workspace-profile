@@ -1,0 +1,175 @@
+#!/usr/bin/env python3
+"""Store workspace overrides and apply them through the desktop's existing tools."""
+import argparse
+from contextlib import contextmanager
+import fcntl
+import json
+import os
+from pathlib import Path
+import select
+import socket
+import subprocess
+import sys
+import time
+
+HOME = Path.home()
+CONFIG = Path(os.environ.get('XDG_CONFIG_HOME', HOME / '.config')) / 'raccon/workspace-profiles.json'
+CACHE = Path(os.environ.get('XDG_CACHE_HOME', HOME / '.cache')) / 'current-wallpaper'
+BIN = HOME / '.local/bin'
+
+
+def load():
+    try:
+        data = json.loads(CONFIG.read_text())
+    except FileNotFoundError:
+        return {}
+    if not isinstance(data, dict):
+        raise ValueError('Profile data must be an object')
+    for key, profile in data.items():
+        if key == '_global':
+            if not isinstance(profile, str):
+                raise ValueError('Global wallpaper must be a path')
+        elif (not key.lstrip('-').isdigit() or not isinstance(profile, dict)
+              or not isinstance(profile.get('wallpaper', ''), str)
+              or (profile.get('canvas') is not None and type(profile['canvas']) is not bool)):
+            raise ValueError(f'Invalid workspace profile: {key}')
+    return data
+
+
+@contextmanager
+def store():
+    CONFIG.parent.mkdir(parents=True, exist_ok=True)
+    with CONFIG.with_suffix('.lock').open('a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        data = load()
+        yield data
+        temporary = CONFIG.with_suffix('.tmp')
+        temporary.write_text(json.dumps(data, indent=2) + '\n')
+        temporary.replace(CONFIG)
+
+
+def current_wallpaper():
+    try:
+        return CACHE.read_text().strip()
+    except FileNotFoundError:
+        return ''
+
+
+def workspace():
+    result = subprocess.run(['hyprctl', 'activeworkspace', '-j'],
+                            check=True, capture_output=True, text=True)
+    return str(json.loads(result.stdout)['id'])
+
+
+class Overrides:
+    def __init__(self):
+        self.wallpaper_active = None
+        self.canvas_original = {}
+
+    def apply(self, ws, runtime):
+        with store() as data:
+            profile = data.get(ws, {})
+            current = current_wallpaper()
+            wanted = profile.get('wallpaper', '')
+            known = [p.get('wallpaper') for k, p in data.items() if k != '_global']
+            if self.wallpaper_active is None:
+                self.wallpaper_active = bool(current and current in known and data.get('_global'))
+            if wanted and not self.wallpaper_active:
+                if current and (current not in known or not data.get('_global')):
+                    data['_global'] = current
+            target = wanted or (data.get('_global', '') if self.wallpaper_active else '')
+        if target and target != current:
+            subprocess.run([str(BIN / 'wallpaper-set'), target], check=True)
+        self.wallpaper_active = bool(wanted)
+        if workspace() != ws:
+            return
+        state = runtime / 'raccon-canvas-off'
+        off = state.read_text().split() if state.exists() else []
+        actual = ws not in off
+        desired = profile.get('canvas')
+        if desired is not None:
+            self.canvas_original.setdefault(ws, actual)
+        elif ws in self.canvas_original:
+            desired = self.canvas_original.pop(ws)
+        if desired is not None and desired != actual:
+            subprocess.run([str(BIN / 'raccon-canvas'), 'toggle'], check=True)
+
+
+def watch():
+    runtime = Path(os.environ['XDG_RUNTIME_DIR'])
+    address = runtime / 'hypr' / os.environ['HYPRLAND_INSTANCE_SIGNATURE'] / '.socket2.sock'
+    overrides = Overrides()
+    with (runtime / 'raccon-workspace-profile.lock').open('a') as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise ValueError('Workspace profile watcher is already running') from None
+        while True:
+            try:
+                with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as stream:
+                    stream.connect(str(address))
+                    pending = b''
+                    dirty = True
+                    previous = None
+                    while True:
+                        snapshot = CONFIG.read_bytes() if CONFIG.exists() else b''
+                        if dirty or snapshot != previous:
+                            try:
+                                overrides.apply(workspace(), runtime)
+                                previous = snapshot
+                                dirty = False
+                            except (OSError, ValueError, subprocess.SubprocessError) as error:
+                                print(f'Workspace profile: {error}', file=sys.stderr)
+                        ready, _, _ = select.select([stream], [], [], 1)
+                        if ready:
+                            chunk = stream.recv(65536)
+                            if not chunk:
+                                break
+                            pending += chunk
+                            lines = pending.split(b'\n')
+                            pending = lines.pop()
+                            dirty = dirty or any(line.startswith(b'workspacev2>>') for line in lines)
+            except OSError as error:
+                print(f'Workspace profile socket: {error}', file=sys.stderr)
+            time.sleep(1)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest='command', required=True)
+    setter = commands.add_parser('set')
+    setter.add_argument('workspace', type=int)
+    setter.add_argument('--wallpaper')
+    setter.add_argument('--canvas', choices=['on', 'off', 'inherit'])
+    commands.add_parser('clear').add_argument('workspace', type=int)
+    commands.add_parser('list')
+    commands.add_parser('watch')
+    args = parser.parse_args()
+    try:
+        if args.command == 'watch':
+            watch()
+        elif args.command == 'list':
+            print(json.dumps(load(), sort_keys=True))
+        else:
+            if args.command == 'set' and args.wallpaper:
+                args.wallpaper = str(Path(args.wallpaper).expanduser().resolve())
+                if not Path(args.wallpaper).is_file():
+                    parser.error('Wallpaper must be an existing file')
+            with store() as data:
+                ws = str(args.workspace)
+                if args.command == 'clear':
+                    data.pop(ws, None)
+                else:
+                    profile = data.setdefault(ws, {'wallpaper': '', 'canvas': None})
+                    if args.wallpaper is not None:
+                        profile['wallpaper'] = args.wallpaper
+                    if args.canvas is not None:
+                        profile['canvas'] = {'on': True, 'off': False, 'inherit': None}[args.canvas]
+    except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
+        parser.exit(1, f'Workspace profile: {error}\n')
+    except KeyboardInterrupt:
+        pass
+
+
+if __name__ == '__main__':
+    main()
