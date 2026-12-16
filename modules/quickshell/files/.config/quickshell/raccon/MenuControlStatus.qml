@@ -68,7 +68,7 @@ Rectangle {
       textFormat: Text.PlainText
       wrapMode: Text.Wrap
       color: root.colors.fg
-      font { family: Theme.fontTag; pixelSize: 12; weight: Font.Bold }
+      font { family: Theme.fontTag; pixelSize: 13; weight: Font.Bold }
     }
 
     CutButton {

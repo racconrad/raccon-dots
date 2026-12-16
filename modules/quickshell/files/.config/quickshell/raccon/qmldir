@@ -74,6 +74,9 @@ BarNotify 1.0 BarNotify.qml
 singleton BarPieces 1.0 BarPieces.qml
 BarPrivacy 1.0 BarPrivacy.qml
 BarHardware 1.0 BarHardware.qml
+BarCanvas 1.0 BarCanvas.qml
+BarAwake 1.0 BarAwake.qml
+singleton SysStats 1.0 SysStats.qml
 BarMusic 1.0 BarMusic.qml
 BarStat 1.0 BarStat.qml
 BarStatus 1.0 BarStatus.qml
@@ -104,7 +107,6 @@ WallColumn 1.0 WallColumn.qml
 Wall 1.0 Wall.qml
 WallFilter 1.0 WallFilter.qml
 WallStore 1.0 WallStore.qml
-BarBody 1.0 BarBody.qml
 SessionTile 1.0 SessionTile.qml
 CanvasDots 1.0 CanvasDots.qml
 CanvasMap 1.0 CanvasMap.qml
@@ -127,9 +129,15 @@ AsciiWallpaper 1.0 AsciiWallpaper.qml
 Extras 1.0 Extras.qml
 MenuAudioApps 1.0 MenuAudioApps.qml
 ConfigRow 1.0 ConfigRow.qml
+ConfigSwitch 1.0 ConfigSwitch.qml
+BarTip 1.0 BarTip.qml
+ConfigPill 1.0 ConfigPill.qml
+ConfigChoice 1.0 ConfigChoice.qml
+ConfigEdgePicker 1.0 ConfigEdgePicker.qml
 MenuConfigToggles 1.0 MenuConfigToggles.qml
 Workshop 1.0 Workshop.qml
 WorkshopBar 1.0 WorkshopBar.qml
+WorkshopBarPreview 1.0 WorkshopBarPreview.qml
 WorkshopPieces 1.0 WorkshopPieces.qml
 WorkshopApps 1.0 WorkshopApps.qml
 WorkshopBody 1.0 WorkshopBody.qml
@@ -154,3 +162,24 @@ WorkshopColors 1.0 WorkshopColors.qml
 WorkshopField 1.0 WorkshopField.qml
 WorkshopPalettes 1.0 WorkshopPalettes.qml
 WorkshopPicker 1.0 WorkshopPicker.qml
+SceneAurora 1.0 SceneAurora.qml
+SceneStars 1.0 SceneStars.qml
+SceneRain 1.0 SceneRain.qml
+SceneHost 1.0 SceneHost.qml
+LiveBackground 1.0 LiveBackground.qml
+WallScenes 1.0 WallScenes.qml
+singleton CanvasState 1.0 CanvasState.qml
+ConfigBar 1.0 ConfigBar.qml
+ConfigDesktop 1.0 ConfigDesktop.qml
+ConfigLock 1.0 ConfigLock.qml
+ConfigAlerts 1.0 ConfigAlerts.qml
+ConfigUser 1.0 ConfigUser.qml
+ConfigLinks 1.0 ConfigLinks.qml
+ConfigHeading 1.0 ConfigHeading.qml
+ConfigWorkspaceProfile 1.0 ConfigWorkspaceProfile.qml
+BarBody 1.0 BarBody.qml
+OsdDial 1.0 OsdDial.qml
+SysSpark 1.0 SysSpark.qml
+SysRing 1.0 SysRing.qml
+SysMenu 1.0 SysMenu.qml
+SysMenuBody 1.0 SysMenuBody.qml

@@ -13,6 +13,8 @@ PanelWindow {
   property int appliedIndex: -1
   property bool closing: false
   property bool fadeAll: false
+  // The LIVE tab shows background kinds instead of posters; the store keeps its last real section.
+  property bool liveTab: false
   property real scrollY: 0
   signal closeRequested
 
@@ -29,10 +31,20 @@ PanelWindow {
 
   // Videos have no still of their own, so their cached thumbnail stands in for them.
   function stillOf(t) { return t ? "file://" + (t.video ? (t.has_thumb ? t.thumb : "") : t.source) : ""; }
-  function setSection(sec) { revealed = 0; scrollY = 0; store.setSection(sec); }
+  function setSection(sec) {
+    liveTab = sec === "live";
+    if (liveTab) return;
+    revealed = 0; scrollY = 0; store.setSection(sec);
+  }
+  // A picked image or video replaces a scene; the ASCII overlay sits above any wallpaper and stays.
+  function chooseScene(scene) {
+    Theme.setting("live_background", scene);
+    closeRequested();
+  }
   function pick(tile) {
     if (closing) return;
     appliedIndex = tile.index; closing = true;
+    if (Theme.liveScene !== "ascii") Theme.setting("live_background", "");
     Quickshell.execDetached([menuBin, "walls", "set", store.section, String(tile.index)]);
     fadeTimer.start(); closeTimer.start();
   }
@@ -91,9 +103,17 @@ PanelWindow {
   MouseArea { anchors.fill: parent; onClicked: root.closeRequested() }
 
   // Full-bleed: posters run off every screen edge instead of stopping at a margin.
+  WallScenes {
+    anchors.fill: parent
+    visible: root.liveTab
+    still: root.stillOf(root.currentTile)
+    onChosen: scene => root.chooseScene(scene)
+  }
+
   Item {
     id: wall
     anchors.fill: parent
+    visible: !root.liveTab
     Repeater {
       model: root.columnCount
       WallColumn {
@@ -126,7 +146,7 @@ PanelWindow {
 
   WallFilter {
     anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 12 }
-    section: root.store.section
+    section: root.liveTab ? "live" : root.store.section
     hidden: root.closing
     onSectionRequested: sec => root.setSection(sec)
   }

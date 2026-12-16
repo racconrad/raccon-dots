@@ -35,10 +35,11 @@ Paper {
   implicitHeight: height
   fill: paperColors.bg
   ink: Theme.ink
-  shadowColor: Theme.shadowColor
+  shadowColor: "transparent"
   border: Theme.border
   shadowOffset: 4
   radius: Math.min(width, height) / 2
+  tip: "On-screen keyboard and rotation\nHold the rotate button to lock auto-rotation"
   bare: true
   tilt: 0
 

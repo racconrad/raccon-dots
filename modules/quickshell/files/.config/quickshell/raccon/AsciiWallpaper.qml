@@ -8,21 +8,12 @@ import "AsciiFrame.js" as Ascii
 Scope {
   id: root
 
-  property string powerMode: "complete"
   property var levels: []
   property int tick: 0
-  readonly property bool enabled: Theme.settings.ascii_wallpaper === true
-  // Working and power-saving modes promise no continuous effects.
-  readonly property bool running: enabled && powerMode !== "working" && powerMode !== "performance"
+  readonly property bool enabled: Theme.liveScene === "ascii"
+  readonly property bool running: enabled && Prefs.ambient
   readonly property string folder: Quickshell.env("HOME") + "/.config/quickshell/raccon/"
 
-  FileView {
-    path: Quickshell.env("HOME") + "/.local/state/desktop-power/status.json"
-    watchChanges: true
-    printErrors: false
-    onFileChanged: reload()
-    onLoaded: { try { root.powerMode = JSON.parse(text()).mode ?? "complete"; } catch (e) {} }
-  }
   FileView { id: art; path: root.folder + "raccoon.txt" }
 
   Process {
@@ -31,7 +22,7 @@ Scope {
     stdout: SplitParser { onRead: line => root.levels = line.split(";").filter(v => v !== "").map(v => v / 100) }
     onRunningChanged: if (!running) root.levels = []
   }
-  Timer { interval: root.powerMode === "balanced" ? 160 : 90; running: root.running; repeat: true; onTriggered: root.tick++ }
+  Timer { interval: Prefs.powerMode === "balanced" ? 160 : 90; running: root.running; repeat: true; onTriggered: root.tick++ }
 
   Variants {
     model: root.running ? Quickshell.screens : []

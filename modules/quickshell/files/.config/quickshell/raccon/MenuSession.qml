@@ -80,7 +80,7 @@ Item {
       text: root.armedChoice ? root.armedChoice.text + "? Tap again to confirm · Esc cancels" : ""
       color: Theme.error
       elide: Text.ElideRight
-      font { family: Theme.fontTag; pixelSize: 12; weight: Font.Bold }
+      font { family: Theme.fontTag; pixelSize: 13; weight: Font.Bold }
     }
   }
 }

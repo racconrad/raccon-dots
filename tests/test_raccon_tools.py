@@ -39,6 +39,8 @@ class RacconToolTests(unittest.TestCase):
         self.fake('brightnessctl', 'case "$*" in *-m) echo "intel_backlight,backlight,48,40%,120";; esac')
         self.fake('qs')
         self.assertEqual(self.run_tool('raccon-osd', 'brightness', 'down').returncode, 0)
+        # brightnessctl reads a separate "2" as the operation and changes nothing.
+        self.assertIn('brightnessctl -c backlight -n2 set 5%-', self.calls())
         self.assertEqual(self.calls()[-1], 'qs -c raccon ipc call extras osd brightness 40 false')
         self.assertEqual(self.run_tool('raccon-osd', 'volume', 'explode').returncode, 2)
 

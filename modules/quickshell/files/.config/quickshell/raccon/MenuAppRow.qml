@@ -24,14 +24,9 @@ Item {
 
     Rectangle {
       antialiasing: true
-      Layout.fillWidth: true; Layout.minimumHeight: 46
-      color: Theme.tone("paper").bg
-      border.width: Theme.border; border.color: Theme.ink; radius: Theme.radius
-
-      AccentBar {
-        anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
-        barWidth: 4; color: [Theme.primary, Theme.secondary, Theme.tertiary][row.index % 3]
-      }
+      Layout.fillWidth: true; Layout.minimumHeight: 48
+      color: Theme.surface_container_highest
+      radius: 14
 
       MenuButton {
         id: launch
@@ -42,6 +37,8 @@ Item {
         glyph: row.modelData.category === "Setting" ? "󰒓" : row.modelData.category === "Action" ? "󰓥" : "󰀻"
         text: row.modelData.name; detail: row.modelData.category ?? ""; hint: row.modelData.name
         result: true
+        cornerRadius: 14
+        font { family: Theme.fontDisplay; pixelSize: 15; weight: Font.DemiBold }
         selected: row.listView && (row.index === row.listView.currentIndex || row.index === 0)
         onClicked: row.activated(row.modelData)
         onActiveFocusChanged: if (activeFocus && row.listView) row.listView.positionViewAtIndex(row.index, ListView.Contain)

@@ -15,6 +15,7 @@ Singleton {
   property color secondary_container: "#4f4255"
   property color on_secondary_container: "#efdcf5"
   property color tertiary: "#f4b7b8"
+  property color on_tertiary: "#4b2527"
   property color tertiary_container: "#663b3c"
   property color on_tertiary_container: "#ffd9d9"
   property color error: "#ffb4ab"
@@ -40,6 +41,7 @@ Singleton {
   Behavior on on_secondary_container { ColorAnimation { duration: 700; easing.type: Easing.InOutQuad } }
   Behavior on tertiary { ColorAnimation { duration: 700; easing.type: Easing.InOutQuad } }
   Behavior on tertiary_container { ColorAnimation { duration: 700; easing.type: Easing.InOutQuad } }
+  Behavior on on_tertiary { ColorAnimation { duration: 700; easing.type: Easing.InOutQuad } }
   Behavior on on_tertiary_container { ColorAnimation { duration: 700; easing.type: Easing.InOutQuad } }
   Behavior on error { ColorAnimation { duration: 700; easing.type: Easing.InOutQuad } }
   Behavior on error_container { ColorAnimation { duration: 700; easing.type: Easing.InOutQuad } }
@@ -108,6 +110,8 @@ Singleton {
   property bool avatarShown: true
   property bool musicShown: true
   property bool canvasDots: true
+  // Live background: "" for the plain wallpaper, "ascii" for the text overlay, or the name of a scene.
+  readonly property string liveScene: typeof settings.live_background === "string" ? settings.live_background : (settings.ascii_wallpaper === true ? "ascii" : "")
   property string avatarPath: ""
   readonly property string barPosition: ["top", "left", "right"].includes(settings.bar_position) ? settings.bar_position : "bottom"
   readonly property bool barVertical: barPosition === "left" || barPosition === "right"

@@ -48,7 +48,7 @@ Column {
             radius: Theme.radius
             rotation: cellContainer.isToday ? -3 : 0
             transformOrigin: Item.Center
-            opacity: cellContainer.isOther ? 0.35 : 1.0
+            opacity: cellContainer.isOther ? 0.6 : 1.0
 
             color: cellContainer.isToday ? Theme.tertiary
               : cellContainer.isSelected ? Theme.primary
@@ -64,8 +64,8 @@ Column {
                 : Theme.on_surface
               font {
                 family: Theme.fontTag
-                pixelSize: 12
-                weight: (cellContainer.isSelected || cellContainer.isToday) ? 800 : Font.Normal
+                pixelSize: 14
+                weight: (cellContainer.isSelected || cellContainer.isToday) ? 800 : Font.DemiBold
               }
             }
 

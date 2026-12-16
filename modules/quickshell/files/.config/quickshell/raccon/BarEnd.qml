@@ -10,15 +10,16 @@ Grid {
   property bool narrow: false
 
   columns: Theme.barVertical ? 1 : 32
-  spacing: 3
+  spacing: 2
   horizontalItemAlignment: Grid.AlignHCenter
   verticalItemAlignment: Grid.AlignVCenter
 
   readonly property var pieces: ({
     music: musicPiece, tray: trayPiece, privacy: privacyPiece, hardware: hardwarePiece, system: systemPiece,
-    net: netPiece, status: statusPiece, night: nightPiece, touch: touchPiece, notify: notifyPiece, clock: clockPiece
+    net: netPiece, status: statusPiece, canvas: canvasPiece, awake: awakePiece, night: nightPiece, touch: touchPiece, notify: notifyPiece, clock: clockPiece
   })
-  readonly property var wanted: BarPieces.visibleOrder.filter(id => !(narrow && (id === "music" || id === "tray")))
+  // Meters drop out on small screens. Hiding is decided here, never by a piece's own visible flag: a flag that flips while the piece waits in the pool left it blank once placed.
+  readonly property var wanted: BarPieces.visibleOrder.filter(id => !(narrow && (id === "music" || id === "tray")) && !(compact && (id === "net" || id === "night" || id === "awake")))
 
   // A Grid places its children in child order, so rearranging means handing them over again.
   function arrange() {
@@ -35,11 +36,13 @@ Grid {
     BarMusic { id: musicPiece; iconFont: root.iconFont; cardOpen: root.musicOpen }
     BarTray { id: trayPiece }
     BarPrivacy { id: privacyPiece; iconFont: root.iconFont }
-    BarHardware { id: hardwarePiece; iconFont: root.iconFont; visible: !root.compact }
-    BarSystem { id: systemPiece; iconFont: root.iconFont; batteryOnly: root.narrow }
-    BarNet { id: netPiece; iconFont: root.iconFont; visible: !root.compact }
+    BarHardware { id: hardwarePiece; iconFont: root.iconFont }
+    BarSystem { id: systemPiece; iconFont: root.iconFont }
+    BarCanvas { id: canvasPiece; iconFont: root.iconFont }
+    BarAwake { id: awakePiece }
+    BarNet { id: netPiece; iconFont: root.iconFont }
     BarStatus { id: statusPiece; iconFont: root.iconFont }
-    BarNight { id: nightPiece; iconFont: root.iconFont; visible: !root.compact }
+    BarNight { id: nightPiece; iconFont: root.iconFont }
     BarTouch { id: touchPiece }
     BarNotify { id: notifyPiece; iconFont: root.iconFont }
     BarClock { id: clockPiece; iconFont: root.iconFont; narrow: root.narrow }

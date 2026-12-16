@@ -28,9 +28,10 @@ Grid {
     height: Theme.barVertical ? 42 : 30
     implicitWidth: width
     implicitHeight: height
+    tip: (root.muted ? "Muted" : "Volume " + root.volume + "%") + "\nScroll to change · click to mute\nRight-click for the mixer"
     fill: root.volumeColors.bg
     ink: Theme.ink
-    shadowColor: root.muted ? Theme.error : Theme.shadowColor
+    shadowColor: "transparent"
     border: Theme.border
     shadowOffset: 4
     radius: Math.min(width, height) / 2
@@ -64,13 +65,15 @@ Grid {
   }
 
   Paper {
-    width: 30
+    visible: root.btConnected
+    width: visible ? 28 : 0
     height: 30
     implicitWidth: width
     implicitHeight: height
+    tip: (root.btConnected ? "Connected: " + root.adapter.devices.values.filter(d => d.connected).map(d => d.name).join(", ") : (root.btOn ? "Bluetooth on, nothing connected" : "Bluetooth off")) + "\nClick for devices"
     fill: root.btConnected ? root.primaryColors.bg : root.paperColors.bg
     ink: Theme.ink
-    shadowColor: root.btConnected ? Theme.primary : Theme.shadowColor
+    shadowColor: "transparent"
     border: Theme.border
     shadowOffset: 4
     radius: height / 2
@@ -88,33 +91,6 @@ Grid {
       anchors.fill: parent
       cursorShape: Qt.PointingHandCursor
       onClicked: Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/desktop-panel", "bluetooth"])
-    }
-  }
-
-  Paper {
-    width: 30
-    height: 30
-    implicitWidth: width
-    implicitHeight: height
-    fill: root.paperColors.bg
-    ink: Theme.ink
-    shadowColor: Theme.shadowColor
-    border: Theme.border
-    shadowOffset: 4
-    radius: height / 2
-    bare: true
-    tilt: 0
-    Text {
-      anchors.centerIn: parent
-      text: "\uebea"
-      font.family: root.iconFont
-      font.pixelSize: 15
-      color: root.paperColors.fg
-    }
-    MouseArea {
-      anchors.fill: parent
-      cursorShape: Qt.PointingHandCursor
-      onClicked: Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/desktop-panel", "connections"])
     }
   }
 }

@@ -6,8 +6,8 @@ GridLayout {
   id: root
 
   columns: 4
-  columnSpacing: 6
-  rowSpacing: 6
+  columnSpacing: 8
+  rowSpacing: 8
 
   signal browseRequested()
   signal pageRequested(int page)
@@ -33,8 +33,8 @@ GridLayout {
       Layout.rowSpan: modelData.rows
       Layout.fillWidth: true
       Layout.fillHeight: true
-      Layout.preferredHeight: 54 * modelData.rows + 6 * (modelData.rows - 1)
-      Layout.preferredWidth: 90 * modelData.cols
+      Layout.preferredHeight: 58 * modelData.rows + 8 * (modelData.rows - 1)
+      Layout.preferredWidth: 100 * modelData.cols
 
       readonly property color accent: Theme[modelData.accent]
       readonly property bool hovered: area.containsMouse && !area.pressed
@@ -59,8 +59,8 @@ GridLayout {
         Rectangle {
           id: chip
           antialiasing: true
-          width: tile.big ? 52 : 34; height: width; radius: width / 2
-          anchors { left: parent.left; leftMargin: 10; top: parent.top; topMargin: 8 }
+          width: tile.big ? 54 : 36; height: width; radius: width / 2
+          anchors { left: parent.left; leftMargin: 12; top: parent.top; topMargin: 9 }
           color: tile.filled ? Qt.alpha(tile.tone.fg, 0.2) : tile.tone.bg
           Behavior on color { enabled: Theme.animations; ColorAnimation { duration: Theme.motionBase } }
 
@@ -68,7 +68,7 @@ GridLayout {
             id: glyph
             anchors.centerIn: parent
             text: tile.modelData.glyph; color: tile.tone.fg
-            font.family: Theme.iconFont; font.pixelSize: tile.big ? 30 : 20
+            font.family: Theme.iconFont; font.pixelSize: tile.big ? 30 : 21
 
             // A quick wiggle when the pointer arrives.
             SequentialAnimation on rotation {
@@ -88,7 +88,7 @@ GridLayout {
             bottom: parent.bottom; bottomMargin: tile.big ? 12 : 7
           }
           text: tile.modelData.label; color: tile.ink
-          font.family: Theme.fontDisplay; font.weight: 800; font.pixelSize: tile.big ? 20 : 11
+          font.family: Theme.fontDisplay; font.weight: 800; font.pixelSize: tile.big ? 22 : 13
           font.letterSpacing: 0.6
         }
       }

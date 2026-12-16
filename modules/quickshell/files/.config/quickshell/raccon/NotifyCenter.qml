@@ -40,22 +40,21 @@ Overlay {
         Column {
           id: group
           required property var modelData
-          property bool expanded: false
+          property bool collapsed: false
           width: list.width
           spacing: 8
           RowLayout {
             width: parent.width
-            Sticker { text: group.modelData.app + " (" + group.modelData.items.length + ")"; tone: "secondary" }
-            Item { Layout.fillWidth: true }
             CutButton {
-              visible: group.modelData.items.length > 3
-              text: group.expanded ? "Less" : "More"
-              onClicked: group.expanded = !group.expanded
+              text: (group.collapsed ? "+ " : "- ") + group.modelData.app + " (" + group.modelData.items.length + ")"
+              tone: "secondary"
+              onClicked: group.collapsed = !group.collapsed
             }
+            Item { Layout.fillWidth: true }
             CutButton { text: "Clear"; onClicked: Notify.clear(group.modelData.items) }
           }
           Repeater {
-            model: group.expanded ? group.modelData.items : group.modelData.items.slice(0, 3)
+            model: group.collapsed ? [] : group.modelData.items
             NotifyCard { required property var modelData; n: modelData; width: group.width }
           }
         }

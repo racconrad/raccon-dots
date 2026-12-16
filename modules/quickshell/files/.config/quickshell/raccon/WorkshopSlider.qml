@@ -28,19 +28,18 @@ Item {
   Accessible.name: label
 
   Text { text: root.label; color: Theme.on_surface; font { family: Theme.fontDisplay; pixelSize: 14; weight: 800 } }
-  Text { anchors.right: parent.right; text: root.value + root.suffix; color: Theme.primary; font { family: Theme.fontMono; pixelSize: 12; bold: true } }
+  Text { anchors.right: parent.right; text: root.value + root.suffix; color: Theme.on_surface; font { family: Theme.fontMono; pixelSize: 13; bold: true } }
 
   Rectangle {
-    y: 25; width: parent.width; height: 12; radius: 6; antialiasing: true
+    y: 27; width: parent.width; height: 8; radius: 4; antialiasing: true
     color: Theme.surface_container_highest
-    Rectangle { width: Math.max(height, parent.width * root.ratio); height: parent.height; radius: 6; antialiasing: true; color: Theme.primary_container }
+    Rectangle { width: Math.max(height, parent.width * root.ratio); height: parent.height; radius: 4; antialiasing: true; color: Theme.primary }
   }
   Rectangle {
     x: root.ratio * (root.width - width); y: 20
-    width: 18; height: 22; rotation: 8; antialiasing: true
-    topLeftRadius: 8; bottomRightRadius: 8; topRightRadius: 2; bottomLeftRadius: 2
+    width: 22; height: 22; radius: 11; antialiasing: true
     color: Theme.primary
-    border.width: root.activeFocus ? 3 : 0; border.color: Theme.on_surface
+    border.width: root.activeFocus ? 3 : 2; border.color: root.activeFocus ? Theme.on_surface : Theme.surface
     scale: area.pressed ? 1.2 : 1
     Behavior on scale { NumberAnimation { duration: Theme.motionFast } }
   }

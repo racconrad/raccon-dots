@@ -18,6 +18,9 @@ Singleton {
   readonly property var tracked: host.object?.trackedNotifications.values ?? []
   readonly property int count: tracked.length
   property var popups: []
+  // Repeat counts by notification id, and the last arrival per app+summary+body.
+  property var repeats: ({})
+  property var recent: ({})
   property bool centerOpen: false
   signal arrived
 
@@ -42,7 +45,11 @@ Singleton {
   function clear(items) {
     for (const n of (items ?? [...root.tracked])) n.dismiss();
   }
-  function toggleDnd() { Theme.setting("dnd", Theme.settings.dnd !== true); if (root.dnd) root.popups = []; }
+  function toggleDnd() {
+    Theme.setting("dnd", Theme.settings.dnd !== true);
+    if (root.dnd) root.popups = [];
+    Quickshell.execDetached(["qs", "-c", "raccon", "ipc", "call", "extras", "mode", root.dnd ? "dnd-on" : "dnd-off"]);
+  }
   function toggleCenter() { root.centerOpen = !root.centerOpen; if (root.centerOpen) root.popups = []; }
 
   FileView { id: receipt; path: Quickshell.env("HOME") + "/.rdot"; blockLoading: true; printErrors: false }
@@ -58,6 +65,17 @@ Singleton {
       imageSupported: true
       persistenceSupported: true
       onNotification: n => {
+        // The bar indicator already shows canvas state.
+        if (/canvas/i.test((n.appName || "") + " " + (n.summary || ""))) { n.expire(); return; }
+        const key = [n.appName, n.summary, n.body].join("\u0000");
+        const prev = root.recent[key];
+        if (prev && Date.now() - prev.t < 5000 && root.tracked.includes(prev.n)) {
+          root.repeats = Object.assign({}, root.repeats, { [prev.n.id]: (root.repeats[prev.n.id] ?? 1) + 1 });
+          prev.t = Date.now();
+          n.expire();
+          return;
+        }
+        root.recent[key] = { n, t: Date.now() };
         n.tracked = true;
         n.closed.connect(() => root.popups = root.popups.filter(p => p !== n));
         root.arrived();

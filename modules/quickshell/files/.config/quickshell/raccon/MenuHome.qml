@@ -13,7 +13,7 @@ ColumnLayout {
   signal browseRequested()
   signal pageRequested(int page)
 
-  spacing: 6
+  spacing: 8
 
   function tileAt(index) {
     const loader = tiles.itemAt(index) as TileLoader;
@@ -33,8 +33,8 @@ ColumnLayout {
     Layout.fillWidth: true
     columns: 6
     uniformCellWidths: true
-    columnSpacing: 6
-    rowSpacing: 6
+    columnSpacing: 8
+    rowSpacing: 8
 
     Repeater {
       id: tiles

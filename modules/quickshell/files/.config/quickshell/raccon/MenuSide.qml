@@ -23,7 +23,7 @@ Item {
   signal confirmRequested(string action)
   signal commandRequested(var args)
 
-  readonly property int panelWidth: 340
+  readonly property int panelWidth: 400
   readonly property Item loadedItem: load.item as Item
   readonly property real contentHeight: Math.max(0, loadedItem ? loadedItem.implicitHeight : 0)
   readonly property MenuShortcuts keyboardPage: load.item as MenuShortcuts
@@ -40,7 +40,7 @@ Item {
 
   width: page >= 2 && contentHeight > 0 ? panelWidth : 0
   // Pages report their own height.
-  height: Math.min(520, contentHeight + 38)
+  height: Math.min(600, contentHeight + 38)
   visible: (page >= 2 && contentHeight > 0) || width > 0
   enabled: page >= 2
   clip: true

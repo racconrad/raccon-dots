@@ -100,14 +100,14 @@ Column {
             Layout.fillWidth: true
             text: detail.field[0].toUpperCase()
             color: Theme.on_surface_variant
-            font { family: Theme.fontTag; pixelSize: 12 }
+            font { family: Theme.fontTag; pixelSize: 13 }
           }
           Text {
             Layout.maximumWidth: root.width * 0.65
             text: detail.field[1]
             elide: Text.ElideRight
             color: Theme.on_surface
-            font { family: Theme.fontMono; pixelSize: 12; weight: Font.Bold }
+            font { family: Theme.fontMono; pixelSize: 13; weight: Font.Bold }
           }
         }
       }
@@ -120,7 +120,7 @@ Column {
     text: root.caption
     wrapMode: Text.Wrap
     color: Theme.on_surface_variant
-    font { family: Theme.fontTag; pixelSize: 12 }
+    font { family: Theme.fontTag; pixelSize: 13 }
   }
 
   Column {

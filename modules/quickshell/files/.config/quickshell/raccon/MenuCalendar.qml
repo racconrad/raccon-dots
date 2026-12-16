@@ -58,7 +58,7 @@ Item {
             verticalAlignment: Text.AlignVCenter
             text: modelData
             color: Theme.tertiary
-            font { family: Theme.fontTag; pixelSize: 12; weight: 800 }
+            font { family: Theme.fontTag; pixelSize: 13; weight: 800 }
           }
         }
       }

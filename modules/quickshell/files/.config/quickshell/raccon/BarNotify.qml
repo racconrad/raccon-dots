@@ -14,16 +14,17 @@ Paper {
   readonly property var primaryColors: Theme.tone("primary")
 
   implicitHeight: 30
-  implicitWidth: 30
+  implicitWidth: 28
   height: 30
   width: implicitWidth
 
   fill: dnd ? tertiaryColors.bg : paperColors.bg
   ink: Theme.ink
-  shadowColor: dnd ? tertiaryColors.shadow : Theme.shadowColor
+  shadowColor: "transparent"
   border: Theme.border
   shadowOffset: 4
   radius: height / 2
+  tip: (root.dnd ? "Do not disturb is on" : (root.count > 0 ? root.count + (root.count === 1 ? " notification" : " notifications") : "No notifications")) + "\nClick to open"
   bare: !dnd
   tilt: 0
 

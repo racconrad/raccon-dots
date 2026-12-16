@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 
+// Shared by the menu's Config page and the workshop's Desktop card.
 Column {
   id: root
   spacing: 6
@@ -8,10 +9,9 @@ Column {
   property bool barRow: true
   signal opening
 
-  readonly property bool ascii: Theme.settings.ascii_wallpaper === true
-  readonly property var durations: [1, 3, 5, 8]
-  readonly property var edges: ["bottom", "left", "top", "right"]
+  readonly property bool ascii: Theme.liveScene === "ascii"
 
+  function glyph(codepoint) { return String.fromCodePoint(codepoint); }
   function openScreen(name) {
     root.opening();
     Quickshell.execDetached(["qs", "-c", "raccon", "ipc", "call", "extras", "open", name]);
@@ -20,47 +20,59 @@ Column {
 
   ConfigRow {
     visible: root.barRow
-    width: root.width; label: "Bar position"; icon: "󰘔"
-    state_: Theme.barPosition.charAt(0).toUpperCase() + Theme.barPosition.slice(1) + " edge"
-    onTriggered: Theme.setting("bar_position", root.edges[(root.edges.indexOf(Theme.barPosition) + 1) % root.edges.length])
+    width: root.width; label: "Bar position"; icon: root.glyph(0xf0614); stacked: true; clickable: false
+    ConfigEdgePicker {
+      width: parent.width; height: 96
+      current: Theme.barPosition; gap: Prefs.barGap; level: Prefs.barOpacity
+      onPicked: edge => Theme.setting("bar_position", edge)
+    }
   }
   ConfigRow {
-    width: root.width; label: "Music indicator"; icon: "󰝚"; on: Theme.musicShown
+    width: root.width; label: "Music indicator"; icon: root.glyph(0xf075a); on: Theme.musicShown
     state_: Theme.musicShown ? "Shown in the bar" : "Hidden from the bar"
     onTriggered: Theme.setting("music_shown", !Theme.musicShown)
+    ConfigSwitch { on: Theme.musicShown }
   }
   ConfigRow {
-    width: root.width; label: "Music stage"; icon: "󰓃"
-    state_: "Full-screen visualizer on or off"
+    width: root.width; label: "Music stage"; icon: root.glyph(0xf04c3)
+    state_: "Full-screen visualizer"
     onTriggered: Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/raccon-stage"])
+    Rectangle {
+      width: pill.implicitWidth + 20; height: 26; radius: 13; antialiasing: true
+      color: Theme.secondary_container
+      Text {
+        id: pill
+        anchors.centerIn: parent; text: "Toggle"; color: Theme.on_secondary_container
+        font { family: Theme.fontDisplay; pixelSize: 13; weight: Font.Bold }
+      }
+    }
   }
   ConfigRow {
-    width: root.width; label: "ASCII wallpaper"; icon: "󰸉"; on: root.ascii
+    width: root.width; label: "ASCII wallpaper"; icon: root.glyph(0xf0e09); on: root.ascii
     state_: root.ascii ? "Animated, follows the audio" : "Off"
-    onTriggered: Theme.setting("ascii_wallpaper", !root.ascii)
+    onTriggered: Theme.setting("live_background", root.ascii ? "" : "ascii")
+    ConfigSwitch { on: root.ascii }
   }
   ConfigRow {
-    width: root.width; label: "Canvas dots"; icon: "󰇘"; on: Theme.canvasDots
+    width: root.width; label: "Canvas dots"; icon: root.glyph(0xf01d8); on: Theme.canvasDots
     state_: Theme.canvasDots ? "Dots follow the camera" : "Off"
     onTriggered: Theme.setting("canvas_dots", !Theme.canvasDots)
+    ConfigSwitch { on: Theme.canvasDots }
   }
   ConfigRow {
     visible: !Notify.external
-    width: root.width; label: "Do not disturb"; icon: "󰂛"; on: Notify.dnd
+    width: root.width; label: "Do not disturb"; icon: root.glyph(0xf009b); on: Notify.dnd
     state_: Notify.dnd ? "Only critical popups" : "Popups on"
     onTriggered: Notify.toggleDnd()
+    ConfigSwitch { on: Notify.dnd }
   }
   ConfigRow {
     visible: !Notify.external
-    width: root.width; label: "Popup duration"; icon: "󰔛"
-    state_: Notify.popupSeconds + " s"
-    onTriggered: Theme.setting("popup_seconds", root.durations[(root.durations.indexOf(Notify.popupSeconds) + 1) % root.durations.length])
-  }
-
-  Row {
-    spacing: 8
-    CutButton { text: "About"; tone: "primary"; onClicked: root.openScreen("about") }
-    CutButton { text: "System"; tone: "secondary"; onClicked: root.openScreen("system") }
-    CutButton { text: "Lyrics"; tone: "tertiary"; onClicked: root.openScreen("lyrics") }
+    width: root.width; label: "Popup duration"; icon: root.glyph(0xf051b); clickable: false
+    ConfigChoice {
+      options: [1, 3, 5, 8].map(seconds => ({ label: seconds + " s", value: seconds }))
+      current: Notify.popupSeconds
+      onPicked: value => Theme.setting("popup_seconds", value)
+    }
   }
 }

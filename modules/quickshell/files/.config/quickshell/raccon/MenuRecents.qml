@@ -11,7 +11,7 @@ ColumnLayout {
   signal activated(var app)
   signal commandRequested(var args)
 
-  spacing: 4
+  spacing: 6
 
   RowLayout {
     Layout.fillWidth: true
@@ -20,7 +20,7 @@ ColumnLayout {
     Text {
       text: "RECENT"
       color: Theme.on_surface_variant
-      font { family: Theme.fontDisplay; pixelSize: 12; weight: 800; letterSpacing: 1 }
+      font { family: Theme.fontDisplay; pixelSize: 13; weight: 800; letterSpacing: 1 }
     }
 
     Text {
@@ -30,7 +30,7 @@ ColumnLayout {
       elide: Text.ElideRight
       color: Theme.on_surface_variant
       font.family: Theme.fontDisplay
-      font.pixelSize: 12
+      font.pixelSize: 13
     }
 
     Item { Layout.fillWidth: true; visible: root.enabled && root.items.length > 0 }
@@ -62,10 +62,10 @@ ColumnLayout {
         required property var modelData
         required property int index
         Layout.fillWidth: true
-        Layout.minimumHeight: 38
-        Layout.preferredHeight: 38
+        Layout.minimumHeight: 40
+        Layout.preferredHeight: 40
         antialiasing: true
-        radius: 19
+        radius: 20
         color: chipButton.hovered ? Theme.toneAt(index).bg : Theme.surface_container_highest
         scale: chipButton.down ? 0.97 : (chipButton.hovered ? 1.03 : 1)
         Behavior on color { enabled: Theme.animations; ColorAnimation { duration: Theme.motionBase } }
@@ -74,10 +74,9 @@ ColumnLayout {
         MenuButton {
           id: chipButton
           anchors.fill: parent
-          anchors.leftMargin: 6; anchors.rightMargin: 6
           artwork: chip.modelData
-          glyphSize: 26
-          text: chip.modelData.name
+          glyphSize: 28
+          iconAlignment: Qt.AlignHCenter
           hint: chip.modelData.name
           fill: "transparent"
           ink: chipButton.hovered ? Theme.toneAt(chip.index).fg : Theme.on_surface

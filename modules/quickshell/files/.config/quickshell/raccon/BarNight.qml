@@ -52,18 +52,18 @@ Paper {
 
   HoverHandler { id: hh }
 
-  // Collapsed to the moon; the temperature and mode open on hover.
   height: 30
-  width: content.width + 16
+  width: content.width + 10
   Behavior on width { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
   implicitWidth: width
   implicitHeight: height
   fill: root.on ? root.primaryColors.bg : root.paperColors.bg
   ink: Theme.ink
-  shadowColor: root.on ? Theme.primary : Theme.shadowColor
+  shadowColor: "transparent"
   border: Theme.border
   shadowOffset: 4
   radius: height / 2
+  tip: (root.on ? "Night light on, " + root.temp + "K" + (root.auto ? " (auto)" : "") : "Night light off") + "\nClick to toggle · scroll for warmth · right-click for auto"
   bare: !root.on
   tilt: 0
 
@@ -77,15 +77,6 @@ Paper {
       text: root.on ? "" : ""
       font.family: root.iconFont
       font.pixelSize: 15
-      color: root.on ? root.primaryColors.fg : root.paperColors.fg
-    }
-
-    Text {
-      anchors.verticalCenter: parent.verticalCenter
-      visible: hh.hovered && !Theme.barVertical
-      text: root.temp + "K" + (root.auto ? " auto" : "")
-      font.family: Theme.fontMono
-      font.pixelSize: 11
       color: root.on ? root.primaryColors.fg : root.paperColors.fg
     }
   }

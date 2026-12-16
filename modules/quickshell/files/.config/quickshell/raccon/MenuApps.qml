@@ -36,7 +36,7 @@ ColumnLayout {
     Item { Layout.fillWidth: true }
     Text {
       visible: root.editing; text: root.canAdd ? "+ to pin to Home" : "Home limit reached"
-      color: Theme.on_surface_variant; font.family: Theme.fontDisplay; font.pixelSize: 12
+      color: Theme.on_surface_variant; font.family: Theme.fontDisplay; font.pixelSize: 13
     }
   }
 

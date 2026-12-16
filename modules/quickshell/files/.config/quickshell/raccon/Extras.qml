@@ -18,6 +18,7 @@ Scope {
   NotifyPopups {}
   Osd { id: indicator }
   AsciiWallpaper {}
+  LiveBackground {}
 
   readonly property var screens: ({ about, system, lyrics, workshop, note })
 
@@ -38,7 +39,8 @@ Scope {
     function dnd(): void { Notify.toggleDnd(); }
     function focus(): void { Focus.toggle(); }
     function clearNotifications(): void { Notify.clear(); }
-    function ascii(): void { Theme.setting("ascii_wallpaper", Theme.settings.ascii_wallpaper !== true); }
+    function ascii(): void { Theme.setting("live_background", Theme.liveScene === "ascii" ? "" : "ascii"); }
     function osd(kind: string, percent: int, muted: bool): void { indicator.show(kind, percent, muted); }
+    function mode(name: string): void { indicator.showMode(name); }
   }
 }

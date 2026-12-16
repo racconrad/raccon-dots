@@ -10,14 +10,15 @@ Paper {
   property string upText: "0B"
   property string netLabel: "Offline"
   property bool vpnActive: false
+  property string vpnName: ""
   property string firstVpn: ""
 
   readonly property var paperColors: Theme.tone("paper")
-  readonly property var primaryColors: Theme.tone("primary")
 
   function toggleVpn() {
+    // Tunnels NetworkManager does not own (Tailscale) cannot be switched here.
     if (!root.firstVpn) {
-      Quickshell.execDetached(["notify-send", "-a", "raccon-net", "VPN", "No VPN connection configured"]);
+      Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/desktop-panel", "connections"]);
       return;
     }
     Quickshell.execDetached(["nmcli", "connection", root.vpnActive ? "down" : "up", root.firstVpn]);
@@ -41,14 +42,17 @@ Paper {
       onStreamFinished: {
         const sec = String(text).split("---");
         if (sec.length < 3) return;
-        root.vpnActive = /(vpn|wireguard)/i.test(sec[0]);
+        root.vpnActive = /^(vpn|wireguard|tun)/im.test(sec[0]);
         let lbl = "";
+        let tunnel = "";
         for (const line of String(sec[1]).trim().split("\n")) {
           const p = String(line).split(":");
+          if (/^(vpn|wireguard|tun)$/.test(p[0]) && p[1] && !tunnel) tunnel = p[1];
           if (p[0] === "802-11-wireless" && p[1]) { lbl = p[1]; break; }
           if (p[0] === "802-3-ethernet" && !lbl) lbl = "Wired";
         }
         root.netLabel = lbl || "Offline";
+        root.vpnName = tunnel;
         let vpn = "";
         for (const line of String(sec[2]).trim().split("\n")) {
           const cp = String(line).split(":");
@@ -70,60 +74,30 @@ Paper {
     }
   }
 
-  HoverHandler { id: hh }
-
-  // Collapsed to the two arrows; the speeds and the network name open on hover.
-  readonly property bool details: hh.hovered && !Theme.barVertical
-  width: Theme.barVertical ? 30 : content.width + 16
-  Behavior on width { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
-  height: Theme.barVertical ? content.height + 12 : 30
+  width: 30
+  height: 30
   implicitWidth: width
   implicitHeight: height
-  fill: root.vpnActive ? root.primaryColors.bg : root.paperColors.bg
-  ink: Theme.ink
-  shadowColor: root.vpnActive ? Theme.primary : Theme.shadowColor
-  border: Theme.border
-  shadowOffset: 4
+  tip: root.netLabel + "\nDownload " + root.downText + " · Upload " + root.upText
+    + (root.vpnActive ? "\nVPN connected" + (root.vpnName ? ": " + root.vpnName : "") : "\nVPN off")
+    + "\n" + (root.firstVpn ? "Click to " + (root.vpnActive ? "disconnect" : "connect") + " the VPN · right-click for connections" : "Click for connections")
   radius: Math.min(width, height) / 2
-  bare: !root.vpnActive
+  bare: true
   tilt: 0
 
-  Grid {
-    id: content
+  // The tunnel is only a dot on the Wi-Fi glyph; its name and the speeds live in the tooltip.
+  Text {
+    id: glyph
     anchors.centerIn: parent
-    columns: Theme.barVertical ? 1 : 32
-    spacing: Theme.barVertical ? 2 : 5
-    horizontalItemAlignment: Grid.AlignHCenter
-    verticalItemAlignment: Grid.AlignVCenter
-
-    Repeater {
-      model: [{ glyph: "\uea14", speed: root.downText }, { glyph: "\uea26", speed: root.upText }]
-      Row {
-        required property var modelData
-        spacing: 2
-        Text {
-          text: modelData.glyph
-          font.family: root.iconFont; font.pixelSize: 13
-          color: root.vpnActive ? root.primaryColors.fg : root.paperColors.fg
-          anchors.verticalCenter: parent.verticalCenter
-        }
-        Text {
-          visible: root.details
-          text: modelData.speed
-          font.family: Theme.fontMono; font.pixelSize: 11
-          color: root.vpnActive ? root.primaryColors.fg : root.paperColors.fg
-          anchors.verticalCenter: parent.verticalCenter
-        }
-      }
-    }
-
-    Text {
-      visible: root.details
-      text: root.netLabel
-      font.family: Theme.fontDisplay
-      font.pixelSize: 11
-      color: root.vpnActive ? root.primaryColors.fg : root.paperColors.fg
-    }
+    text: "\uebea"
+    font.family: root.iconFont; font.pixelSize: 15
+    color: root.paperColors.fg
+  }
+  Rectangle {
+    visible: root.vpnActive
+    anchors { left: glyph.right; top: glyph.top; leftMargin: -2 }
+    width: 6; height: 6; radius: 3; antialiasing: true
+    color: Theme.primary
   }
 
   MouseArea {

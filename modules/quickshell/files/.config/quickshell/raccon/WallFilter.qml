@@ -1,6 +1,6 @@
 import QtQuick
 
-// Discreet filter: three small words that stay faint until the pointer comes near.
+// Discreet filter: four small words that stay faint until the pointer comes near.
 Rectangle {
   id: root
 
@@ -18,7 +18,7 @@ Rectangle {
     id: row
     anchors.centerIn: parent; spacing: 16
     Repeater {
-      model: [{ k: "all", t: "ALL" }, { k: "images", t: "IMG" }, { k: "videos", t: "VID" }]
+      model: [{ k: "all", t: "ALL" }, { k: "images", t: "IMG" }, { k: "videos", t: "VID" }, { k: "live", t: "LIVE" }]
       Text {
         required property var modelData
         text: modelData.t

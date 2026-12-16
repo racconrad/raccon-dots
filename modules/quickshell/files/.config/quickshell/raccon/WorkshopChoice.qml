@@ -17,13 +17,12 @@ Column {
     spacing: 6
     Repeater {
       model: root.options
-      CutButton {
+      ConfigPill {
         required property var modelData
         height: 32
+        rest: Theme.surface_container_highest
         text: modelData.text
         active: root.value === modelData.value
-        tone: active ? "primary" : "paper"
-        Accessible.name: root.label + ": " + modelData.text
         onClicked: root.picked(modelData.value)
       }
     }

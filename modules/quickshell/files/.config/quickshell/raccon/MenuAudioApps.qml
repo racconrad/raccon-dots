@@ -33,7 +33,7 @@ Column {
           textFormat: Text.PlainText; elide: Text.ElideRight
           color: Theme.on_surface; font { family: Theme.fontDisplay; pixelSize: 13; weight: Font.DemiBold }
         }
-        Text { text: Math.round(row.level * 100) + "%"; color: Theme.on_surface_variant; font { family: Theme.fontMono; pixelSize: 11 } }
+        Text { text: Math.round(row.level * 100) + "%"; color: Theme.on_surface_variant; font { family: Theme.fontMono; pixelSize: 13 } }
         CutButton {
           icon: row.audio?.muted ? "󰖁" : "󰕾"
           active: row.audio?.muted ?? false

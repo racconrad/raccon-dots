@@ -14,7 +14,17 @@ Rectangle {
   topLeftRadius: Theme.panelRadius + 6; bottomRightRadius: Theme.panelRadius + 6
   topRightRadius: Theme.panelRadius / 3; bottomLeftRadius: Theme.panelRadius / 3
 
-  Sticker { x: 14; y: 12; text: root.title; tone: root.tone }
+  Rectangle {
+    x: 14; y: 12; width: heading.implicitWidth + 20; height: 26
+    radius: 13; antialiasing: true
+    color: Theme.tone(root.tone).bg
+    Text {
+      id: heading
+      anchors.centerIn: parent; text: root.title
+      color: Theme.tone(root.tone).fg
+      font { family: Theme.fontDisplay; pixelSize: 13; weight: 800; letterSpacing: 1 }
+    }
+  }
 
   Column {
     id: body

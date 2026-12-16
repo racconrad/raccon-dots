@@ -30,7 +30,7 @@ Item {
   signal editRequested(); signal closeRequested(); signal pageRequested(int page)
   signal searchEdited(string text); signal activated(var app); signal commandRequested(var args)
 
-  width: 468; height: 416
+  width: 468; height: 418
 
   // Deploy: the panel rises into place. Offset and fade only, never a scale, so text is not stretched mid-animation.
   property real unfold: Theme.animations ? 0 : 1
@@ -59,7 +59,7 @@ Item {
 
     ColumnLayout {
       id: content
-      anchors.fill: parent; anchors.margins: 12; spacing: 6
+      anchors.fill: parent; anchors.margins: 14; spacing: 8
 
       MenuHeader {
         Layout.fillWidth: true
@@ -107,7 +107,7 @@ Item {
       Text {
         Layout.fillWidth: true; visible: root.error.length > 0
         text: root.error; textFormat: Text.PlainText; wrapMode: Text.Wrap
-        color: Theme.error; font.family: Theme.fontDisplay; font.pixelSize: 12
+        color: Theme.error; font.family: Theme.fontDisplay; font.pixelSize: 13
       }
 
     }

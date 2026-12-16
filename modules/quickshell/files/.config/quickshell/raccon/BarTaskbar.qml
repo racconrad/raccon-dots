@@ -9,8 +9,6 @@ Item {
   implicitHeight: Theme.barVertical ? taskRow.implicitHeight : 38
   clip: true
 
-  readonly property var toplevels: (ToplevelManager.toplevels && ToplevelManager.toplevels.values) ? ToplevelManager.toplevels.values : []
-
   WheelHandler {
     target: flick
     onWheel: (event) => {
@@ -38,7 +36,7 @@ Item {
       x: Math.max(0, (flick.width - width) / 2)
 
       Repeater {
-        model: root.toplevels
+        model: ToplevelManager.toplevels
         delegate: Item {
           id: tabDelegate
           required property int index
@@ -66,7 +64,7 @@ Item {
             implicitHeight: 34
             fill: colors.bg
             ink: Theme.ink
-            shadowColor: Theme.shadowColor
+            shadowColor: "transparent"
             border: Theme.border
             shadowOffset: 4
             radius: height / 2

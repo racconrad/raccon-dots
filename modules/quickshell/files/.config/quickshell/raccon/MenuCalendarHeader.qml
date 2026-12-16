@@ -56,7 +56,7 @@ Column {
         anchors.centerIn: parent
         text: root.dateText
         color: Theme.tone("tertiary").fg
-        font { family: Theme.fontTag; pixelSize: 12; weight: Font.Bold }
+        font { family: Theme.fontTag; pixelSize: 13; weight: Font.Bold }
       }
     }
 

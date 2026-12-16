@@ -41,7 +41,7 @@ Item {
     id: start
     iconFont: root.iconFont
     // A side bar is much shorter than a bottom one, so it lists fewer workspaces sooner.
-    count: Prefs.barWorkspaces || (root.run < (root.vertical ? 1300 : 1000) ? 5 : 9)
+    count: Prefs.barWorkspaces || 5
     width: implicitWidth; height: implicitHeight
     x: root.vertical ? root.mainCentre - width / 2 : 14
     y: root.vertical ? 14 : root.mainCentre - height / 2

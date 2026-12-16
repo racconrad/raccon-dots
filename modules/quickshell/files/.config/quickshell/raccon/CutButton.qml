@@ -36,7 +36,7 @@ Item {
 
   implicitWidth: Math.max(32, root.vertical ? (col.implicitWidth + 20) : (row.implicitWidth + 24))
   implicitHeight: Math.max(32, root.vertical ? (col.implicitHeight + 16) : (row.implicitHeight + 12))
-  opacity: root.enabled ? 1.0 : 0.45
+  opacity: root.enabled ? 1.0 : 0.62
 
   // Hard offset shadow rectangle
   Rectangle {

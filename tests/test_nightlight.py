@@ -19,6 +19,9 @@ class NightlightTests(unittest.TestCase):
         fake.write_text(f'#!/bin/sh\necho "$*" >> {self.log}\n'
                         'sleep 30 & trap "kill $!" TERM; wait\n')
         fake.chmod(0o755)
+        qs = root / 'bin/qs'
+        qs.write_text('#!/bin/sh\n')
+        qs.chmod(0o755)
         self.env = {**os.environ, 'PATH': f'{root / "bin"}:{os.environ["PATH"]}',
                     'XDG_STATE_HOME': str(root / 'state'), 'RACCON_NIGHTLIGHT_HOUR': '22'}
         self.addCleanup(self.tmp.cleanup)

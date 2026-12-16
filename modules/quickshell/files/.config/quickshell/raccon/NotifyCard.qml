@@ -17,6 +17,7 @@ Item {
     if (source.startsWith("file:") || source.startsWith("image:")) return source;
     return source && !source.includes(":") ? Quickshell.iconPath(source, true) : "";
   }
+  readonly property int repeats: n ? (Notify.repeats[n.id] ?? 1) : 1
   function plain(text) { return String(text ?? "").replace(/<[^>]*>/g, ""); }
 
   implicitWidth: 340
@@ -73,6 +74,8 @@ Item {
           color: root.colors.fg; font { family: Theme.fontDisplay; pixelSize: 13 }
         }
       }
+
+      Sticker { visible: root.repeats > 1; text: "x" + root.repeats; tone: "secondary"; Layout.alignment: Qt.AlignTop }
 
       CutButton {
         Layout.alignment: Qt.AlignTop

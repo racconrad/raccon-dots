@@ -11,7 +11,7 @@ Paper {
   implicitHeight: height
   fill: Theme.tone("paper").bg
   ink: Theme.ink
-  shadowColor: Theme.shadowColor
+  shadowColor: "transparent"
   border: Theme.border
   shadowOffset: 4
   radius: Math.min(width, height) / 2
@@ -24,7 +24,7 @@ Paper {
     spacing: 6
 
     Repeater {
-      model: SystemTray.items.values
+      model: SystemTray.items
       delegate: Item {
         required property var modelData
         width: 22

@@ -13,6 +13,8 @@ Item {
   signal toggleRequested
   signal stopRequested
 
+  // The backend reports "--:--" while idle, which reads as noise at this size.
+  readonly property string clock: state === "ended" ? "DONE!" : ((model && model.time_formatted && model.time_formatted.indexOf("-") < 0) ? model.time_formatted : "25:00")
   readonly property string home: Quickshell.env("HOME")
   readonly property string countdownBin: home + "/.local/bin/countdown"
   readonly property string menuBin: home + "/.local/bin/desktop-menu"
@@ -61,12 +63,12 @@ Item {
           width: digitsFront.implicitWidth + 4; height: digitsFront.implicitHeight + 4
           Text {
             x: 2; y: 2
-            text: root.state === "ended" ? "DONE!" : (root.model && root.model.time_formatted ? root.model.time_formatted : "25:00")
+            text: root.clock
             color: Theme.tertiary; font { family: Theme.fontDisplay; pixelSize: 32; weight: 900; letterSpacing: 2 }
           }
           Text {
             id: digitsFront; x: 0; y: 0
-            text: root.state === "ended" ? "DONE!" : (root.model && root.model.time_formatted ? root.model.time_formatted : "25:00")
+            text: root.clock
             color: root.state === "ended" ? Theme.error : Theme.primary
             font { family: Theme.fontDisplay; pixelSize: 32; weight: 900; letterSpacing: 2 }
           }

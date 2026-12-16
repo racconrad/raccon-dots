@@ -14,14 +14,14 @@ RowLayout {
   signal closeRequested()
   signal pageRequested(int page)
 
-  spacing: 10
+  spacing: 8
 
   // Sharp square avatar frame with thick ink border
   Item {
     id: avatar
     readonly property bool canMask: GraphicsInfo.api !== GraphicsInfo.Software
-    Layout.preferredWidth: 34
-    Layout.preferredHeight: 34
+    Layout.preferredWidth: 38
+    Layout.preferredHeight: 38
     visible: root.avatarShown
 
     // Hard accent shadow
@@ -45,7 +45,7 @@ RowLayout {
         anchors.centerIn: parent
         visible: img.status !== Image.Ready
         text: root.initial
-        color: Theme.on_surface; font.family: Theme.fontDisplay; font.pixelSize: 18; font.weight: 800
+        color: Theme.on_surface; font.family: Theme.fontDisplay; font.pixelSize: 20; font.weight: 800
       }
 
       Image {
@@ -53,8 +53,8 @@ RowLayout {
         anchors.fill: parent
         anchors.margins: Theme.border
         source: root.avatar ? "file://" + encodeURI(root.avatar).replace(/#/g, "%23").replace(/\?/g, "%3F") : ""
-        sourceSize.width: 34
-        sourceSize.height: 34
+        sourceSize.width: 38
+        sourceSize.height: 38
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
       }
@@ -71,13 +71,13 @@ RowLayout {
     Layout.fillWidth: true
     spacing: 8
     Text {
-      Layout.maximumWidth: 180
+      Layout.maximumWidth: 260
       text: root.title
       textFormat: Text.PlainText
       elide: Text.ElideRight
       color: Theme.on_surface
       font.family: Theme.fontDisplay
-      font.pixelSize: 22
+      font.pixelSize: 24
       font.weight: 800
       font.letterSpacing: -0.4
     }
@@ -88,14 +88,15 @@ RowLayout {
   // Corner icons: power modes and session replace their old home tiles.
   MenuButton {
     glyphSize: 20
-    glyphFont: Theme.iconFont
-    glyph: ""
+    padding: 5
+    glyph: "󰓅"
     hint: "Power modes"
     onClicked: root.pageRequested(2)
   }
 
   MenuButton {
     glyphSize: 20
+    padding: 5
     glyphFont: Theme.iconFont
     glyph: ""
     hint: "Session"
@@ -104,6 +105,7 @@ RowLayout {
 
   MenuButton {
     glyphSize: 20
+    padding: 5
     glyphFont: Theme.iconFont
     glyph: ""
     hint: "Config"
@@ -114,6 +116,7 @@ RowLayout {
     visible: root.canEdit
     selected: root.editing
     glyphSize: 20
+    padding: 5
     glyphFont: Theme.iconFont
     glyph: root.editing ? "" : ""
     hint: root.editing ? "Finish editing Home" : "Edit Home apps"
@@ -122,6 +125,7 @@ RowLayout {
 
   MenuButton {
     glyphSize: 20
+    padding: 5
     glyphFont: Theme.iconFont
     glyph: ""
     hint: "Close · Esc"

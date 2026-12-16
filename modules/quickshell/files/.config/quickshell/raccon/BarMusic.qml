@@ -33,7 +33,7 @@ Item {
     implicitHeight: height
     fill: root.colors.bg
     ink: Theme.ink
-    shadowColor: Theme.primary
+    shadowColor: "transparent"
     border: Theme.border
     shadowOffset: 4
     radius: height / 2

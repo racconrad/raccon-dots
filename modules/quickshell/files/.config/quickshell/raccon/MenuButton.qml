@@ -20,7 +20,7 @@ T.Button {
   property int cornerRadius: Theme.radius
   property int iconAlignment: Qt.AlignLeft
   property color fill: "transparent"
-  property color ink: selected && !result ? Theme.tone("primary").fg : (selected ? Theme.primary : (muted ? Theme.on_surface_variant : Theme.on_surface))
+  property color ink: selected && !result ? Theme.tone("primary").fg : (muted ? Theme.on_surface_variant : Theme.on_surface)
 
   implicitWidth: Math.max(26, contentItem.implicitWidth + leftPadding + rightPadding)
   implicitHeight: Math.max(28, contentItem.implicitHeight + topPadding + bottomPadding)
@@ -61,19 +61,20 @@ T.Button {
       Behavior on scale { enabled: Theme.animations; NumberAnimation { duration: 240; easing.type: Easing.OutBack; easing.overshoot: 1.5 } }
       radius: root.cornerRadius
       color: root.selected && !root.result ? Theme.tone("primary").bg
-        : (root.down ? Qt.alpha(Theme.primary, 0.28)
-        : (root.hovered ? Qt.alpha(Theme.primary, 0.14) : root.fill))
-      border.width: root.visualFocus ? 2 : 0
-      border.color: root.visualFocus ? Theme.primary : Theme.ink
+        : (root.down ? Qt.alpha(Theme.primary, 0.34)
+        : (root.selected && root.result ? Qt.alpha(Theme.primary, 0.22)
+        : (root.hovered ? Qt.alpha(Theme.primary, 0.20) : root.fill)))
+      border.width: (root.visualFocus || (root.selected && root.result)) ? 2 : 0
+      border.color: Theme.primary
 
       // Thick ink slice accent on selected list items
       Rectangle {
         antialiasing: true
         visible: root.result && root.selected
         color: Theme.primary
-        width: 4
-        height: parent.height
-        anchors.left: parent.left
+        width: 4; radius: 2
+        height: parent.height - 20
+        anchors { left: parent.left; leftMargin: 4; verticalCenter: parent.verticalCenter }
       }
     }
   }
@@ -134,11 +135,10 @@ T.Button {
       text: root.detail
       textFormat: Text.PlainText
       color: Theme.on_surface_variant
-      opacity: 0.8
       font.family: Theme.fontDisplay
-      font.pixelSize: 12
+      font.pixelSize: 13
     }
   }
 
-  font { family: Theme.fontDisplay; pixelSize: 12; weight: Font.Medium }
+  font { family: Theme.fontDisplay; pixelSize: 13; weight: Font.Medium }
 }

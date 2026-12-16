@@ -27,7 +27,7 @@ Column {
 
   Text {
     text: root.input ? "MICROPHONE" : "OUTPUT"
-    color: Theme.on_surface_variant; font { family: Theme.fontTag; pixelSize: 12; weight: 800; letterSpacing: 1 }
+    color: Theme.on_surface_variant; font { family: Theme.fontTag; pixelSize: 13; weight: 800; letterSpacing: 1 }
   }
 
   RowLayout {
@@ -68,7 +68,7 @@ Column {
     background: Rectangle {
       y: (volume.height - height) / 2
       width: volume.availableWidth; height: 10; radius: 5
-      color: Theme.ink; border.width: volume.activeFocus ? 2 : 1; border.color: volume.activeFocus ? Theme.primary : Theme.outline
+      color: Theme.surface_container_highest; border.width: volume.activeFocus ? 2 : 1; border.color: volume.activeFocus ? Theme.primary : Theme.outline
       Rectangle { width: parent.width * volume.visualPosition; height: parent.height; radius: 5; color: root.muted ? Theme.outline_variant : (root.input ? Theme.tertiary : Theme.primary) }
     }
 

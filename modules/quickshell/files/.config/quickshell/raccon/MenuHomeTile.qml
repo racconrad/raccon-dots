@@ -17,8 +17,8 @@ ColumnLayout {
   Item {
     id: tileBox
     Layout.fillWidth: true
-    Layout.minimumHeight: 66
-    Layout.preferredHeight: 70
+    Layout.minimumHeight: 70
+    Layout.preferredHeight: 72
 
     PopIn { target: tileBox; mode: "fly"; delay: 200 + root.index * 50; from: 0.9; dy: 30; spin: 0 }
 
@@ -49,11 +49,12 @@ ColumnLayout {
         enabled: root.app.available !== false
         artwork: root.app
         glyph: ({ browser: "󰖟", files: "󰉋", terminal: "󰆍" })[root.app.value] ?? "󰀻"
-        glyphSize: 36
+        glyphSize: 34
         iconAlignment: Qt.AlignHCenter
         text: root.app.name
         hint: root.app.name + (enabled ? "" : " · Not installed")
         stacked: true
+        font { family: Theme.fontDisplay; pixelSize: 13; weight: Font.Medium }
         fill: "transparent"
         ink: launch.hovered ? Theme.toneAt(root.index).fg : Theme.on_surface
         onClicked: root.activated(root.app)

@@ -76,7 +76,7 @@ Item {
       text: (root.current ? root.current.name : "") + (root.unchanged ? " · active" : "")
       color: Theme.on_surface_variant
       elide: Text.ElideRight
-      font { family: Theme.fontTag; pixelSize: 12; weight: Font.Bold }
+      font { family: Theme.fontTag; pixelSize: 13; weight: Font.Bold }
     }
 
     Text {
@@ -85,7 +85,7 @@ Item {
       text: "Some settings pending. Apply again."
       color: Theme.error
       wrapMode: Text.WordWrap
-      font { family: Theme.fontTag; pixelSize: 12; weight: Font.Bold }
+      font { family: Theme.fontTag; pixelSize: 13; weight: Font.Bold }
     }
   }
 }

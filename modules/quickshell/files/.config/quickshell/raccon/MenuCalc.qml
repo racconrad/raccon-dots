@@ -24,7 +24,7 @@ Rectangle {
     anchors { right: parent.right; rightMargin: 18; verticalCenter: parent.verticalCenter }
     text: "Enter to copy"
     color: Theme.tone("primary").fg
-    font { family: Theme.fontTag; pixelSize: 12 }
+    font { family: Theme.fontTag; pixelSize: 13 }
   }
   MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.copied() }
 }

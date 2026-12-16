@@ -16,6 +16,8 @@ Item {
   // Content only: no fill, outline or shadow.
   property bool bare: false
   property bool lifted: false
+  // Hover tooltip; empty shows none.
+  property string tip: ""
 
   default property alias content: body.data
 
@@ -28,6 +30,7 @@ Item {
   Behavior on scale { enabled: Theme.animations; NumberAnimation { duration: 220; easing.type: Easing.OutBack; easing.overshoot: 1.5 } }
   HoverHandler { id: hover }
   TapHandler { id: press; gesturePolicy: TapHandler.WithinBounds }
+  BarTip { anchors.fill: parent; text: root.tip }
 
   implicitWidth: Math.max(10, body.childrenRect.x + body.childrenRect.width + root.border * 2)
   implicitHeight: Math.max(10, body.childrenRect.y + body.childrenRect.height + root.border * 2)

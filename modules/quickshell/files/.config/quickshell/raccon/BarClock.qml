@@ -11,6 +11,7 @@ Grid {
 
   property string timeString: ""
   property string dateString: ""
+  property string longDate: ""
 
   readonly property var clockColors: Theme.tone("primary")
   readonly property var paperColors: Theme.tone("paper")
@@ -23,6 +24,7 @@ Grid {
     // A side bar has no room for AM or PM beside the digits.
     root.timeString = Theme.barVertical ? text.split(" ")[0] : text;
     root.dateString = Qt.formatDate(d, "ddd d MMM");
+    root.longDate = Qt.formatDate(d, "dddd, d MMMM yyyy");
   }
 
   Timer {
@@ -34,7 +36,8 @@ Grid {
   }
 
   Paper {
-    width: 30
+    tip: "Display options"
+    width: 28
     height: 30
     implicitWidth: width
     implicitHeight: height
@@ -62,6 +65,7 @@ Grid {
 
   Paper {
     id: clockPaper
+    tip: root.longDate + "\nClick for the calendar"
     width: Theme.barVertical ? 34 : clockRow.width + 20
     height: Theme.barVertical ? clockRow.height + 14 : 30
     implicitWidth: width
@@ -107,6 +111,7 @@ Grid {
   }
 
   Paper {
+    tip: "Session\nLock, sleep, log out or power off"
     width: 30
     height: 30
     implicitWidth: width

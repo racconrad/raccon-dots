@@ -1,10 +1,23 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Io
 
 // Look preferences set in the workshop. A hand-edited file can hold anything, so values are clamped.
 Singleton {
   id: root
+
+  // Working and power-saving modes promise no continuous effects.
+  property string powerMode: "complete"
+  readonly property bool ambient: powerMode !== "working" && powerMode !== "performance"
+
+  FileView {
+    path: Quickshell.env("HOME") + "/.local/state/desktop-power/status.json"
+    watchChanges: true
+    printErrors: false
+    onFileChanged: reload()
+    onLoaded: { try { root.powerMode = JSON.parse(text()).mode ?? "complete"; } catch (e) {} }
+  }
 
   function number(key, fallback, low, high) {
     const value = Theme.settings[key];
@@ -21,6 +34,9 @@ Singleton {
   readonly property bool clock12h: Theme.settings.clock_12h === true
   readonly property bool clockDate: Theme.settings.clock_date !== false
   readonly property bool clockSeconds: Theme.settings.clock_seconds === true
+  readonly property bool lockKeypad: Theme.settings.lock_keypad !== false
+  readonly property bool lockMotion: Theme.settings.lock_motion !== false
+  readonly property bool lockClock: Theme.settings.lock_clock === true
   readonly property int focusMinutes: number("focus_minutes", 25, 1, 180)
   readonly property bool alertBattery: Theme.settings.alert_battery === true
   readonly property bool alertDisk: Theme.settings.alert_disk === true

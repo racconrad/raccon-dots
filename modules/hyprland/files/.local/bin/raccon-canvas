@@ -14,6 +14,9 @@ canvas="$HOME/.local/bin/hypr-canvas"
 workspace() { hyprctl activeworkspace -j | jq -r .id; }
 is_off() { grep -qx "$1" "$state" 2>/dev/null; }
 
+# The shell shows the new mode; without it a notification does.
+announce() { qs -c raccon ipc call extras mode "$1" >/dev/null 2>&1 || notify-send -a canvas "$2" "$3" || true; }
+
 # Float or tile every window of a workspace.
 set_float() {
   hyprctl clients -j | jq -r --argjson ws "$2" '.[] | select(.workspace.id == $ws and .mapped) | .address' |
@@ -28,11 +31,11 @@ case "${1:-}" in
     if is_off "$id"; then
       sed -i "/^$id\$/d" "$state"
       set_float enable "$id"
-      notify-send -a canvas "Canvas on" "Workspace $id" || true
+      announce canvas "Canvas on" "Workspace $id"
     else
       echo "$id" >> "$state"
       set_float disable "$id"
-      notify-send -a canvas "Canvas off" "Workspace $id is tiled" || true
+      announce tiling "Canvas off" "Workspace $id is tiled"
     fi
     ;;
   look|move)

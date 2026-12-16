@@ -24,80 +24,44 @@ Paper {
     return (m >= 60 ? Math.floor(m / 60) + "h " : "") + (m % 60) + "m";
   }
 
+  // Material battery glyphs in tenths: empty outline, 10% to 90%, full.
+  readonly property var drain: [0xf008e, 0xf007a, 0xf007b, 0xf007c, 0xf007d, 0xf007e, 0xf007f, 0xf0080, 0xf0081, 0xf0082, 0xf0079]
+  readonly property var fill_: [0xf089f, 0xf089c, 0xf0086, 0xf0087, 0xf0088, 0xf089d, 0xf0089, 0xf089e, 0xf008a, 0xf008b, 0xf0085]
+  readonly property string glyph: String.fromCodePoint((charging ? fill_ : drain)[Math.max(0, Math.min(10, Math.round(percent / 10)))])
+  readonly property string stateText: !hasBattery ? "" : full ? "Fully charged" : charging ? "Charging" + (remaining ? ", " + remaining + " to full" : "") : "On battery" + (remaining ? ", " + remaining + " left" : "")
+
   visible: hasBattery
-  width: !visible ? 0 : (Theme.barVertical ? 36 : content.width + 20)
+  width: !visible ? 0 : (Theme.barVertical ? 36 : content.width + 16)
   height: Theme.barVertical ? content.height + 12 : 30
   implicitWidth: width
   implicitHeight: height
   Behavior on width { enabled: Theme.animations; NumberAnimation { duration: Theme.motionBase; easing.type: Easing.OutCubic } }
+  tip: percent + "%\n" + stateText + "\nClick for power modes"
   fill: errorColors.bg
   ink: Theme.ink
-  shadowColor: Theme.error
+  shadowColor: "transparent"
   border: Theme.border
   shadowOffset: 4
   radius: Math.min(width, height) / 2
   bare: !low
   tilt: 0
 
-  HoverHandler { id: hh }
-
   Grid {
     id: content
     anchors.centerIn: parent
     columns: Theme.barVertical ? 1 : 32
-    spacing: 5
+    spacing: 3
     horizontalItemAlignment: Grid.AlignHCenter
     verticalItemAlignment: Grid.AlignVCenter
 
-    // Cell that fills with the charge; the bolt shows while charging, the arrow while draining.
-    Item {
-      width: 22; height: 12
-
-      Rectangle {
-        width: 20; height: parent.height; radius: 3
-        color: "transparent"; border.width: 1.5; border.color: root.levelColor
-        Rectangle {
-          x: 2; y: 2; height: parent.height - 4; radius: 1.5
-          width: Math.max(2, (parent.width - 4) * root.percent / 100)
-          color: root.levelColor
-          Behavior on width { enabled: Theme.animations; NumberAnimation { duration: Theme.motionBase } }
-        }
-      }
-      Rectangle { x: 20; y: 4; width: 2; height: 4; radius: 1; color: root.levelColor }
-
-      Text {
-        anchors.centerIn: parent
-        anchors.horizontalCenterOffset: -1
-        visible: root.charging
-        text: ""
-        font.family: root.iconFont
-        font.pixelSize: 12
-        color: root.paperColors.bg
-        style: Text.Outline
-        styleColor: root.levelColor
-
-        SequentialAnimation on opacity {
-          running: root.charging && Theme.animations && root.visible
-          loops: Animation.Infinite
-          NumberAnimation { to: 0.35; duration: 900; easing.type: Easing.InOutSine }
-          NumberAnimation { to: 1; duration: 900; easing.type: Easing.InOutSine }
-        }
-      }
+    Text {
+      text: root.glyph
+      font { family: Theme.fontMono; pixelSize: 18 }
+      color: root.levelColor
     }
-
     Text {
       text: root.percent + "%"
-      font.family: Theme.fontMono
-      font.pixelSize: 12
-      color: root.low ? root.errorColors.fg : root.paperColors.fg
-    }
-
-    // Charging shows the time to full, draining the time left; only on hover so the bar stays compact.
-    Text {
-      visible: hh.hovered && root.remaining !== "" && !Theme.barVertical
-      text: (root.charging ? "↑ " : "↓ ") + root.remaining
-      font.family: Theme.fontMono
-      font.pixelSize: 11
+      font { family: Theme.fontMono; pixelSize: 12; weight: Font.DemiBold }
       color: root.low ? root.errorColors.fg : root.paperColors.fg
     }
   }

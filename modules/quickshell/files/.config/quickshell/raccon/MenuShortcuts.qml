@@ -54,7 +54,7 @@ Item {
         width: col.width; height: 280
         Text {
           visible: !root.filtered.length; anchors.centerIn: parent; text: "NO SHORTCUTS MATCH"
-          color: Theme.on_surface_variant; font { family: Theme.fontTag; pixelSize: 12; weight: Font.Bold }
+          color: Theme.on_surface_variant; font { family: Theme.fontTag; pixelSize: 13; weight: Font.Bold }
         }
 
         Flickable {
@@ -92,13 +92,13 @@ Item {
                         border.width: 1; border.color: Theme.secondary
                         Text {
                           id: capText; anchors.centerIn: parent; text: shortcutRow.modelData.keys
-                          color: Theme.secondary; font { family: Theme.fontTag; pixelSize: 12; weight: Font.Bold }
+                          color: Theme.secondary; font { family: Theme.fontTag; pixelSize: 13; weight: Font.Bold }
                         }
                       }
                       Text {
                         width: parent.width; text: shortcutRow.modelData.action
                         elide: Text.ElideRight; color: Theme.on_surface
-                        font { family: Theme.fontTag; pixelSize: 12 }
+                        font { family: Theme.fontTag; pixelSize: 13 }
                       }
                     }
                     MouseArea { id: rowArea; anchors.fill: parent; hoverEnabled: true }

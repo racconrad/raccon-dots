@@ -107,7 +107,7 @@ MenuControlPage {
     form: [
       Text {
         visible: root.needsPassword; text: "KEY // PASSWORD"
-        color: Theme.on_surface_variant; font { family: Theme.fontTag; pixelSize: 12; weight: Font.Bold }
+        color: Theme.on_surface_variant; font { family: Theme.fontTag; pixelSize: 13; weight: Font.Bold }
       },
       T.TextField {
         id: passwordField
@@ -117,7 +117,7 @@ MenuControlPage {
         placeholderText: "Password (leave empty if saved)"
         placeholderTextColor: Theme.on_surface_variant
         echoMode: reveal.checked ? TextInput.Normal : TextInput.Password; color: Theme.on_surface
-        font { family: Theme.fontMono; pixelSize: 12 }
+        font { family: Theme.fontMono; pixelSize: 13 }
         Accessible.name: "Password"
         onAccepted: root.applyNetwork()
 

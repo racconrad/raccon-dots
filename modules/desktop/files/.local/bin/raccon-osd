@@ -13,7 +13,7 @@ COMMANDS = {
     ("volume", "mute"): ["wpctl", "set-mute", SINK, "toggle"],
     ("mic", "mute"): ["wpctl", "set-mute", SOURCE, "toggle"],
     ("brightness", "up"): ["brightnessctl", "-c", "backlight", "set", "5%+"],
-    ("brightness", "down"): ["brightnessctl", "-c", "backlight", "-n", "2", "set", "5%-"],
+    ("brightness", "down"): ["brightnessctl", "-c", "backlight", "-n2", "set", "5%-"],
 }
 # Desktops have no backlight device; their monitors take brightness over DDC/CI (VCP feature 10).
 # shortcut: ddcutil drives only the first monitor it finds; loop over `ddcutil detect` if more need it.

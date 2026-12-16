@@ -80,7 +80,7 @@ Column {
                 width: parent.width; text: itemRow.row.subtitle
                 elide: Text.ElideRight
                 color: itemRow.selected || itemRow.hovered ? itemRow.rowColors.fg : Theme.on_surface_variant
-                font { family: Theme.fontTag; pixelSize: 12 }
+                font { family: Theme.fontTag; pixelSize: 13 }
               }
             }
 
@@ -140,7 +140,7 @@ Column {
       Text {
         anchors.centerIn: parent
         text: (root.pageIndex + 1) + " / " + root.pageCount + " // TOTAL " + root.total
-        color: Theme.on_surface; font { family: Theme.fontTag; pixelSize: 12; weight: Font.Bold }
+        color: Theme.on_surface; font { family: Theme.fontTag; pixelSize: 13; weight: Font.Bold }
       }
     }
 

@@ -1,9 +1,8 @@
 import QtQuick
 import Quickshell
-import Quickshell.Io
 import Quickshell.Services.Pipewire
 
-// Appears only while something is live: an app recording the microphone or camera, or a VPN connection.
+// Appears only while an app is recording the microphone or camera.
 Grid {
   id: root
   property string iconFont: "Eva-Icons"
@@ -21,27 +20,16 @@ Grid {
   }
   readonly property bool micLive: streams("Stream/Input/Audio")
   readonly property bool cameraLive: streams("Stream/Input/Video")
-  property bool vpnUp: false
-
-  Process {
-    id: vpnProc
-    command: ["nmcli", "-t", "-f", "TYPE", "connection", "show", "--active"]
-    stdout: StdioCollector {
-      onStreamFinished: root.vpnUp = String(text).split("\n").some(t => t === "vpn" || t === "wireguard" || t === "tun")
-    }
-  }
-  Timer { interval: 20000; running: true; repeat: true; triggeredOnStart: true; onTriggered: if (!vpnProc.running) vpnProc.running = true }
 
   component Dot: Paper {
     id: dot
     property string glyph
     property var tone: Theme.tone("error")
-    property string tip
     width: 30; height: 30
     implicitWidth: width; implicitHeight: height
     fill: tone.bg
     ink: Theme.ink
-    shadowColor: tone.shadow
+    shadowColor: "transparent"
     border: Theme.border
     shadowOffset: 4
     radius: height / 2
@@ -54,19 +42,8 @@ Grid {
       font.pixelSize: 15
       color: dot.tone.fg
     }
-    HoverHandler { id: hh }
-    Text {
-      // A side bar is too thin for the label.
-      visible: hh.hovered && !Theme.barVertical
-      anchors { bottom: parent.top; horizontalCenter: parent.horizontalCenter; bottomMargin: 6 }
-      text: dot.tip
-      font.family: Theme.fontMono
-      font.pixelSize: 11
-      color: Theme.on_surface
-    }
   }
 
   Dot { visible: root.micLive;    glyph: ""; tip: "Microphone in use" }
   Dot { visible: root.cameraLive; glyph: ""; tip: "Camera in use" }
-  Dot { visible: root.vpnUp;      glyph: ""; tone: Theme.tone("primary"); tip: "VPN connected" }
 }
