@@ -29,5 +29,6 @@ Row {
       ConfigUser { width: parent.width }
       ConfigLinks { width: parent.width; onLeaving: root.leaving() }
     }
+    WorkshopDiagnostics { width: parent.width }
   }
 }

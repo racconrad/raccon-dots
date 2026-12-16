@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     container: archlinux:latest
     steps:
-      - run: pacman -Syu --noconfirm --needed git python python-gobject gtk3 rust jq
+      - run: pacman -Syu --noconfirm --needed git python python-gobject gtk3 rust jq nodejs quickshell
       - uses: actions/checkout@v4
       - run: python -m unittest discover -s tests
       - run: cargo test --locked --manifest-path crates/raccon/Cargo.toml
