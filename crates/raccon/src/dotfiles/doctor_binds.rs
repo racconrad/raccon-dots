@@ -94,7 +94,7 @@ pub fn binds_checks(home: &Path) -> Vec<DiagnosticCheck> {
         missing.iter().map(|n| format!("~/.local/bin/{n}")).collect(),
         "Every script the binds call is installed.".into(),
         "fail",
-        "Run 'raccon update' or reinstall the hyprland and desktop modules.",
+        "Run './install.sh --update' or reinstall the hyprland and desktop modules.",
     )];
 
     // The wrapper forwards what it does not handle, so a word is known if either the daemon or the wrapper names it.
@@ -119,7 +119,7 @@ pub fn binds_checks(home: &Path) -> Vec<DiagnosticCheck> {
             name: "Canvas commands".into(),
             status: "warn".into(),
             detail: "hypr-canvas is not installed.".into(),
-            hint: "Run 'raccon install --setup hypr-canvas'.".into(),
+            hint: "Run './install.sh --setup hypr-canvas'.".into(),
         }),
     }
 

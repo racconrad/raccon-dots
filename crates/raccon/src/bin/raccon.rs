@@ -3,11 +3,7 @@ use std::path::PathBuf;
 use std::process;
 
 use raccon::dotfiles::capture::capture_module_configs;
-use raccon::dotfiles::catalog::Catalog;
 use raccon::dotfiles::doctor::diagnose;
-use raccon::dotfiles::installer::{apply_plan, build_plan};
-use raccon::dotfiles::receipt::read_receipt;
-use raccon::dotfiles::updater::update_modules;
 use raccon::util::paths;
 
 #[derive(Parser)]
@@ -40,42 +36,6 @@ enum Commands {
         /// UI component to launch (timer, menu, music, wallpaper, session)
         #[arg(default_value = "menu")]
         target: String,
-    },
-    /// Install dotfiles modules
-    Install {
-        /// Target HOME directory (defaults to $HOME)
-        #[arg(long, alias = "target")]
-        target_home: Option<PathBuf>,
-        /// Preview changes without writing files
-        #[arg(long)]
-        dry_run: bool,
-        /// Comma-separated list of modules to install (defaults to profile/defaults)
-        #[arg(long)]
-        modules: Option<String>,
-        /// Proceed without confirmation prompt
-        #[arg(long)]
-        yes: bool,
-        /// Package installation flag (noop/forwarded)
-        #[arg(long)]
-        packages: bool,
-        /// Replace files you edited after installing (a backup is kept)
-        #[arg(long)]
-        force: bool,
-    },
-    /// Update installed module files
-    Update {
-        /// Target HOME directory (defaults to $HOME)
-        #[arg(long, alias = "target")]
-        target_home: Option<PathBuf>,
-        /// Preview changes without writing files
-        #[arg(long)]
-        dry_run: bool,
-        /// Comma-separated list of installed modules to refresh
-        #[arg(long)]
-        modules: Option<String>,
-        /// Replace files you edited after installing (a backup is kept)
-        #[arg(long)]
-        force: bool,
     },
     /// Diagnostics for installed components and processes
     Doctor {
@@ -206,70 +166,6 @@ fn main() {
             };
             if let Err(error) = result {
                 eprintln!("raccon ui: {error}");
-                process::exit(1);
-            }
-        }
-        Commands::Install {
-            target_home,
-            dry_run,
-            modules,
-            yes: _,
-            packages: _,
-            force,
-        } => {
-            let home = target_home.unwrap_or_else(paths::home_dir);
-            let catalog = match Catalog::load_from_root(&root) {
-                Ok(c) => c,
-                Err(err) => {
-                    eprintln!("raccon install: {}", err);
-                    process::exit(1);
-                }
-            };
-
-            // Earlier picks win over the defaults, so reinstalling never swaps someone's apps.
-            let mut choices = catalog.default_choices();
-            if let Some(previous) = read_receipt(&home) {
-                choices.extend(previous.choices.into_iter().filter(|(role, app)| {
-                    catalog.choices.get(role).is_some_and(|info| info.options.contains(app))
-                }));
-            }
-            let requested: Vec<String> = match modules {
-                Some(mods) => mods.split(',').map(|s| s.trim().to_string()).collect(),
-                None => catalog.defaults.clone(),
-            };
-
-            let resolved = match catalog.resolve_modules(&requested, &choices) {
-                Ok(r) => r,
-                Err(err) => {
-                    eprintln!("raccon install: {}", err);
-                    process::exit(1);
-                }
-            };
-
-            let plan = match build_plan(&root, &home, &resolved, &choices) {
-                Ok(p) => p,
-                Err(err) => {
-                    eprintln!("raccon install: {}", err);
-                    process::exit(1);
-                }
-            };
-
-            if let Err(err) = apply_plan(&home, &plan, &resolved, &choices, dry_run, force) {
-                eprintln!("raccon install: {}", err);
-                process::exit(1);
-            }
-        }
-        Commands::Update {
-            target_home,
-            dry_run,
-            modules,
-            force,
-        } => {
-            let home = target_home.unwrap_or_else(paths::home_dir);
-            let selected = modules.map(|m| m.split(',').map(|s| s.trim().to_string()).collect());
-
-            if let Err(err) = update_modules(&root, &home, selected, dry_run, force) {
-                eprintln!("raccon update: {}", err);
                 process::exit(1);
             }
         }

@@ -1,10 +1,10 @@
+use sha2::{Digest, Sha256};
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 
-use crate::dotfiles::installer::sha256_digest;
 use crate::dotfiles::receipt::read_receipt;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -14,6 +14,10 @@ pub struct DiagnosticCheck {
     pub status: String, // "ok", "warn", "fail"
     pub detail: String,
     pub hint: String,
+}
+
+fn sha256_digest(data: &[u8]) -> String {
+    Sha256::digest(data).iter().map(|b| format!("{:02x}", b)).collect()
 }
 
 pub fn observe_processes() -> (HashSet<String>, bool) {
@@ -79,7 +83,7 @@ pub fn diagnose(home: &Path) -> Vec<DiagnosticCheck> {
                 name: "Installed components".into(),
                 status: "warn".into(),
                 detail: "Unknown: no installation receipt found (~/.rdot).".into(),
-                hint: "Run 'raccon install' to install dotfiles and generate a receipt.".into(),
+                hint: "Run './install.sh' to install dotfiles and generate a receipt.".into(),
             });
             return checks;
         }
@@ -117,7 +121,7 @@ pub fn diagnose(home: &Path) -> Vec<DiagnosticCheck> {
             name: "Integrity".into(),
             status: "warn".into(),
             detail: format!("{} missing, {} modified locally.", missing, modified),
-            hint: "Run 'raccon update' to refresh module files.".into(),
+            hint: "Run './install.sh --update' to refresh module files.".into(),
         });
     } else {
         checks.push(DiagnosticCheck {

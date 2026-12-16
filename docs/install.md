@@ -100,6 +100,6 @@ Replaced files are backed up under `~/.local/state/raccon-dots/backups/TIMESTAMP
 ./install.sh --restore ~/.local/state/raccon-dots/backups/TIMESTAMP-ID --yes
 ```
 
-`raccon install` and `raccon update` keep files you edited after installing and list them; `--force` replaces them.
+`./install.sh --update` refuses to replace files you edited after installing and lists them; `--force-update` replaces them.
 
 Restore newest first. Files edited after installing stop the restore instead of being overwritten. Restoring does not uninstall packages, or editor plugins.

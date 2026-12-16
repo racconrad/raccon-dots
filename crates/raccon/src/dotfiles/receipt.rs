@@ -3,8 +3,6 @@ use std::collections::HashMap;
 use std::fs;
 use std::path::Path;
 
-use crate::util::atomic::write_atomic_with_mode;
-
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ReceiptFileEntry {
     pub sha256: String,
@@ -24,20 +22,6 @@ pub struct Receipt {
     pub installed_at: Option<String>,
 }
 
-impl Default for Receipt {
-    fn default() -> Self {
-        Self {
-            schema: 1,
-            name: "raccon-dots".to_string(),
-            version: "0.4.0".to_string(),
-            modules: Vec::new(),
-            choices: HashMap::new(),
-            files: HashMap::new(),
-            installed_at: None,
-        }
-    }
-}
-
 pub fn read_receipt(home: &Path) -> Option<Receipt> {
     let path = home.join(".rdot");
     if let Ok(content) = fs::read_to_string(&path) {
@@ -46,16 +30,4 @@ pub fn read_receipt(home: &Path) -> Option<Receipt> {
         }
     }
     None
-}
-
-/// True when a file we installed was edited afterwards, so replacing it would lose the user's work.
-pub fn edited_since_install(previous: Option<&Receipt>, relative: &str, current_sha256: &str) -> bool {
-    previous
-        .and_then(|receipt| receipt.files.get(relative))
-        .is_some_and(|entry| entry.sha256 != current_sha256)
-}
-
-pub fn write_receipt(home: &Path, receipt: &Receipt) -> std::io::Result<()> {
-    let content = serde_json::to_vec_pretty(receipt)?;
-    write_atomic_with_mode(&home.join(".rdot"), &content, 0o644)
 }
