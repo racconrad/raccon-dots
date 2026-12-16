@@ -61,6 +61,7 @@ MusicCard 1.0 MusicCard.qml
 MusicCardBody 1.0 MusicCardBody.qml
 Spectrum 1.0 Spectrum.qml
 singleton Theme 1.0 Theme.qml
+ThemeColors 1.0 ThemeColors.qml
 Bar 1.0 Bar.qml
 BarContent 1.0 BarContent.qml
 BarEnd 1.0 BarEnd.qml
