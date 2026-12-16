@@ -12,6 +12,8 @@ Scope {
   property string noteDraft: ""
   LazyLoader { id: note; QuickNote { draft: root.noteDraft; onDraftEdited: text => root.noteDraft = text; onCloseRequested: note.active = false } }
   Alerts {}
+  // The night light schedule runs whether or not its bar piece is shown.
+  Component.onCompleted: NightState.refresh()
   LazyLoader { id: workshop; Workshop { onCloseRequested: workshop.active = false } }
   LazyLoader { id: lyrics; Lyrics { onCloseRequested: lyrics.active = false } }
   LazyLoader { active: Notify.centerOpen; NotifyCenter {} }

@@ -132,7 +132,7 @@ ShellRoot {
 
   // Resident but invisible: it only appears while hypr-canvas moves the camera.
   CanvasMap {}
-  CanvasDots {}
+  LazyLoader { active: Theme.canvasDots; CanvasDots {} }
   Lock { id: lockScreen }
   Extras {}
 

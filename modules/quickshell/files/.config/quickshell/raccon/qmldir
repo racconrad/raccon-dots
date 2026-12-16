@@ -76,6 +76,8 @@ BarHardware 1.0 BarHardware.qml
 BarCanvas 1.0 BarCanvas.qml
 BarAwake 1.0 BarAwake.qml
 singleton SysStats 1.0 SysStats.qml
+singleton NetState 1.0 NetState.qml
+singleton NightState 1.0 NightState.qml
 BarMusic 1.0 BarMusic.qml
 BarStat 1.0 BarStat.qml
 BarStatus 1.0 BarStatus.qml

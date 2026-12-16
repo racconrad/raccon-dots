@@ -29,22 +29,27 @@ Grid {
   onWantedChanged: arrange()
   Component.onCompleted: arrange()
 
-  // Pieces the user hid wait here, out of sight.
+  // A hidden piece is never created, so it costs nothing. The loader stays to keep a place in the order.
+  component Piece: Loader {
+    required property string piece
+    active: root.wanted.includes(piece)
+  }
+
   Item {
     id: pool
     visible: false
-    BarMusic { id: musicPiece; iconFont: root.iconFont; cardOpen: root.musicOpen }
-    BarTray { id: trayPiece }
-    BarPrivacy { id: privacyPiece; iconFont: root.iconFont }
-    BarHardware { id: hardwarePiece; iconFont: root.iconFont }
-    BarSystem { id: systemPiece; iconFont: root.iconFont }
-    BarCanvas { id: canvasPiece; iconFont: root.iconFont }
-    BarAwake { id: awakePiece }
-    BarNet { id: netPiece; iconFont: root.iconFont }
-    BarStatus { id: statusPiece; iconFont: root.iconFont }
-    BarNight { id: nightPiece; iconFont: root.iconFont }
-    BarTouch { id: touchPiece }
-    BarNotify { id: notifyPiece; iconFont: root.iconFont }
-    BarClock { id: clockPiece; iconFont: root.iconFont; narrow: root.narrow }
+    Piece { id: musicPiece; piece: "music"; sourceComponent: BarMusic { iconFont: root.iconFont; cardOpen: root.musicOpen } }
+    Piece { id: trayPiece; piece: "tray"; sourceComponent: BarTray {} }
+    Piece { id: privacyPiece; piece: "privacy"; sourceComponent: BarPrivacy { iconFont: root.iconFont } }
+    Piece { id: hardwarePiece; piece: "hardware"; sourceComponent: BarHardware { iconFont: root.iconFont } }
+    Piece { id: systemPiece; piece: "system"; sourceComponent: BarSystem { iconFont: root.iconFont } }
+    Piece { id: canvasPiece; piece: "canvas"; sourceComponent: BarCanvas { iconFont: root.iconFont } }
+    Piece { id: awakePiece; piece: "awake"; sourceComponent: BarAwake {} }
+    Piece { id: netPiece; piece: "net"; sourceComponent: BarNet { iconFont: root.iconFont } }
+    Piece { id: statusPiece; piece: "status"; sourceComponent: BarStatus { iconFont: root.iconFont } }
+    Piece { id: nightPiece; piece: "night"; sourceComponent: BarNight { iconFont: root.iconFont } }
+    Piece { id: touchPiece; piece: "touch"; sourceComponent: BarTouch {} }
+    Piece { id: notifyPiece; piece: "notify"; sourceComponent: BarNotify { iconFont: root.iconFont } }
+    Piece { id: clockPiece; piece: "clock"; sourceComponent: BarClock { iconFont: root.iconFont; narrow: root.narrow } }
   }
 }

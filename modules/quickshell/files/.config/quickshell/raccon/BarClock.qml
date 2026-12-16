@@ -18,7 +18,7 @@ Grid {
   readonly property var errColors: Theme.tone("error")
 
   function updateTime() {
-    const d = new Date();
+    const d = ticker.date;
     const seconds = Prefs.clockSeconds ? ":ss" : "";
     const text = Qt.formatTime(d, Prefs.clock12h ? "h:mm" + seconds + " AP" : "hh:mm" + seconds);
     // A side bar has no room for AM or PM beside the digits.
@@ -27,13 +27,15 @@ Grid {
     root.longDate = Qt.formatDate(d, "dddd, d MMMM yyyy");
   }
 
-  Timer {
-    interval: 1000
-    running: true
-    repeat: true
-    triggeredOnStart: true
-    onTriggered: root.updateTime()
+  SystemClock {
+    id: ticker
+    precision: Prefs.clockSeconds ? SystemClock.Seconds : SystemClock.Minutes
+    onDateChanged: root.updateTime()
   }
+  // The time format depends on settings that can change between ticks.
+  readonly property string format: [Prefs.clock12h, Prefs.clockSeconds, Theme.barVertical].join()
+  onFormatChanged: updateTime()
+  Component.onCompleted: updateTime()
 
   Paper {
     tip: "Display options"

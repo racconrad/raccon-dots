@@ -16,12 +16,13 @@ Item {
   readonly property bool isPlaying: Boolean(player && player.isPlaying)
   readonly property var colors: Theme.tone("tertiary")
 
-  visible: !cardOpen && Theme.musicShown
+  readonly property bool shown: !cardOpen && Theme.musicShown
+  visible: shown
   // The transport controls only fit along a horizontal edge; a side bar keeps the round button.
   readonly property bool expanded: isPlaying && !Theme.barVertical
   implicitWidth: expanded ? content.implicitWidth + 16 : 30
   implicitHeight: 30
-  width: implicitWidth
+  width: shown ? implicitWidth : 0
   height: implicitHeight
   Behavior on implicitWidth { enabled: Theme.animations; NumberAnimation { duration: Theme.motionBase; easing.type: Easing.OutCubic } }
 

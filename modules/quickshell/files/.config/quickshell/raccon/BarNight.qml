@@ -1,54 +1,11 @@
 import QtQuick
-import Quickshell
-import Quickshell.Io
 
 Paper {
   id: root
   property string iconFont: "Eva-Icons"
 
-  property bool on: false
-  property bool auto: false
-  property int temp: 4000
-
-  readonly property string bin: Quickshell.env("HOME") + "/.local/bin/raccon-nightlight"
   readonly property var paperColors: Theme.tone("paper")
   readonly property var primaryColors: Theme.tone("primary")
-
-  function run(arg) {
-    Quickshell.execDetached([root.bin, arg]);
-    refreshTimer.restart();
-  }
-
-  Process {
-    id: statusProc
-    command: [root.bin, "status"]
-    stdout: StdioCollector {
-      onStreamFinished: {
-        try {
-          const s = JSON.parse(String(text));
-          root.on = !!s.on;
-          root.auto = !!s.auto;
-          root.temp = s.temp | 0;
-        } catch (_) {}
-      }
-    }
-  }
-
-  // Lets the script finish before status is read back.
-  Timer {
-    id: refreshTimer
-    interval: 400
-    onTriggered: if (!statusProc.running) statusProc.running = true
-  }
-
-  Timer {
-    interval: 600000
-    running: root.auto
-    repeat: true
-    onTriggered: root.run("auto")
-  }
-
-  Component.onCompleted: refreshTimer.restart()
 
   HoverHandler { id: hh }
 
@@ -57,14 +14,14 @@ Paper {
   Behavior on width { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
   implicitWidth: width
   implicitHeight: height
-  fill: root.on ? root.primaryColors.bg : root.paperColors.bg
+  fill: NightState.on ? root.primaryColors.bg : root.paperColors.bg
   ink: Theme.ink
   shadowColor: "transparent"
   border: Theme.border
   shadowOffset: 4
   radius: height / 2
-  tip: (root.on ? "Night light on, " + root.temp + "K" + (root.auto ? " (auto)" : "") : "Night light off") + "\nClick to toggle · scroll for warmth · right-click for auto"
-  bare: !root.on
+  tip: (NightState.on ? "Night light on, " + NightState.temp + "K" + (NightState.auto ? " (auto)" : "") : "Night light off") + "\nClick to toggle · scroll for warmth · right-click for auto"
+  bare: !NightState.on
   tilt: 0
 
   Row {
@@ -74,10 +31,10 @@ Paper {
 
     Text {
       anchors.verticalCenter: parent.verticalCenter
-      text: root.on ? "" : ""
+      text: NightState.on ? "" : ""
       font.family: root.iconFont
       font.pixelSize: 15
-      color: root.on ? root.primaryColors.fg : root.paperColors.fg
+      color: NightState.on ? root.primaryColors.fg : root.paperColors.fg
     }
   }
 
@@ -85,7 +42,7 @@ Paper {
     anchors.fill: parent
     acceptedButtons: Qt.LeftButton | Qt.RightButton
     cursorShape: Qt.PointingHandCursor
-    onClicked: mouse => root.run(mouse.button === Qt.RightButton ? "auto" : "toggle")
-    onWheel: wheel => root.run(wheel.angleDelta.y > 0 ? "cooler" : "warmer")
+    onClicked: mouse => NightState.run(mouse.button === Qt.RightButton ? "auto" : "toggle")
+    onWheel: wheel => NightState.run(wheel.angleDelta.y > 0 ? "cooler" : "warmer")
   }
 }

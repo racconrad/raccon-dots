@@ -16,7 +16,7 @@ Paper {
   implicitHeight: 30
   implicitWidth: 28
   height: 30
-  width: implicitWidth
+  width: Notify.external ? 0 : implicitWidth
 
   fill: dnd ? tertiaryColors.bg : paperColors.bg
   ink: Theme.ink

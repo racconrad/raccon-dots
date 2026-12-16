@@ -5,7 +5,7 @@ import Quickshell.Services.SystemTray
 Paper {
   id: root
   visible: SystemTray.items.values.length > 0
-  width: Theme.barVertical ? 34 : trayRow.width + 16
+  width: SystemTray.items.values.length === 0 ? 0 : Theme.barVertical ? 34 : trayRow.width + 16
   height: Theme.barVertical ? trayRow.height + 16 : 34
   implicitWidth: width
   implicitHeight: height
