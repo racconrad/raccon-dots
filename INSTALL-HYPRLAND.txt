@@ -18,6 +18,8 @@ Arch / CachyOS, Hyprland 0.57 (Lua config). Run in order. Wayfire has been retir
    Without the installer, by hand:
    cp -r modules/hyprland/files/.config/hypr ~/.config/hypr
    cargo build --release --locked --manifest-path crates/hypr-canvas/Cargo.toml
+   cargo build --release --locked --bin raccon --manifest-path crates/raccon/Cargo.toml
+   install -Dm755 crates/raccon/target/release/raccon ~/.local/bin/raccon
    install -Dm755 crates/hypr-canvas/target/release/hypr-canvas ~/.local/bin/hypr-canvas
 
 4. Check the configuration before logging in
