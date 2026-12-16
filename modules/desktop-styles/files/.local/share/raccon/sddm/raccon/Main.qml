@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Window
 import QtQuick.Layouts
 import QtQuick.Controls.Basic as Controls
+import QtQuick.Shapes
 
 Rectangle {
     id: root
@@ -27,7 +28,7 @@ Rectangle {
     readonly property bool motion: cfg("animations", "true") === "true"
     readonly property bool narrow: width < 900
     readonly property bool compact: height < 760
-    readonly property int inset: compact ? 20 : 28
+    readonly property int inset: compact ? 22 : 30
     property bool busy: false
     property bool entered: false
     property bool exiting: false
@@ -116,6 +117,49 @@ Rectangle {
         Behavior on opacity { enabled: root.motion; NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
     }
 
+    // Two slow colour fields from the palette keep a plain background from looking flat.
+    Item {
+        anchors.fill: parent
+        visible: root.cfg("wallpaper", "") === ""
+        opacity: root.entered ? 1.0 : 0.0
+        Behavior on opacity { enabled: root.motion; NumberAnimation { duration: 900; easing.type: Easing.OutCubic } }
+        property real drift: 0
+        SequentialAnimation on drift {
+            loops: Animation.Infinite
+            running: root.motion
+            NumberAnimation { to: 1; duration: 24000; easing.type: Easing.InOutSine }
+            NumberAnimation { to: 0; duration: 24000; easing.type: Easing.InOutSine }
+        }
+        Repeater {
+            model: [
+                { tone: root.accent, x: 0.22, y: 0.3, dx: 0.08, size: 0.62, alpha: 0.26 },
+                { tone: root.outline, x: 0.8, y: 0.78, dx: -0.1, size: 0.55, alpha: 0.4 }
+            ]
+            Shape {
+                id: blob
+                required property var modelData
+                readonly property real r: Math.max(root.width, root.height) * modelData.size
+                width: r * 2; height: r * 2
+                x: root.width * (modelData.x + modelData.dx * parent.drift) - r
+                y: root.height * modelData.y - r
+                ShapePath {
+                    strokeColor: "transparent"
+                    fillGradient: RadialGradient {
+                        centerX: blob.r; centerY: blob.r; centerRadius: blob.r
+                        focalX: blob.r; focalY: blob.r
+                        GradientStop { position: 0; color: Qt.rgba(blob.modelData.tone.r, blob.modelData.tone.g, blob.modelData.tone.b, blob.modelData.alpha) }
+                        GradientStop { position: 1; color: Qt.rgba(blob.modelData.tone.r, blob.modelData.tone.g, blob.modelData.tone.b, 0) }
+                    }
+                    startX: 0; startY: 0
+                    PathLine { x: blob.width; y: 0 }
+                    PathLine { x: blob.width; y: blob.height }
+                    PathLine { x: 0; y: blob.height }
+                    PathLine { x: 0; y: 0 }
+                }
+            }
+        }
+    }
+
     component Label: Text {
         color: root.foreground
         font.family: root.family
@@ -142,10 +186,10 @@ Rectangle {
         Keys.onReturnPressed: if (enabled) clicked()
         Keys.onEnterPressed: if (enabled) clicked()
         background: Rectangle {
-            radius: Math.min(root.corner, 10)
-            color: action.primary || action.hovered || action.down ? root.accent : "transparent"
-            border.width: action.visualFocus ? 2 : (action.primary ? 0 : root.edge)
-            border.color: action.visualFocus ? root.accent : root.outline
+            radius: height / 2
+            color: action.primary || action.hovered || action.down ? root.accent : root.field
+            border.width: action.visualFocus ? 2 : 0
+            border.color: root.foreground
             Behavior on color { enabled: root.motion; ColorAnimation { duration: 110 } }
             Behavior on border.color { enabled: root.motion; ColorAnimation { duration: 110 } }
         }
@@ -153,8 +197,8 @@ Rectangle {
     component Field: Controls.TextField {
         id: input
         implicitHeight: 48
-        leftPadding: 14
-        rightPadding: 14
+        leftPadding: 20
+        rightPadding: 20
         color: root.foreground
         placeholderTextColor: root.muted
         selectionColor: root.accent
@@ -165,17 +209,18 @@ Rectangle {
         onActiveFocusChanged: if (activeFocus) viewport.ensureVisible(input)
         background: Rectangle {
             color: root.field
-            radius: Math.min(root.corner, 10)
-            border.width: input.activeFocus ? 2 : root.edge
-            border.color: input.activeFocus ? root.accent : root.outline
+            radius: height / 2
+            border.width: input.activeFocus ? 2 : 0
+            border.color: root.accent
         }
     }
 
     // Clock belongs to the wallpaper. It recedes on smaller displays.
     Column {
-        x: card.x + 4
-        y: Math.max(24, card.y - height - 32)
-        spacing: 4
+        x: card.x
+        width: card.width
+        y: Math.max(24, card.y - height - 28)
+        spacing: 0
         visible: root.height > 850 && !root.narrow
         opacity: root.exiting ? 0.0 : (root.entered ? 1.0 : 0.0)
         transform: Translate {
@@ -183,8 +228,8 @@ Rectangle {
             Behavior on y { enabled: root.motion; NumberAnimation { duration: root.exiting ? 220 : 360; easing.type: root.exiting ? Easing.InCubic : Easing.OutCubic } }
         }
         Behavior on opacity { enabled: root.motion; NumberAnimation { duration: root.exiting ? 200 : 340; easing.type: root.exiting ? Easing.InCubic : Easing.OutCubic } }
-        Label { text: Qt.formatTime(root.now, "h:mm ap").toUpperCase(); font.pixelSize: 44; font.weight: Font.DemiBold }
-        Label { text: Qt.formatDate(root.now, "dddd, d MMMM"); color: root.muted; font.pixelSize: 15 }
+        Label { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: Qt.formatTime(root.now, "h:mm"); font.pixelSize: 84; font.weight: Font.ExtraBold }
+        Label { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: Qt.formatDate(root.now, "dddd, d MMMM").toUpperCase(); color: root.muted; font.pixelSize: 17; font.letterSpacing: 2 }
     }
     Timer { interval: 10000; running: true; repeat: true; onTriggered: root.now = new Date() }
 
@@ -204,14 +249,13 @@ Rectangle {
 
         Rectangle {
             id: card
-            x: root.narrow ? (viewport.width - width) / 2 : Math.round(viewport.width * 0.075)
-            y: Math.max(24, (viewport.height - height) / 2)
-            width: Math.min(440, viewport.width - 32)
+            x: (viewport.width - width) / 2
+            y: Math.max(24, (viewport.height - height) / 2 + (root.height > 850 ? 70 : 0))
+            width: Math.min(420, viewport.width - 32)
             height: form.implicitHeight + 2 * root.inset
-            color: root.surface
-            radius: root.corner
-            border.width: root.edge
-            border.color: root.outline
+            color: Qt.rgba(root.surface.r, root.surface.g, root.surface.b, 0.88)
+            radius: root.corner * 1.6
+            border { width: 1; color: Qt.rgba(root.outline.r, root.outline.g, root.outline.b, 0.55) }
             opacity: root.exiting ? 0.0 : (root.entered ? 1.0 : 0.0)
             scale: root.exiting ? 0.96 : (root.entered ? 1.0 : 0.96)
             transform: Translate {
@@ -238,24 +282,26 @@ Rectangle {
 
                 RowLayout {
                     Layout.fillWidth: true
+                    Layout.bottomMargin: root.compact ? 14 : 20
                     spacing: 12
-                    Action {
-                        icon.source: "icons/menu.svg"
-                        enabled: false
-                        opacity: 1
-                        implicitWidth: 40
-                        implicitHeight: 40
-                        background: Rectangle { color: root.field; radius: Math.min(root.corner, 10) }
-                        Accessible.name: "Raccon"
+                    Rectangle {
+                        Layout.preferredWidth: 52; Layout.preferredHeight: 52
+                        radius: 26
+                        color: root.accent
+                        Label {
+                            anchors.centerIn: parent
+                            text: (username.text || sddm.hostName || "?").charAt(0).toUpperCase()
+                            color: root.onAccent; font.pixelSize: 24; font.weight: Font.ExtraBold
+                        }
                     }
-                    Label { text: "Raccon"; font.pixelSize: 20; font.weight: Font.DemiBold; Layout.fillWidth: true }
-                    Label { text: sddm.hostName; color: root.muted; font.pixelSize: 12; Layout.maximumWidth: 150 }
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: 0
+                        Label { text: qsTr("Welcome back"); font.pixelSize: 26; font.weight: Font.ExtraBold; Layout.fillWidth: true }
+                        Label { text: sddm.hostName; color: root.muted; font.pixelSize: 13; Layout.fillWidth: true }
+                    }
                 }
-                Rectangle { Layout.fillWidth: true; Layout.topMargin: root.compact ? 16 : 20; Layout.bottomMargin: root.compact ? 16 : 24; height: 1; color: root.outline }
-                Label { text: qsTr("Welcome back"); font.pixelSize: 26; font.weight: Font.DemiBold; Layout.fillWidth: true }
-                Label { text: qsTr("Sign in to your desktop."); color: root.muted; Layout.topMargin: 6; Layout.bottomMargin: root.compact ? 16 : 24; Layout.fillWidth: true }
 
-                Label { text: qsTr("User"); Layout.bottomMargin: 8 }
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: 6
@@ -294,7 +340,7 @@ Rectangle {
                             exit: Transition {
                                 NumberAnimation { property: "opacity"; from: 1; to: 0; duration: root.motion ? 110 : 0 }
                             }
-                            background: Rectangle { color: root.field; radius: Math.min(root.corner, 10); border.width: 1; border.color: root.outline }
+                            background: Rectangle { color: root.field; radius: Math.min(root.corner, 14) }
                             Instantiator {
                                 id: userItems
                                 model: userModel
@@ -305,7 +351,7 @@ Rectangle {
                                     font.family: root.family
                                     font.pixelSize: 14
                                     contentItem: Label { text: parent.text; color: parent.highlighted ? root.onAccent : root.foreground }
-                                    background: Rectangle { color: parent.highlighted ? root.accent : "transparent"; radius: Math.min(root.corner, 6) }
+                                    background: Rectangle { color: parent.highlighted ? root.accent : "transparent"; radius: height / 2 }
                                     onTriggered: { username.text = name; password.forceActiveFocus(); }
                                 }
                                 onObjectAdded: (index, object) => users.insertItem(index, object)
@@ -314,9 +360,9 @@ Rectangle {
                         }
                     }
                 }
-                Label { text: qsTr("Password"); Layout.topMargin: root.compact ? 12 : 16; Layout.bottomMargin: 8 }
                 RowLayout {
                     Layout.fillWidth: true
+                    Layout.topMargin: 10
                     spacing: 6
                     Field {
                         id: password
@@ -343,14 +389,14 @@ Rectangle {
                         KeyNavigation.backtab: password
                     }
                 }
-                Label { text: qsTr("Session"); Layout.topMargin: root.compact ? 12 : 16; Layout.bottomMargin: 8 }
+                Label { text: qsTr("Session"); color: root.muted; font.pixelSize: 12; Layout.topMargin: root.compact ? 12 : 16; Layout.bottomMargin: 6 }
                 Controls.ComboBox {
                     id: session
                     objectName: "session"
                     Layout.fillWidth: true
                     implicitHeight: 44
-                    leftPadding: 14
-                    rightPadding: 40
+                    leftPadding: 20
+                    rightPadding: 44
                     model: sessionModel
                     textRole: "name"
                     currentIndex: sessionModel.lastIndex
@@ -365,9 +411,9 @@ Rectangle {
                     indicator: Image { x: session.width - width - 14; y: (session.height - height) / 2; width: 14; height: 14; source: "icons/down.svg" }
                     background: Rectangle {
                         color: root.field
-                        radius: Math.min(root.corner, 10)
-                        border.width: session.visualFocus ? 2 : root.edge
-                        border.color: session.visualFocus ? root.accent : root.outline
+                        radius: height / 2
+                        border.width: session.visualFocus ? 2 : 0
+                        border.color: root.accent
                     }
                     delegate: Controls.ItemDelegate {
                         required property string name
@@ -376,7 +422,7 @@ Rectangle {
                         implicitHeight: 44
                         highlighted: session.highlightedIndex === index
                         contentItem: Label { text: parent.name; color: parent.highlighted ? root.onAccent : root.foreground; verticalAlignment: Text.AlignVCenter }
-                        background: Rectangle { color: parent.highlighted ? root.accent : "transparent"; radius: Math.min(root.corner, 6) }
+                        background: Rectangle { color: parent.highlighted ? root.accent : "transparent"; radius: height / 2 }
                     }
                     popup: Controls.Popup {
                         y: session.height + 4
@@ -391,7 +437,7 @@ Rectangle {
                             NumberAnimation { property: "opacity"; from: 1; to: 0; duration: root.motion ? 110 : 0 }
                         }
                         contentItem: ListView { clip: true; implicitHeight: contentHeight; model: session.popup.visible ? session.delegateModel : null; currentIndex: session.highlightedIndex; boundsBehavior: Flickable.StopAtBounds; Controls.ScrollBar.vertical: Controls.ScrollBar {} }
-                        background: Rectangle { color: root.field; radius: Math.min(root.corner, 10); border.width: 1; border.color: root.outline }
+                        background: Rectangle { color: root.field; radius: Math.min(root.corner, 14) }
                     }
                 }
                 Label {
@@ -449,8 +495,8 @@ Rectangle {
                     Layout.topMargin: 10
                     text: qsTr("Tab: navigate · Alt+S: session · Alt+R/P: power · Esc: reset")
                     color: root.muted
-                    font.pixelSize: 11
-                    opacity: 0.72
+                    font.pixelSize: 12
+                    opacity: 0.8
                     horizontalAlignment: Text.AlignHCenter
                 }
             }
@@ -476,7 +522,7 @@ Rectangle {
         }
         onOpened: powerCancelBtn.forceActiveFocus()
         onClosed: password.forceActiveFocus()
-        background: Rectangle { color: root.surface; radius: root.corner; border.width: 1; border.color: root.outline }
+        background: Rectangle { color: root.surface; radius: root.corner * 2 }
         Controls.Overlay.modal: Rectangle { color: "#99000000" }
         contentItem: ColumnLayout {
             spacing: 20

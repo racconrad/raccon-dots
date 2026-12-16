@@ -53,9 +53,7 @@ def prepare(home, output, background='solid'):
             color = colors.get('surface', '')
         if re.fullmatch(r'#[0-9a-fA-F]{6}', color):
             values[key] = color
-    values['font'] = tokens.get('font', values['font'])
-    values['radius'] = str(max(0, min(32, int(tokens.get('radius', 14)))))
-    values['border'] = str(max(0, min(3, int(tokens.get('border', 1)))))
+    # Shape and type come from the theme itself; only colours follow the active palette.
     values['animations'] = str(not tokens.get('strict', False)).lower()
     # A font in HOME is invisible to the greeter; bundle it and its license.
     match = subprocess.run(['fc-match', '-f', '%{file}', values['font']], capture_output=True, text=True, check=True)
@@ -71,10 +69,13 @@ def prepare(home, output, background='solid'):
                 shutil.copyfile(license_file, output / 'assets' / filename)
     values['wallpaper'] = ''
     if background == 'wallpaper':
-        current = home / '.cache/current-wallpaper'
-        image = Path(current.read_text().strip()) if current.is_file() else Path('/nonexistent')
-        if image.suffix.lower() not in ('.png', '.jpg', '.jpeg', '.webp', '.bmp'):
-            image = home / '.cache/wallpaper-frame.png'
+        # The lock screen's tinted, blurred still keeps login and lock looking alike.
+        image = home / '.cache/lock-wallpaper.png'
+        if not image.is_file():
+            current = home / '.cache/current-wallpaper'
+            image = Path(current.read_text().strip()) if current.is_file() else Path('/nonexistent')
+            if image.suffix.lower() not in ('.png', '.jpg', '.jpeg', '.webp', '.bmp'):
+                image = home / '.cache/wallpaper-frame.png'
         if not image.is_file():
             raise ValueError('No readable wallpaper still image is available')
         target = output / 'assets' / ('wallpaper' + image.suffix.lower())
