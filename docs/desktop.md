@@ -22,7 +22,7 @@ Full-screen pickers open over IPC (`qs -c raccon ipc call raccon toggle NAME`) a
 
 ## Notifications, indicators and utility screens
 
-The shell is the notification server: popups close after the configured duration (1, 3, 5 or 8 s in the menu's Config page) and stay in the center (<kbd>Super</kbd>+<kbd>N</kbd>), grouped by application, until dismissed. Volume, microphone and brightness keys go through `raccon-osd`.
+The shell is the notification server: popups close after the configured duration (1, 3, 5 or 8 s in Workshop → System) and stay in the center (<kbd>Super</kbd>+<kbd>N</kbd>), grouped by application, until dismissed. Volume, microphone and brightness keys go through `raccon-osd`.
 
 | Shortcut | Screen or tool |
 | --- | --- |
@@ -36,11 +36,11 @@ Weather is off until you save a city, which is sent to open-meteo.com. Opening t
 
 ## Bar position
 
-The bar sits on the bottom edge by default. Cycle bottom, left, top and right from the menu's Config page, or set `bar_position` in `~/.config/raccon/config.json`. Side bars drop labels that do not fit, such as network speeds and the date.
+The bar sits on the bottom edge by default. Cycle bottom, left, top and right from Workshop → Bar, or set `bar_position` in `~/.config/raccon/config.json`. Side bars drop labels that do not fit, such as network speeds and the date.
 
 ## Workshop
 
-<kbd>Super</kbd>+<kbd>,</kbd> (or the button on the menu's Config page) opens the workshop. Changes apply at once.
+<kbd>Super</kbd>+<kbd>,</kbd> (or the menu's Config button) opens the workshop. Changes apply at once.
 
 | Section | What it changes |
 | --- | --- |
@@ -116,3 +116,29 @@ To use it in an existing Oh My Zsh setup, copy [`raccon.zsh-theme`](../modules/z
 - **SDDM theme:** `./extras/install-sddm.sh --preview`, then `--apply` (sudo, saves a backup). See [extras/sddm](../extras/sddm/README.md).
 - **Boot splash:** Setup page, see [install](install.md#setup-actions).
 - **Polkit dialogs:** `hyprpolkitagent` is included with the `hyprland` module.
+
+## Bar shapes and pieces
+
+Workshop → Bar offers the classic shape, a centred island or no bar. Pieces can be reordered, hidden, and some of their parts switched off. A hidden piece is not created, so it costs nothing. The workspaces, open windows and status sections can each be switched off.
+
+Workspaces take one to ten entries with your own tags. The clock accepts a custom time and date format (Qt syntax: `HH`, `mm`, `ss`, `AP`, `ddd`, `MMM`). Workshop → Colors applies changes as you make them unless **Apply as you change** is off. The Workshop scales with the screen.
+
+Workshop → System → Diagnostics runs `raccon doctor`, shows the shell's recent warnings, copies the report and restarts the shell.
+
+## Your own widgets
+
+Each `.json` file in `~/.config/raccon/widgets/` becomes a bar piece named after the file:
+
+```json
+{ "icon": "󰣇", "command": "checkupdates | wc -l", "interval": 600,
+  "click": "kitty -e sudo pacman -Syu" }
+```
+
+| Field | Meaning |
+| --- | --- |
+| `command` | Required. Run with `sh -c`; the last line it prints is shown. Plain text or Waybar-style `{"text", "tooltip"}`. |
+| `interval` | Seconds between runs. Leave it out to run once, or for a command that keeps printing. |
+| `icon`, `label`, `tooltip` | Glyph beside the text, name in the piece list, hover text. |
+| `click`, `rightClick`, `middleClick`, `scrollUp`, `scrollDown` | Commands run on that action. |
+
+Widgets run nothing until **Run my widgets** is switched on in Workshop → Widgets. They can do anything your user can.
