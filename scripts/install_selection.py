@@ -193,9 +193,12 @@ def resolve_modules(requested, choices, ctx=None):
 
 def packages_for(modules, extra_packages=(), setup=(), ctx=None):
     packages = {p for name in modules for p in CATALOG['modules'][name]['packages']}
-    packages.update(extra_packages)
     for action in setup:
         packages.update(CATALOG['setup_actions'][action]['packages'])
+    # rustup already provides cargo, and pacman's rust package would conflict with it.
+    if Context(ctx).shutil.which('cargo'):
+        packages.discard('rust')
+    packages.update(extra_packages)
     return sorted(packages)
 
 

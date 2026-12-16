@@ -88,6 +88,8 @@ To use any other program, create `~/.config/raccon/apps.json`; installs and upda
 
 ## Setup actions
 
+Raccon Menu runs on the `raccon` binary, so installing it always builds `crates/raccon` into `~/.local/bin` (needs Rust; `rustup` works). `--update` copies configuration only; run the installer again to rebuild.
+
 The Setup page can install the VS Code extensions in [`extras/vscode-extensions.txt`](../extras/vscode-extensions.txt), sync Neovim plugins, or install the **Raccon Code** boot splash ([`extras/plymouth/raccon-code`](../extras/plymouth/raccon-code)). The splash needs sudo and the `plymouth` initramfs hook already enabled.
 
 ## Recovery

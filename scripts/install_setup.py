@@ -22,6 +22,8 @@ def setup_preflight(selection, home, ctx=None):
             needed = ['plymouth-set-default-theme', 'sudo']
         elif name == 'ai-skills':
             needed = ['npx']
+        elif name in ('hypr-canvas', 'raccon'):
+            needed = ['cargo']
         else:
             needed = ['code' if name == 'vscode-extensions' else 'nvim']
         if not selection['packages']:
@@ -91,6 +93,8 @@ def run_setup(selection, home, ctx=None):
                 command = ['sh', str(c.ROOT / 'extras/install-plymouth.sh')]
             elif name == 'hypr-canvas':
                 command = ['sh', str(c.ROOT / 'extras/install-hypr-canvas.sh')]
+            elif name == 'raccon':
+                command = ['sh', str(c.ROOT / 'extras/install-raccon.sh')]
             elif name == 'ai-skills':
                 command = [sys.executable, str(c.ROOT / 'scripts/capture_ai.py'), str(c.ROOT / 'modules/ai/files/.config/raccon-dots/ai-skills.json')]
             print(f'App setup: {CATALOG["setup_actions"][name]["label"]} ...', flush=True)

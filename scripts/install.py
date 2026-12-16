@@ -174,6 +174,9 @@ def main(argv=None):
         requested = with_previous(args.target, requested, choices_for(args))
     selection = selection_for(args, requested)
     modules = resolve_modules(selection['requested'], selection['choices'])
+    # Raccon Menu runs on the raccon binary, so a real desktop install always builds it.
+    if 'desktop' in modules and args.target == Path.home().resolve() and 'raccon' not in selection['setup']:
+        selection['setup'].append('raccon')
     execution = selection
     plan = file_plan(args.target, modules, selection['choices'], selection)
     preview(args.target, modules, selection['choices'], plan, args.files, selection)

@@ -505,7 +505,14 @@
       "label": "Build and install the hypr-canvas infinite canvas daemon (Rust)",
       "module": "hyprland",
       "packages": [
-        "cargo"
+        "rust"
+      ]
+    },
+    "raccon": {
+      "label": "Build and install the raccon binary behind Raccon Menu (Rust)",
+      "module": "desktop",
+      "packages": [
+        "rust"
       ]
     }
   }
