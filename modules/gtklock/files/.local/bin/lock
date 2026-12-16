@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Lock the session: the Quickshell lock screen once it has unlocked successfully, gtklock otherwise.
+# Lock the session: the Quickshell lock screen once it has unlocked successfully, gtklock until then.
 set -euo pipefail
 
 if pgrep -x gtklock >/dev/null 2>&1; then
@@ -27,14 +27,47 @@ if [[ -f "$cur_file" ]]; then
   fi
 fi
 
-quickshell_lock() {
-  jq -e '.lock_verified == true' "$HOME/.config/raccon/config.json" >/dev/null 2>&1 || return 1
-  qs -c raccon ipc call raccon lock >/dev/null 2>&1 || return 1
-  [[ "$(qs -c raccon ipc call raccon locked 2>/dev/null)" == true ]]
+# A video wallpaper cannot play on a lock surface, so cut a short blurred loop of it once and reuse it.
+frames="$cache_dir/lock-frames"
+if [[ -f "$cur_file" ]]; then
+  wp="$(cat -- "$cur_file")"
+  case "${wp,,}" in
+    *.mp4|*.webm|*.mkv|*.mov)
+      if [[ -f "$wp" && "$(cat "$frames/source" 2>/dev/null)" != "$wp" ]] && command -v ffmpeg >/dev/null 2>&1; then
+        rm -rf "$frames"; mkdir -p "$frames"
+        if ffmpeg -nostdin -loglevel error -y -t 4 -i "$wp" \
+          -vf "fps=8,scale=960:-2:flags=bilinear,boxblur=8:2,eq=brightness=-0.16:saturation=0.92" \
+          -q:v 5 "$frames/%03d.jpg" 2>/dev/null; then
+          ls "$frames" | grep -c '\.jpg$' > "$frames/count"
+          printf '%s' "$wp" > "$frames/source"
+        else
+          rm -rf "$frames"
+        fi
+      fi
+      ;;
+  esac
+fi
+
+verified() {
+  jq -e '.lock_verified == true' "$HOME/.config/raccon/config.json" >/dev/null 2>&1
 }
 
-if quickshell_lock; then
-  exit 0
+# The session lock engages asynchronously, so confirm it before reporting success.
+quickshell_lock() {
+  qs -c raccon ipc call raccon lock >/dev/null 2>&1 || return 1
+  local i
+  for i in 1 2 3 4 5 6 7 8 9 10; do
+    [[ "$(qs -c raccon ipc call raccon locked 2>/dev/null)" == true ]] && return 0
+    sleep 0.2
+  done
+  return 1
+}
+
+# Once the Quickshell lock has been verified it is the only lock; gtklock stays the first-run default.
+if verified; then
+  quickshell_lock && exit 0
+  notify-send -u critical "Lock failed" "The Quickshell lock did not engage" 2>/dev/null || true
+  exit 1
 fi
 
 if [[ -f "$lock_bg" ]]; then

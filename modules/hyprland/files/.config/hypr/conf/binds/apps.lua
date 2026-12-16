@@ -37,8 +37,7 @@ hl.bind(mod .. " + CTRL + W",                run("~/.local/bin/raccon-float wall
 hl.bind(mod .. " + SHIFT + W",               run("~/.local/bin/wallpaper-pick --random"))
 
 hl.bind(mod .. " + SHIFT + L",               run(p.lock))
-hl.bind(mod .. " + CTRL + L",                run(p.lock))
--- Unlocking here once makes it the default for the two binds above and for the idle lock.
+-- Tries the Quickshell lock; the first successful unlock makes it the default for Super+Shift+L and the idle lock.
 hl.bind(mod .. " + ALT + L",                 run("qs -c raccon ipc call raccon lock"))
 hl.bind(mod .. " + CTRL + Q",                run(p.session))
 hl.bind(mod .. " + L",                       run(p.session))

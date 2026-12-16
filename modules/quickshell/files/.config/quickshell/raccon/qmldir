@@ -11,12 +11,10 @@ FloatBody 1.0 FloatBody.qml
 FloatSession 1.0 FloatSession.qml
 Lock 1.0 Lock.qml
 LockBlock 1.0 LockBlock.qml
-LockConfetti 1.0 LockConfetti.qml
+LockClock 1.0 LockClock.qml
 LockKeys 1.0 LockKeys.qml
 LockFace 1.0 LockFace.qml
-LockRing 1.0 LockRing.qml
 LockShape 1.0 LockShape.qml
-LockSparks 1.0 LockSparks.qml
 LockTile 1.0 LockTile.qml
 LockWallpaper 1.0 LockWallpaper.qml
 Menu 1.0 Menu.qml

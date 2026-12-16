@@ -10,6 +10,8 @@ Item {
   property bool open: false
   property bool shift: false
   property bool symbols: false
+  visible: Prefs.lockKeypad
+  onVisibleChanged: if (!visible) open = false
   readonly property real reach: pad.height + 92
   readonly property var rows: symbols
     ? ["!@#$%^&*()", "-_=+[]{};:", "'\",.<>/?", "\\|`~"]

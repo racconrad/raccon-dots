@@ -12,6 +12,8 @@ Scope {
   property string typed: ""
   property string message: ""
   property bool checking: false
+  // True while the unlock animation plays; the session opens when it ends.
+  property bool granted: false
   signal cleared
   readonly property bool locked: lockState.locked
 
@@ -19,11 +21,12 @@ Scope {
 
   function lock() {
     root.message = "";
+    root.granted = false;
     lockState.locked = true;
   }
 
   function submit() {
-    if (root.typed === "" || root.checking) return;
+    if (root.typed === "" || root.checking || root.granted) return;
     root.checking = true;
     pam.start();
   }
@@ -37,8 +40,8 @@ Scope {
       root.checking = false;
       if (result === PamResult.Success) {
         if (Theme.settings.lock_verified !== true) Theme.setting("lock_verified", true);
-        lockState.locked = false;
-        root.typed = "";
+        root.granted = true;
+        unlockTimer.start();
       } else {
         root.message = "Wrong password";
         root.typed = "";
@@ -49,6 +52,13 @@ Scope {
       root.checking = false;
       root.message = "Authentication is unavailable";
     }
+  }
+
+  // Long enough for the block to finish building.
+  Timer {
+    id: unlockTimer
+    interval: Theme.animations ? 1000 : 0
+    onTriggered: { lockState.locked = false; root.granted = false; root.typed = ""; }
   }
 
   WlSessionLock {
