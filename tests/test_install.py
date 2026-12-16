@@ -450,6 +450,19 @@ class InstallTests(unittest.TestCase):
         self.assertEqual(installer.load_selection(self.home), first)
         self.assertIn('shell fish', (self.home / '.config/kitty/kitty.conf').read_text())
 
+    def test_files_dropped_by_a_newer_version_are_removed_unless_edited(self):
+        modules, plan = self.plan(['shell'])
+        retired = {'.config/retired.qml': (b'old\n', 0o644), '.config/edited.qml': (b'old\n', 0o644)}
+        with redirect_stdout(self.output):
+            installer.apply_plan(self.home, {**plan, **retired}, modules, self.choices)
+            (self.home / '.config/edited.qml').write_text('mine\n')
+            backup = installer.apply_plan(self.home, plan, modules, self.choices, partial=True)
+            self.assertTrue(backup)
+            self.assertFalse((self.home / '.config/retired.qml').exists())
+            self.assertEqual((self.home / '.config/edited.qml').read_text(), 'mine\n')
+            installer.restore(backup, self.home)
+        self.assertEqual((self.home / '.config/retired.qml').read_text(), 'old\n')
+
     def test_external_setup_with_temporary_target_is_rejected_before_file_installation(self):
         with redirect_stdout(self.output), patch('sys.stderr', self.output):
             with self.assertRaises(SystemExit):

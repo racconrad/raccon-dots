@@ -116,6 +116,25 @@ def undo(home, backup, records, ctx=None):
             c.atomic_write(dest, source.read_bytes(), record['mode'])
 
 
+def obsolete_files(home, plan, previous, modules, partial, ctx=None):
+    """Installed files that no module ships any more and that were never edited."""
+    c = Context(ctx)
+    # A file cannot be traced to its module, so a selective update leaves them all alone.
+    if partial and set(previous.get('modules', [])) - set(modules):
+        return []
+    stale = []
+    for relative, entry in previous.get('files', {}).items():
+        # profile.json is written by the installer itself, so no module ships it.
+        if relative in plan or relative == '.config/raccon-dots/profile.json':
+            continue
+        if any((module / 'files' / relative).is_file() for module in (c.ROOT / 'modules').iterdir()):
+            continue
+        recorded = f"{entry.get('sha256')}:{oct(entry.get('mode', 0))}"
+        if c.digest(c.safe_destination(home, relative)) == recorded:
+            stale.append(relative)
+    return stale
+
+
 def apply_plan(home, plan, modules, choices, selection=None, partial=False, expected=None, ctx=None):
     c = Context(ctx)
     plan = dict(plan)
@@ -130,6 +149,7 @@ def apply_plan(home, plan, modules, choices, selection=None, partial=False, expe
                 raise ValueError(f'File changed after preview: {relative}; review the update again.')
         changes = {rel: value for rel, value in plan.items() if not c.unchanged(home / rel, *value)}
         previous = c.read_receipt(home)
+        stale = c.obsolete_files(home, plan, previous, modules, partial)
         old_modules = set(previous.get('modules', []))
         all_modules = set(modules) if selection is not None else old_modules.union(modules)
         for group in CATALOG['choices']:
@@ -149,8 +169,10 @@ def apply_plan(home, plan, modules, choices, selection=None, partial=False, expe
                             for rel, (data, mode) in plan.items()}
         if partial:
             receipt['files'] = {**previous.get('files', {}), **receipt['files']}
+            for relative in stale:
+                del receipt['files'][relative]
         comparable = {k: previous.get(k) for k in receipt}
-        if not changes and comparable == receipt:
+        if not changes and not stale and comparable == receipt:
             print('Everything is up to date. No files were replaced.')
             return None
         receipt['installed_at'] = datetime.now(timezone.utc).isoformat()
@@ -179,6 +201,14 @@ def apply_plan(home, plan, modules, choices, selection=None, partial=False, expe
                 records.append(record)
                 save_journal()
                 c.atomic_write(dest, data, mode)
+            for relative in stale:
+                dest = c.safe_destination(home, relative)
+                saved = backup / 'files' / relative
+                saved.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(dest, saved)
+                records.append({'path': relative, 'previous': 'file', 'after': 'missing', 'mode': dest.stat().st_mode & 0o777})
+                save_journal()
+                dest.unlink()
             journal['status'] = 'installed'
             save_journal()
         except BaseException:
@@ -220,6 +250,8 @@ def preview(home, modules, choices, plan, show_files=False, selection=None, ctx=
     print('Features and apps: ' + ', '.join(modules))
     print('Alternatives: ' + ', '.join(f'{k}={v}' for k, v in choices.items()))
     print(f'Configuration files: {len(plan)} | changes: {changed}')
+    for relative in c.obsolete_files(home, plan, c.read_receipt(home), modules, selection is None):
+        print(f'  remove {relative}')
     selection = selection or {}
     actions = selection.get('setup', [])
     packages = c.packages_for(modules, selection.get('extra_packages', []), actions)

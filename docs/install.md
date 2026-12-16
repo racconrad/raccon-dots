@@ -102,4 +102,6 @@ Replaced files are backed up under `~/.local/state/raccon-dots/backups/TIMESTAMP
 
 `./install.sh --update` refuses to replace files you edited after installing and lists them; `--force-update` replaces them.
 
+Reinstalling, or updating every installed module, also removes files that a newer version no longer ships, unless you edited them; they are backed up too.
+
 Restore newest first. Files edited after installing stop the restore instead of being overwritten. Restoring does not uninstall packages, or editor plugins.
