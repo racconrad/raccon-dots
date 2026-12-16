@@ -19,7 +19,10 @@ Row {
       width: parent.width; title: "SOURCE"
       WorkshopChoice {
         width: parent.width; label: "Accents come from"
-        options: [{ value: "wallpaper", text: "Wallpaper" }, { value: "style", text: "Matugen style" }, { value: "color", text: "My colour" }]
+        options: [
+          { value: "wallpaper", text: "Wallpaper" }, { value: "pair", text: "Wallpaper pair" }, { value: "style", text: "Matugen style" },
+          { value: "color", text: "My colour" }, { value: "duo", text: "Two colours" }, { value: "harmony", text: "Colour wheel" }
+        ]
         value: root.mode
         onPicked: v => studio.set("mode", v)
       }
@@ -47,10 +50,29 @@ Row {
         }
         Text { visible: !!studio.info && !studio.info.candidates.length; text: "This wallpaper has no strong colours."; color: Theme.on_surface_variant; font { family: Theme.fontTag; pixelSize: 12 } }
       }
+      Text {
+        width: parent.width; visible: root.mode === "pair"; wrapMode: Text.Wrap
+        text: "The two main tones of the wallpaper lead; the third accent is their blend."
+        color: Theme.on_surface_variant; font { family: Theme.fontTag; pixelSize: 12 }
+      }
+      WorkshopChoice {
+        width: parent.width; visible: root.mode === "harmony"; label: "Rule"
+        options: [{ value: "complement", text: "Complement" }, { value: "analogous", text: "Analogous" }, { value: "triad", text: "Triad" },
+          { value: "split", text: "Split" }, { value: "square", text: "Square" }, { value: "mono", text: "Mono" }]
+        value: studio.value("rule", "complement")
+        onPicked: v => studio.set("rule", v)
+      }
+      Text { visible: root.mode === "duo"; text: "First colour"; color: Theme.on_surface; font { family: Theme.fontDisplay; pixelSize: 14; weight: 800 } }
       WorkshopPicker {
-        width: parent.width; visible: root.mode === "color"
+        width: parent.width; visible: root.mode === "color" || root.mode === "duo" || root.mode === "harmony"
         value: studio.value("color", "#8a5cd6")
         onChosen: hex => studio.set("color", hex)
+      }
+      Text { visible: root.mode === "duo"; text: "Second colour"; color: Theme.on_surface; font { family: Theme.fontDisplay; pixelSize: 14; weight: 800 } }
+      WorkshopPicker {
+        width: parent.width; visible: root.mode === "duo"
+        value: studio.value("color2", "#2fbf9b")
+        onChosen: hex => studio.set("color2", hex)
       }
     }
 

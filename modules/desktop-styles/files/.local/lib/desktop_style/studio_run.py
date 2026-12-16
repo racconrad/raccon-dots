@@ -29,7 +29,7 @@ def _matugen(arguments, scheme, ctx):
 def source_for(recipe, scheme, ctx=None):
     c = Context(ctx)
     base = c.source_palette()
-    if recipe['mode'] == 'color':
+    if recipe['mode'] in studio.SEEDED:
         return {**base, **_matugen(['color', 'hex', recipe['color']], scheme, ctx)}
     if scheme == current_scheme(ctx):
         return base
@@ -49,7 +49,7 @@ def resolve(source, ctx=None):
         entry = data['palettes'][data['fixed']]
         return studio.with_edits(entry['colors'], entry['edits'])
     recipe = data['recipe']
-    if recipe['mode'] == 'color':
+    if recipe['mode'] in studio.SEEDED:
         source = source_for(recipe, current_scheme(ctx), ctx)
     return studio.generate(source, recipe)
 

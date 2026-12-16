@@ -36,6 +36,26 @@ class StudioTests(unittest.TestCase):
             self.assertGreaterEqual(contrast_ratio(colors[role], colors['on_' + role]), 4.5)
         self.assertTrue(all(studio.is_hex(v) for v in colors.values()))
 
+    def test_two_colour_and_wheel_modes_use_the_chosen_accents(self):
+        duo = studio.generate(SOURCE, {'mode': 'duo', 'color': '#e0556a', 'color2': '#2fbf9b'})
+        self.assertEqual((duo['primary'], duo['secondary']), ('#e0556a', '#2fbf9b'))
+        self.readable(duo)
+        for rule in studio.RULES:
+            wheel = studio.generate(SOURCE, {'mode': 'harmony', 'color': '#5a7de0', 'rule': rule})
+            self.assertEqual(wheel['primary'], '#5a7de0')
+            self.assertNotEqual(wheel['secondary'], wheel['primary'])
+            self.readable(wheel)
+
+    def test_wallpaper_pair_leads_with_its_two_tones(self):
+        source = {**SOURCE, 'wallpaper_dominant': '#2244aa', 'wallpaper_contrast': '#e8a05a'}
+        pair = studio.generate(source, {'mode': 'pair'})
+        self.assertEqual(pair['secondary'], '#e8a05a')
+        self.readable(pair)
+
+    def test_unknown_mode_or_rule_falls_back(self):
+        recipe = studio.clean({'mode': 'nope', 'rule': 'nope', 'color2': 'red'})
+        self.assertEqual((recipe['mode'], recipe['rule'], recipe['color2']), ('wallpaper', 'complement', '#2fbf9b'))
+
     def test_without_choices_the_palette_is_unchanged(self):
         self.assertEqual(studio_run.resolve(SOURCE, self.ctx), collage.palette(SOURCE)[0])
         self.assertFalse(studio_store.path(self.ctx).exists())

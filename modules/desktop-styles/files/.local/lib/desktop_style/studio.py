@@ -5,7 +5,12 @@ import re
 from desktop_style import collage
 from desktop_style.colors import contrast_ratio, contrasting_tone, hexcolor, rgb
 
-MODES = ('wallpaper', 'style', 'color')
+MODES = ('wallpaper', 'style', 'color', 'duo', 'pair', 'harmony')
+# Modes whose background tint is seeded from the chosen colour instead of the wallpaper.
+SEEDED = ('color', 'duo', 'harmony')
+# Hue offsets (in turns) of the secondary and tertiary accents from the base colour.
+RULES = {'complement': (.5, .25), 'analogous': (.083, -.083), 'triad': (.333, .667),
+         'split': (.417, .583), 'square': (.25, .5), 'mono': (0, 0)}
 ROLES = ('primary', 'secondary', 'tertiary')
 EDITABLE = ROLES + ('background',)
 SURFACES = {'surface': 0, 'background': 0, 'surface_dim': 0, 'surface_container_lowest': -.03,
@@ -29,6 +34,8 @@ def clean(recipe):
     r = recipe if isinstance(recipe, dict) else {}
     return dict(mode=r.get('mode') if r.get('mode') in MODES else 'wallpaper',
                 color=r['color'].lower() if is_hex(r.get('color')) else '#8a5cd6',
+                color2=r['color2'].lower() if is_hex(r.get('color2')) else '#2fbf9b',
+                rule=r.get('rule') if r.get('rule') in RULES else 'complement',
                 lead=int(_number(r.get('lead'), 0, 0, 2)),
                 intensity=_number(r.get('intensity'), 100, 0, 150),
                 tint=_number(r.get('tint'), 100, 0, 250),
@@ -45,6 +52,23 @@ def _make(hue, light, sat):
 
 def _readable(background, color, minimum):
     return color if contrast_ratio(background, color) >= minimum else contrasting_tone(background, color)
+
+
+def blend(a, b):
+    """The colour halfway between two, kept as lively as the livelier of them."""
+    mixed = [(x + y) / 2 for x, y in zip(rgb(a), rgb(b))]
+    hue, light, _ = colorsys.rgb_to_hls(*mixed)
+    return _make(hue, light, max(_hls(a)[2], _hls(b)[2]) * .9)
+
+
+def harmony(base, rule):
+    """Primary, secondary and tertiary built from one colour by a colour-wheel rule."""
+    hue, light, sat = _hls(base)
+    light, sat = max(.5, min(.72, light)), max(.45, sat)
+    if rule == 'mono':
+        return [base, _make(hue, light - .1, sat * .55), _make(hue + .03, light + .12, sat * .8)]
+    first, second = RULES[rule]
+    return [base, _make(hue + first, light, sat), _make(hue + second, light, sat)]
 
 
 def paint(colors, role, chosen):
@@ -116,6 +140,15 @@ def generate(source, recipe, accents=None):
         chosen = {role: source.get(role, source['primary']) for role in ROLES}
         if r['mode'] == 'color':
             chosen['primary'] = r['color']
+        elif r['mode'] == 'duo':
+            chosen = dict(zip(ROLES, (r['color'], r['color2'], blend(r['color'], r['color2']))))
+        elif r['mode'] == 'harmony':
+            chosen = dict(zip(ROLES, harmony(r['color'], r['rule'])))
+        elif r['mode'] == 'pair':
+            # The wallpaper's two main tones; without them the style's own first two accents stand in.
+            first = source.get('wallpaper_dominant', chosen['primary'])
+            second = source.get('wallpaper_contrast', chosen['secondary'])
+            chosen = dict(zip(ROLES, (first, second, blend(first, second))))
         colors, _ = collage.palette(source, [chosen[role] for role in ROLES])
         if _hls(chosen['primary'])[2] <= .04:
             for name in SURFACES:
