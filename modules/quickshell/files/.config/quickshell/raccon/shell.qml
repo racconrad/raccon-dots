@@ -120,7 +120,7 @@ ShellRoot {
     id: bar
     active: true
     Variants {
-      model: Quickshell.screens
+      model: Prefs.barStyle === "off" ? [] : Quickshell.screens
       Bar {
         required property var modelData
         screen: modelData

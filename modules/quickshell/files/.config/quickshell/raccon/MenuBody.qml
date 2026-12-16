@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Window
 import "MenuNavigation.js" as Navigation
 
@@ -96,6 +97,10 @@ FocusScope {
 
   MenuState {
     id: menuState
+    onSettingsRequested: {
+      Quickshell.execDetached(["qs", "-c", "raccon", "ipc", "call", "extras", "open", "workshop"]);
+      root.closeRequested();
+    }
     selected: root.desktop.preference ?? "auto"
     onCommandRequested: args => root.commandRequested(args)
   }

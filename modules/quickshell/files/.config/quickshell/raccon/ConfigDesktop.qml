@@ -4,11 +4,12 @@ import Quickshell
 Column {
   id: root
   spacing: 6
+  // Emitted when another window takes over.
+  signal leaving
 
   readonly property var sceneNames: ({ "": "Image or video", aurora: "Aurora", stars: "Stars", rain: "Rain", ascii: "ASCII" })
 
   function run(args) { Quickshell.execDetached(["qs", "-c", "raccon", "ipc", "call"].concat(args)); }
-  function close() { run(["raccon", "close", "menu"]); }
 
   function glyph(codepoint) { return String.fromCodePoint(codepoint); }
 
@@ -17,7 +18,7 @@ Column {
   ConfigRow {
     width: root.width; label: "Background"; icon: root.glyph(0xf0e09); on: Theme.liveScene !== ""
     state_: "Now: " + (root.sceneNames[Theme.liveScene] ?? Theme.liveScene) + ". Opens the wallpaper picker"
-    onTriggered: { root.run(["raccon", "open", "wallpaper"]); root.close(); }
+    onTriggered: { root.run(["raccon", "open", "wallpaper"]); root.leaving(); }
     ConfigPill { text: "Change"; active: false; rest: Theme.secondary_container; enabled: false }
   }
   ConfigRow {

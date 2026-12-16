@@ -1,7 +1,7 @@
 import QtQuick
 import Quickshell
 
-// Shared by the menu's Config page and the workshop's Desktop card.
+// The workshop's Desktop card.
 Column {
   id: root
   spacing: 6

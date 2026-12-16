@@ -77,7 +77,7 @@ Item {
       x: 14; y: 14
       width: parent.width - 28; height: parent.height - 28
       sourceComponent: [null, null, power, session, root.audioPage, root.wifiPage, root.bluetoothPage,
-        root.calendarPage, keys, root.timerPage, config][root.renderedPage] ?? null
+        root.calendarPage, keys, root.timerPage][root.renderedPage] ?? null
       onLoaded: fadeIn.restart()
       // The page slides in from the left edge of the panel and settles with a bounce.
       ParallelAnimation {
@@ -108,10 +108,6 @@ Item {
       onConfirmRequested: action => root.confirmRequested(action)
       onCommandRequested: args => root.commandRequested(args)
     }
-  }
-  Component {
-    id: config
-    MenuConfig { desktop: root.desktop }
   }
   Component {
     id: keys

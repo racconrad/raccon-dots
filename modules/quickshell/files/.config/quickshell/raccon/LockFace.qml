@@ -93,4 +93,9 @@ Item {
   }
 
   LockKeys { id: keypad; anchors.fill: parent; lock: root.lock; field: input }
+
+  LockPower {
+    visible: Prefs.lockPower
+    anchors { left: parent.left; bottom: parent.bottom; margins: 20 }
+  }
 }

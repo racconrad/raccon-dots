@@ -32,7 +32,6 @@ MenuBluetooth 1.0 MenuBluetooth.qml
 MenuBody 1.0 MenuBody.qml
 MenuButton 1.0 MenuButton.qml
 MenuCalendar 1.0 MenuCalendar.qml
-MenuConfig 1.0 MenuConfig.qml
 MenuCalendarGrid 1.0 MenuCalendarGrid.qml
 MenuCalendarHeader 1.0 MenuCalendarHeader.qml
 MenuControlBackend 1.0 MenuControlBackend.qml
@@ -170,7 +169,6 @@ SceneHost 1.0 SceneHost.qml
 LiveBackground 1.0 LiveBackground.qml
 WallScenes 1.0 WallScenes.qml
 singleton CanvasState 1.0 CanvasState.qml
-ConfigBar 1.0 ConfigBar.qml
 ConfigDesktop 1.0 ConfigDesktop.qml
 ConfigLock 1.0 ConfigLock.qml
 ConfigAlerts 1.0 ConfigAlerts.qml
@@ -184,3 +182,9 @@ SysSpark 1.0 SysSpark.qml
 SysRing 1.0 SysRing.qml
 SysMenu 1.0 SysMenu.qml
 SysMenuBody 1.0 SysMenuBody.qml
+singleton UserWidgets 1.0 UserWidgets.qml
+BarWidget 1.0 BarWidget.qml
+IslandContent 1.0 IslandContent.qml
+LockPower 1.0 LockPower.qml
+WorkshopWidgets 1.0 WorkshopWidgets.qml
+WorkshopSystem 1.0 WorkshopSystem.qml

@@ -18,8 +18,9 @@ Item {
 
   // One capsule holds the workspaces; the launcher stays outside it.
   Rectangle {
-    x: Theme.barVertical ? 2 : launcherBtn.width + wsRow.spacing
-    y: Theme.barVertical ? launcherBtn.height + wsRow.spacing : 2
+    readonly property real skip: Prefs.option("bar_launcher") ? launcherBtn.width + wsRow.spacing : 0
+    x: Theme.barVertical ? 2 : skip
+    y: Theme.barVertical ? skip : 2
     width: Theme.barVertical ? 34 : wsRow.width - x + 4
     height: Theme.barVertical ? wsRow.height - y + 4 : 34
     radius: 17
@@ -37,6 +38,7 @@ Item {
 
     CutButton {
       id: launcherBtn
+      visible: Prefs.option("bar_launcher")
       width: 34
       height: 34
       icon: "\ueb31"

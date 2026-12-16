@@ -5,12 +5,12 @@ import Quickshell
 Row {
   id: root
   spacing: 6
+  signal leaving
 
   readonly property var screens: [
     { label: "About", name: "about", icon: 0xf02fc },
     { label: "System", name: "system", icon: 0xf0493 },
-    { label: "Lyrics", name: "lyrics", icon: 0xf09a8 },
-    { label: "Workshop", name: "workshop", icon: 0xf05b7 }
+    { label: "Lyrics", name: "lyrics", icon: 0xf09a8 }
   ]
   function glyph(codepoint) { return String.fromCodePoint(codepoint); }
   function run(args) { Quickshell.execDetached(["qs", "-c", "raccon", "ipc", "call"].concat(args)); }
@@ -44,7 +44,7 @@ Row {
       MouseArea {
         id: area
         anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-        onClicked: { root.run(["extras", "open", dest.modelData.name]); root.run(["raccon", "close", "menu"]); }
+        onClicked: { root.run(["extras", "open", dest.modelData.name]); root.leaving(); }
       }
     }
   }

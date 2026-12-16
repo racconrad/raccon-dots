@@ -13,9 +13,14 @@ QtObject {
   readonly property var pages: ["home", "apps", "modes", "session", "audio",
     "connections", "bluetooth", "calendar", "shortcuts", "timer", "config"]
 
+  signal settingsRequested()
+
   function openPage(index) {
     if (!Number.isInteger(index) || index < 0 || index >= pages.length)
       return;
+    // Settings live in the workshop, which has room for them.
+    if (pages[index] === "config")
+      return settingsRequested();
     query = "";
     confirmation = "";
     browsingApps = index === 1;

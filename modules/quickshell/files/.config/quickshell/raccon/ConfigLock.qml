@@ -13,6 +13,12 @@ Column {
     ConfigSwitch { on: Prefs.lockKeypad }
   }
   ConfigRow {
+    width: root.width; label: "Shut down button"; icon: root.glyph(0xf0425); on: Prefs.lockPower
+    state_: "Anyone at the locked screen can power the machine off"
+    onTriggered: Theme.setting("lock_power", !Prefs.lockPower)
+    ConfigSwitch { on: Prefs.lockPower }
+  }
+  ConfigRow {
     width: root.width; label: "Moving background"; icon: root.glyph(0xf0e09); on: Prefs.lockMotion
     state_: "Keeps videos and scenes playing while locked"
     onTriggered: Theme.setting("lock_motion", !Prefs.lockMotion)

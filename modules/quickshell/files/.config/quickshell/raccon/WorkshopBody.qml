@@ -10,16 +10,17 @@ Item {
     { name: "Looks", icon: 0xf056e, tone: "primary" }, { name: "Bar", icon: 0xf10a9, tone: "secondary" },
     { name: "Windows", icon: 0xf05b2, tone: "tertiary" }, { name: "Style", icon: 0xf03d8, tone: "primary" }, { name: "Colors", icon: 0xf0266, tone: "tertiary" },
     { name: "Apps", icon: 0xf003b, tone: "secondary" }, { name: "Daily", icon: 0xf00ed, tone: "primary" },
+    { name: "Widgets", icon: 0xf0431, tone: "secondary" }, { name: "System", icon: 0xf08bb, tone: "primary" },
     { name: "More", icon: 0xf0493, tone: "tertiary" }
   ]
 
-  implicitWidth: 960
-  implicitHeight: 660
+  implicitWidth: 1120
+  implicitHeight: 760
 
   Column {
     id: rail
     y: 6
-    spacing: 12
+    spacing: 8
     Repeater {
       model: root.sections
       MosaicTile {
@@ -28,7 +29,7 @@ Item {
         readonly property bool open: root.section === index
         x: open ? 12 : 0
         Behavior on x { NumberAnimation { duration: 260; easing.type: Easing.OutBack } }
-        width: 168; height: Math.min(94, (root.height - 12 * root.sections.length) / root.sections.length)
+        width: 168; height: Math.min(94, (root.height - 8 * root.sections.length) / root.sections.length)
         title: modelData.name
         icon: String.fromCodePoint(modelData.icon); iconFont: Theme.fontMono
         tone: open ? modelData.tone : "paper"
@@ -68,7 +69,7 @@ Item {
       Loader {
         id: page
         width: scroll.width
-        sourceComponent: [looks, bar, windows, style, colors, apps, daily, more][root.section]
+        sourceComponent: [looks, bar, windows, style, colors, apps, daily, widgets, system, more][root.section]
         onLoaded: scroll.contentY = 0
       }
     }
@@ -81,5 +82,7 @@ Item {
   Component { id: colors; WorkshopColors { width: page.width } }
   Component { id: apps; WorkshopApps { width: page.width } }
   Component { id: daily; WorkshopDaily { width: page.width } }
+  Component { id: widgets; WorkshopWidgets { width: page.width } }
+  Component { id: system; WorkshopSystem { width: page.width; onLeaving: root.closeRequested() } }
   Component { id: more; WorkshopMore { width: page.width; onLeaving: root.closeRequested() } }
 }

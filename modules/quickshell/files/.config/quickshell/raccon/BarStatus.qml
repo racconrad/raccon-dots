@@ -24,8 +24,9 @@ Grid {
   readonly property string volumeGlyph: muted ? "\uebe2" : (volume < 40 ? "\uebe0" : "\uebe6")
 
   Paper {
-    width: Theme.barVertical ? 34 : 54
-    height: Theme.barVertical ? 42 : 30
+    readonly property bool percent: Prefs.option("volume_percent")
+    width: Theme.barVertical ? 34 : percent ? 54 : 30
+    height: Theme.barVertical && percent ? 42 : 30
     implicitWidth: width
     implicitHeight: height
     tip: (root.muted ? "Muted" : "Volume " + root.volume + "%") + "\nScroll to change · click to mute\nRight-click for the mixer"
@@ -40,7 +41,7 @@ Grid {
     Text {
       anchors.centerIn: parent
       horizontalAlignment: Text.AlignHCenter
-      text: root.volumeGlyph + (Theme.barVertical ? "\n" : " ") + root.volume + "%"
+      text: root.volumeGlyph + (Prefs.option("volume_percent") ? (Theme.barVertical ? "\n" : " ") + root.volume + "%" : "")
       font.family: root.iconFont
       font.pixelSize: Theme.barVertical ? 11 : 13
       color: root.volumeColors.fg
@@ -65,7 +66,7 @@ Grid {
   }
 
   Paper {
-    visible: root.btConnected
+    visible: root.btConnected && Prefs.option("bluetooth_icon")
     width: visible ? 28 : 0
     height: 30
     implicitWidth: width

@@ -7,7 +7,7 @@ import "BarOrder.js" as BarOrder
 Singleton {
   id: root
 
-  readonly property var catalog: ({
+  readonly property var builtin: ({
     hardware: { label: "Processor and memory", detail: "Load of both; click for the system panel", icon: 0xf035b },
     tray: { label: "System tray", detail: "Icons of apps running in the background", icon: 0xf003b },
     privacy: { label: "Privacy alerts", detail: "Warns while the mic or camera is in use", icon: 0xf0498 },
@@ -22,11 +22,34 @@ Singleton {
     night: { label: "Night light", detail: "Warmer colours; scroll to adjust", icon: 0xf0594 },
     touch: { label: "Touch controls", detail: "Keyboard and rotation on touch screens", icon: 0xf0741 }
   })
+  // Parts of pieces that can be switched off one by one.
+  readonly property var details: [
+    { key: "bar_launcher", label: "Launcher button" },
+    { key: "hardware_graph", label: "Processor graph" },
+    { key: "hardware_percent", label: "Processor percentage" },
+    { key: "hardware_memory", label: "Memory ring" },
+    { key: "volume_percent", label: "Volume percentage" },
+    { key: "bluetooth_icon", label: "Bluetooth icon" },
+    { key: "battery_percent", label: "Battery percentage" },
+    { key: "clock_display_button", label: "Display options button" },
+    { key: "clock_power_button", label: "Session button" }
+  ]
+  // The user's widgets sit before the notifications.
+  readonly property var catalog: {
+    const all = {};
+    for (const id in builtin) {
+      if (id === "notify")
+        for (const own of UserWidgets.ids)
+          all[own] = { label: UserWidgets.defs[own].label || own.slice(7), detail: "Your widget", icon: 0xf0431 };
+      all[id] = builtin[id];
+    }
+    return all;
+  }
   readonly property var defaults: Object.keys(catalog)
   // Off until the user turns them on: a bare bar is the starting point.
   readonly property var quiet: ["music", "awake", "night", "touch"]
   readonly property var order: BarOrder.normalize(Theme.settings.bar_order, defaults)
-  readonly property var hidden: Array.isArray(Theme.settings.bar_hidden) ? BarOrder.known(Theme.settings.bar_hidden, defaults) : quiet
+  readonly property var hidden: Array.isArray(Theme.settings.bar_hidden) ? Theme.settings.bar_hidden.filter(id => defaults.includes(id) || String(id).startsWith("widget:")) : quiet
   readonly property var visibleOrder: order.filter(id => !hidden.includes(id))
 
   function glyph(id) { return String.fromCodePoint(catalog[id].icon); }

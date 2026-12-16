@@ -39,7 +39,8 @@ Grid {
 
   Paper {
     tip: "Display options"
-    width: 28
+    visible: Prefs.option("clock_display_button")
+    width: Prefs.option("clock_display_button") ? 28 : 0
     height: 30
     implicitWidth: width
     implicitHeight: height
@@ -114,7 +115,8 @@ Grid {
 
   Paper {
     tip: "Session\nLock, sleep, log out or power off"
-    width: 30
+    visible: Prefs.option("clock_power_button")
+    width: Prefs.option("clock_power_button") ? 30 : 0
     height: 30
     implicitWidth: width
     implicitHeight: height

@@ -36,7 +36,8 @@ Item {
       id: grid
       anchors.centerIn: parent
       spacing: 8
-      flow: root.vertical ? Grid.TopToBottom : Grid.LeftToRight
+      // A Grid wraps at four columns unless told otherwise.
+      columns: root.vertical ? 1 : BarPieces.visibleOrder.length
       Repeater {
         model: BarPieces.visibleOrder
         Text {

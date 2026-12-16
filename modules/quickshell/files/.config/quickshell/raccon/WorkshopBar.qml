@@ -18,6 +18,12 @@ Column {
 
       WorkshopCard {
         width: parent.width; title: "PLACE"
+        WorkshopChoice {
+          width: parent.width; label: "Shape"
+          options: [{ value: "classic", text: "Classic" }, { value: "island", text: "Island" }, { value: "off", text: "No bar" }]
+          value: Prefs.barStyle
+          onPicked: style => Theme.setting("bar_style", style)
+        }
         ConfigEdgePicker {
           anchors.horizontalCenter: parent.horizontalCenter
           width: 190; height: 112
@@ -47,14 +53,32 @@ Column {
       }
     }
 
+    Column {
+    width: root.half
+    spacing: 14
+
     WorkshopCard {
-      width: root.half; title: "PIECES"
+      width: parent.width; title: "PIECES"
       WorkshopPieces { width: parent.width }
       Row {
         spacing: 10
         CutButton { text: "Reset pieces"; tone: "tertiary"; onClicked: BarPieces.reset() }
         Text { anchors.verticalCenter: parent.verticalCenter; text: "Drag, or Shift+arrows"; color: Theme.on_surface_variant; font { family: Theme.fontTag; pixelSize: 12 } }
       }
+    }
+
+    WorkshopCard {
+      width: parent.width; title: "DETAILS"; tone: "secondary"
+      Repeater {
+        model: BarPieces.details
+        WorkshopSwitch {
+          required property var modelData
+          width: parent.width; label: modelData.label
+          checked: Prefs.option(modelData.key)
+          onToggled: on => Theme.setting(modelData.key, on)
+        }
+      }
+    }
     }
   }
 }

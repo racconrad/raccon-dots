@@ -31,6 +31,10 @@ Singleton {
   readonly property real barOpacity: number("bar_opacity", 100, 30, 100) / 100
   readonly property int barWorkspaces: number("bar_workspaces", 0, 0, 10)
   readonly property bool barApps: Theme.settings.bar_apps !== false
+  readonly property string barStyle: ["island", "off"].includes(Theme.settings.bar_style) ? Theme.settings.bar_style : "classic"
+  readonly property bool lockPower: Theme.settings.lock_power !== false
+  // Parts of a bar piece are shown unless switched off.
+  function option(key) { return Theme.settings[key] !== false; }
   readonly property bool clock12h: Theme.settings.clock_12h === true
   readonly property bool clockDate: Theme.settings.clock_date !== false
   readonly property bool clockSeconds: Theme.settings.clock_seconds === true

@@ -23,8 +23,12 @@ Grid {
 
   // A Grid places its children in child order, so rearranging means handing them over again.
   function arrange() {
-    for (const id in pieces) pieces[id].parent = pool;
-    for (const id of wanted) pieces[id].parent = root;
+    const all = Object.assign({}, pieces);
+    for (let i = 0; i < own.count; i++)
+      if (own.itemAt(i)) all[own.itemAt(i).piece] = own.itemAt(i);
+    for (const id in all) all[id].parent = pool;
+    for (const id of wanted)
+      if (all[id]) all[id].parent = root;
   }
   onWantedChanged: arrange()
   Component.onCompleted: arrange()
@@ -51,5 +55,15 @@ Grid {
     Piece { id: touchPiece; piece: "touch"; sourceComponent: BarTouch {} }
     Piece { id: notifyPiece; piece: "notify"; sourceComponent: BarNotify { iconFont: root.iconFont } }
     Piece { id: clockPiece; piece: "clock"; sourceComponent: BarClock { iconFont: root.iconFont; narrow: root.narrow } }
+    Repeater {
+      id: own
+      model: UserWidgets.ids
+      onItemAdded: Qt.callLater(root.arrange)
+      Piece {
+        required property string modelData
+        piece: modelData
+        sourceComponent: BarWidget { widgetId: modelData }
+      }
+    }
   }
 }

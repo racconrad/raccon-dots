@@ -24,12 +24,14 @@ Paper {
     verticalItemAlignment: Grid.AlignVCenter
 
     SysSpark {
+      visible: Prefs.option("hardware_graph")
       width: Theme.barVertical ? 26 : 42
       height: 20
       count: Theme.barVertical ? 6 : 9
       values: SysStats.history
     }
     Text {
+      visible: Prefs.option("hardware_percent")
       width: Theme.barVertical ? 28 : 32
       horizontalAlignment: Text.AlignHCenter
       text: SysStats.cpu + "%"
@@ -37,6 +39,7 @@ Paper {
       font { family: Theme.fontDisplay; pixelSize: Theme.barVertical ? 12 : 15; weight: Font.Black }
     }
     SysRing {
+      visible: Prefs.option("hardware_memory")
       width: 24; height: 24; stroke: 4
       fraction: SysStats.mem / 100
       accent: Theme.tertiary

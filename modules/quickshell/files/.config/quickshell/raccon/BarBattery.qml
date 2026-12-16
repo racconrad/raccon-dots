@@ -60,6 +60,7 @@ Paper {
       color: root.levelColor
     }
     Text {
+      visible: Prefs.option("battery_percent")
       text: root.percent + "%"
       font { family: Theme.fontMono; pixelSize: 12; weight: Font.DemiBold }
       color: root.low ? root.errorColors.fg : root.paperColors.fg
