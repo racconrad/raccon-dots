@@ -21,9 +21,9 @@ Column {
         required property var modelData
         height: 32
         rest: Theme.surface_container_highest
-        text: modelData.text
-        active: root.value === modelData.value
-        onClicked: root.picked(modelData.value)
+        text: modelData ? modelData.text : ""
+        active: modelData !== undefined && root.value === modelData.value
+        onClicked: if (modelData) root.picked(modelData.value)
       }
     }
   }

@@ -68,6 +68,11 @@ ShellRoot {
   }
 
   LazyLoader {
+    id: launcher
+    Launcher { onCloseRequested: launcher.active = false }
+  }
+
+  LazyLoader {
     id: countdown
     Countdown { onCloseRequested: countdown.active = false }
   }
@@ -135,8 +140,9 @@ ShellRoot {
   LazyLoader { active: Theme.canvasDots; CanvasDots {} }
   Lock { id: lockScreen }
   Extras {}
+  PluginHost {}
 
-  readonly property var widgets: ({ music, wallpaper, session, display, clipboard, emoji, schemes, overview, profiles, capture, captureframe, capturepreview, countdown, menu, bar })
+  readonly property var widgets: ({ music, wallpaper, session, display, clipboard, emoji, schemes, overview, profiles, capture, captureframe, capturepreview, launcher, countdown, menu, bar })
 
   IpcHandler {
     target: "raccon"

@@ -36,6 +36,27 @@ Singleton {
   readonly property var workspaceTags: String(Theme.settings.workspace_tags ?? "").split(/\s+/).filter(tag => tag).map(tag => tag.slice(0, 8))
   readonly property string clockFormat: String(Theme.settings.clock_format ?? "")
   readonly property string dateFormat: String(Theme.settings.date_format || "ddd d MMM")
+  // Music indicator: a built-in style or the name of a file in ~/.config/raccon/visualizers.
+  readonly property string vizStyle: typeof Theme.settings.viz_style === "string" && /^([\w.-]+|plugin\/[\w.-]+\/[\w.-]+)$/.test(Theme.settings.viz_style) ? Theme.settings.viz_style : "bars"
+  readonly property string vizTone: ["primary", "secondary", "tertiary", "text"].includes(Theme.settings.viz_tone) ? Theme.settings.viz_tone : "mixed"
+  readonly property int vizBands: number("viz_bands", 12, 4, 12)
+  readonly property int vizWidth: number("viz_width", 4, 2, 8)
+  // Canvas backdrop: the marks that follow the camera, and the minimap.
+  readonly property string canvasStyle: ["lines", "crosses"].includes(Theme.settings.canvas_style) ? Theme.settings.canvas_style : "dots"
+  readonly property string canvasDash: ["dashed", "dotted"].includes(Theme.settings.canvas_dash) ? Theme.settings.canvas_dash : "solid"
+  readonly property int canvasCell: number("canvas_cell", 64, 32, 160)
+  readonly property int canvasWeight: number("canvas_weight", 2, 1, 4)
+  readonly property real canvasOpacity: number("canvas_opacity", 100, 20, 100) / 100
+  readonly property string canvasMap: ["always", "off"].includes(Theme.settings.canvas_map) ? Theme.settings.canvas_map : "fade"
+  readonly property bool canvasMapCompact: Theme.settings.canvas_map_size !== "normal"
+  readonly property bool canvasMapFixed: Theme.settings.canvas_map_frame !== "follow"
+  // Launcher: a search engine name or an https address with %s, and what the list may include.
+  readonly property string launcherEngine: typeof Theme.settings.launcher_engine === "string" && (["duckduckgo", "google", "brave", "startpage"].includes(Theme.settings.launcher_engine)
+    || /^https:\/\/[^\s]*%s[^\s]*$/.test(Theme.settings.launcher_engine)) ? Theme.settings.launcher_engine : "duckduckgo"
+  readonly property int launcherRows: number("launcher_rows", 7, 3, 10)
+  readonly property bool launcherWeb: Theme.settings.launcher_web !== false
+  readonly property bool launcherWindows: Theme.settings.launcher_windows !== false
+  readonly property bool launcherUsage: Theme.settings.launcher_usage !== false
   readonly property bool lockPower: Theme.settings.lock_power !== false
   // Parts of a bar piece are shown unless switched off.
   function option(key) { return Theme.settings[key] !== false; }

@@ -191,3 +191,16 @@ WorkshopSystem 1.0 WorkshopSystem.qml
 WorkshopWorkspaces 1.0 WorkshopWorkspaces.qml
 WorkshopClock 1.0 WorkshopClock.qml
 WorkshopDiagnostics 1.0 WorkshopDiagnostics.qml
+VizBars 1.0 VizBars.qml
+VizBeam 1.0 VizBeam.qml
+VizDots 1.0 VizDots.qml
+VizMirror 1.0 VizMirror.qml
+VizPulse 1.0 VizPulse.qml
+WorkshopMusic 1.0 WorkshopMusic.qml
+Launcher 1.0 Launcher.qml
+LauncherRow 1.0 LauncherRow.qml
+WorkshopTools 1.0 WorkshopTools.qml
+singleton Plugins 1.0 Plugins.qml
+PluginHost 1.0 PluginHost.qml
+WorkshopPlugins 1.0 WorkshopPlugins.qml
+WorkshopCanvas 1.0 WorkshopCanvas.qml

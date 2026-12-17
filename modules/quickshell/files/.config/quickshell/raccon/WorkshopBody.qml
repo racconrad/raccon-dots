@@ -10,8 +10,8 @@ Item {
     { name: "Looks", icon: 0xf056e, tone: "primary" }, { name: "Bar", icon: 0xf10a9, tone: "secondary" },
     { name: "Windows", icon: 0xf05b2, tone: "tertiary" }, { name: "Style", icon: 0xf03d8, tone: "primary" }, { name: "Colors", icon: 0xf0266, tone: "tertiary" },
     { name: "Apps", icon: 0xf003b, tone: "secondary" }, { name: "Daily", icon: 0xf00ed, tone: "primary" },
-    { name: "Widgets", icon: 0xf0431, tone: "secondary" }, { name: "System", icon: 0xf08bb, tone: "primary" },
-    { name: "More", icon: 0xf0493, tone: "tertiary" }
+    { name: "Widgets", icon: 0xf0431, tone: "secondary" }, { name: "Music", icon: 0xf075a, tone: "tertiary" }, { name: "Tools", icon: 0xf0493, tone: "secondary" }, { name: "Plugins", icon: 0xf0431, tone: "primary" }, { name: "Canvas", icon: 0xf01d8, tone: "secondary" }, { name: "System", icon: 0xf08bb, tone: "primary" },
+    { name: "More", icon: 0xf01d9, tone: "tertiary" }
   ]
 
   implicitWidth: 1120
@@ -69,7 +69,7 @@ Item {
       Loader {
         id: page
         width: scroll.width
-        sourceComponent: [looks, bar, windows, style, colors, apps, daily, widgets, system, more][root.section]
+        sourceComponent: [looks, bar, windows, style, colors, apps, daily, widgets, music, tools, plugins, canvas, system, more][root.section]
         onLoaded: {
           scroll.contentY = 0;
           if (Theme.animations) enter.restart();
@@ -91,6 +91,10 @@ Item {
   Component { id: apps; WorkshopApps { width: page.width } }
   Component { id: daily; WorkshopDaily { width: page.width } }
   Component { id: widgets; WorkshopWidgets { width: page.width } }
+  Component { id: music; WorkshopMusic { width: page.width } }
+  Component { id: tools; WorkshopTools { width: page.width } }
+  Component { id: plugins; WorkshopPlugins { width: page.width } }
+  Component { id: canvas; WorkshopCanvas { width: page.width } }
   Component { id: system; WorkshopSystem { width: page.width; onLeaving: root.closeRequested() } }
   Component { id: more; WorkshopMore { width: page.width; onLeaving: root.closeRequested() } }
 }

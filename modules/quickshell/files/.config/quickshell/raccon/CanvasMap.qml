@@ -10,8 +10,8 @@ import Quickshell.Wayland
 PanelWindow {
   id: root
 
-  readonly property int mapW: 184
-  readonly property int mapH: 96
+  readonly property int mapW: Prefs.canvasMapCompact ? 136 : 184
+  readonly property int mapH: Prefs.canvasMapCompact ? 72 : 96
   readonly property int pad: 10
 
   property var windows: []
@@ -19,14 +19,19 @@ PanelWindow {
   property real zoom: 1
   property var offset: [0, 0]
   property bool shown: false
+  // "always" keeps the map up, "off" never shows it; otherwise it appears while the camera moves.
+  readonly property bool up: Prefs.canvasMap !== "off" && (Prefs.canvasMap === "always" || shown)
   // The home view (camera at the origin) and the windows frame the map, so panning mostly moves only the outline.
   readonly property var home: ({ x: 0, y: 0, w: viewport.w * zoom, h: viewport.h * zoom })
   readonly property string active: Hyprland.activeToplevel ? "0x" + Hyprland.activeToplevel.address : ""
 
   readonly property var bounds: {
-    // The outline always fits, so the map reframes when the camera leaves everything else behind.
-    let x1 = Math.min(home.x, viewport.x), y1 = Math.min(home.y, viewport.y);
-    let x2 = Math.max(home.x + home.w, viewport.x + viewport.w), y2 = Math.max(home.y + home.h, viewport.y + viewport.h);
+    // A fixed frame only holds the windows and the home view, so panning moves the outline and nothing
+    // else; a following frame always fits the outline and reframes when the camera leaves everything behind.
+    const fixed = Prefs.canvasMapFixed;
+    let x1 = fixed ? home.x : Math.min(home.x, viewport.x), y1 = fixed ? home.y : Math.min(home.y, viewport.y);
+    let x2 = fixed ? home.x + home.w : Math.max(home.x + home.w, viewport.x + viewport.w);
+    let y2 = fixed ? home.y + home.h : Math.max(home.y + home.h, viewport.y + viewport.h);
     for (const w of windows) {
       x1 = Math.min(x1, w.x); y1 = Math.min(y1, w.y);
       x2 = Math.max(x2, w.x + w.w); y2 = Math.max(y2, w.y + w.h);
@@ -45,7 +50,7 @@ PanelWindow {
     zoom = s.zoom;
     offset = s.offset;
     shown = true;
-    hideTimer.restart();
+    if (Prefs.canvasMap === "fade") hideTimer.restart();
   }
 
   FileView {
@@ -58,7 +63,7 @@ PanelWindow {
   // Stays up while the pointer is over it, so there is time to click.
   Timer { id: hideTimer; interval: 1600; onTriggered: if (hover.hovered) restart(); else root.shown = false }
 
-  visible: shown || card.opacity > 0
+  visible: up || card.opacity > 0
   anchors { bottom: true; right: true }
   margins { bottom: Theme.barPosition === "bottom" ? 74 : 14; right: Theme.barPosition === "right" ? 80 : 14 }
   implicitWidth: mapW + 12
@@ -74,8 +79,8 @@ PanelWindow {
     id: card
     width: root.mapW
     height: root.mapH
-    opacity: root.shown ? 1 : 0
-    scale: root.shown ? 1 : 0.94
+    opacity: root.up ? 1 : 0
+    scale: root.up ? 1 : 0.94
     transformOrigin: Item.BottomRight
     HoverHandler { id: hover }
 
@@ -137,7 +142,7 @@ PanelWindow {
       anchors { left: parent.left; bottom: parent.bottom; margins: 6 }
       text: Math.round(root.zoom * 100) + "%"
       font.family: Theme.fontMono
-      font.pixelSize: 11
+      font.pixelSize: Prefs.canvasMapCompact ? 9 : 11
       color: Theme.on_surface_variant
     }
   }

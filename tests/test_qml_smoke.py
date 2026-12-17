@@ -12,6 +12,7 @@ SHELL = '''import QtQuick
 import Quickshell
 
 ShellRoot {
+  PluginHost {}
   FloatingWindow {
     implicitWidth: 1600; implicitHeight: 900
     Item {
@@ -46,7 +47,19 @@ class QmlSmokeTests(unittest.TestCase):
             shutil.copytree(RACCON, config)
             (config / 'shell.qml').write_text(SHELL)
             (home / '.config/raccon/widgets').mkdir(parents=True)
-            (home / '.config/raccon/config.json').write_text('{"user_widgets": true}')
+            (home / '.config/raccon/config.json').write_text(
+                '{"user_widgets": true, "plugins_enabled": ["demo"], "viz_style": "plugin/demo/Ribbon"}')
+            plugin = home / '.config/raccon/plugins/demo'
+            (plugin / 'visualizers').mkdir(parents=True)
+            (plugin / 'plugin.json').write_text(
+                '{"name": "Demo", "main": "Main.qml", "visualizers": ["Ribbon"], '
+                '"launcher": [{"title": "Demo", "command": "true"}], '
+                '"settings": [{"key": "on", "type": "switch", "default": true}]}')
+            (plugin / 'Main.qml').write_text(
+                'import QtQuick\nQtObject {\n  property var api\n'
+                '  onApiChanged: console.log("PLUGIN " + api.id + " " + api.setting("on"))\n}\n')
+            (plugin / 'visualizers/Ribbon.qml').write_text(
+                'import QtQuick\nRow { property var values: []; property var colors: []; property int barWidth: 4; property bool active: false }\n')
             (home / '.config/raccon/widgets/smoke.json').write_text('{"command": "echo ok"}')
             runtime.mkdir(mode=0o700)
             # Cut off from any running session: no compositor, session bus or Hyprland socket.
@@ -57,6 +70,7 @@ class QmlSmokeTests(unittest.TestCase):
             run = subprocess.run(['qs', '-p', str(config)], env=env, capture_output=True, text=True, timeout=60)
             output = run.stdout + run.stderr
             self.assertIn('SMOKE done', output)
+            self.assertIn('PLUGIN demo true', output)
             self.assertEqual([line for line in output.splitlines() if any(mark in line for mark in BROKEN)], [])
 
 
