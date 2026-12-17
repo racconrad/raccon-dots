@@ -8,6 +8,10 @@ hl.bind(mod .. " + C",         canvas("center"))
 hl.bind(mod .. " + SHIFT + T", canvas("toggle"))
 hl.bind(mod .. " + R",         canvas("home"))
 hl.bind(mod .. " + BackSpace", canvas("back"))
+hl.bind(mod .. " + CTRL + ALT + A", canvas("snap"))
+hl.bind(mod .. " + CTRL + ALT + R", canvas("tidy row"))
+hl.bind(mod .. " + CTRL + ALT + C", canvas("tidy column"))
+hl.bind(mod .. " + CTRL + ALT + G", canvas("tidy grid"))
 
 -- Same arrows in canvas and tiled mode: plain focus, Alt swap, Shift resize, Ctrl pan, Alt+Shift move.
 for _, dir in ipairs({ "left", "right", "up", "down" }) do

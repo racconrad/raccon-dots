@@ -53,6 +53,9 @@ hl.bind(mod .. " + ALT + T",                 run("~/.local/bin/raccon-grab text"
 hl.bind(mod .. " + ALT + O",                 run("~/.local/bin/raccon-rotate next"))
 hl.bind(mod .. " + ALT + K",                 run("~/.local/bin/raccon-osk toggle"))
 
+-- Quick launcher in the middle of the screen.
+hl.bind(mod .. " + SPACE",                   run("qs -c raccon ipc call raccon toggle launcher"))
+
 -- Capture manager panel, quick area shot, full screen, and recording toggle.
 hl.bind(mod .. " + SHIFT + S",               run("qs -c raccon ipc call raccon toggle capture"))
 hl.bind(mod .. " + CTRL + S",                run(p.shot .. " shot area"))
@@ -60,4 +63,5 @@ hl.bind(mod .. " + ALT + S",                 run(p.shot .. " shot area"))
 hl.bind(mod .. " + ALT + F",                 run(p.shot .. " shot screen"))
 hl.bind("Print",                             run(p.shot .. " shot screen"))
 hl.bind(mod .. " + Print",                   run(p.shot .. " rec toggle"))
+hl.bind(mod .. " + CTRL + Print",            run(p.shot .. " rec pause-toggle"))
 hl.bind(mod .. " + SHIFT + Print",           run(p.shot .. " folder"))

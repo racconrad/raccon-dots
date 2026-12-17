@@ -43,10 +43,12 @@
 | Super+L / Super+Ctrl+Q | Open session controls |
 | Super+Shift+L | Lock the session |
 | Super+Alt+L | Lock with the Quickshell lock screen (after one unlock it becomes the default) |
+| Super+Space | Quick launcher: apps, windows, actions, sums, `>` commands, `/` paths, web |
 | Super+Shift+S | Capture manager (screenshots and recordings) |
 | Super+Ctrl+S / Super+Alt+S | Capture a region |
 | Print / Super+Alt+F | Capture the full screen |
-| Super+Print | Start or stop a screen recording |
+| Super+Print | Start or stop a screen recording (no indicator is drawn on a full-screen recording) |
+| Super+Ctrl+Print | Pause or resume the recording |
 | Super+Shift+Print | Open the folder of the newest capture |
 
 ## Windows and workspaces
@@ -92,6 +94,8 @@ The same arrows work in canvas mode and in tiled mode.
 | Super+Shift+Arrows | Resize the focused window |
 | Super+Ctrl+Arrows | Pan the canvas |
 | Super+Alt+Shift+Arrows | Move the focused window |
+| Super+Ctrl+Alt+A | Line the focused window up with its neighbours |
+| Super+Ctrl+Alt+R / C / G | Tidy the windows on screen as a row / column / grid |
 | Super+Shift+T | Switch the canvas off or on for the focused workspace (off: its windows tile) |
 | Super+C | Center the focused window |
 | Super+R | Return to the origin |
