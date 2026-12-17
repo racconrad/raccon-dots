@@ -15,7 +15,7 @@
 ⠀⠀⠀⠀⠀⠀⠙⢄⣾⡿⠃⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
 ```
 
-Your personal desktop, packed for the next machine. Version **1.0.0**, defined in [`.rdot`](.rdot).
+Your personal desktop, packed for the next machine. Version **1.1.0**, defined in [`.rdot`](.rdot).
 
 ## Gallery
 
@@ -52,6 +52,45 @@ cd ~/projects/raccon-dots
 ```
 
 The installer previews every change, backs up the files it replaces and lets you restore them with `h`.
+
+## Use
+
+| Keys | Does |
+| --- | --- |
+| Super+Space | Launcher: apps, open windows, system actions, sums and unit conversions; `>` runs a command, `/` or `~` opens a path, the last row searches the web |
+| Super+Shift+S | Capture panel: screenshots, screen recording, recording audio source |
+| Super+Print / Super+Ctrl+Print | Start or stop a recording / pause or resume it |
+| Super+Ctrl+Alt+A | Line the focused window up with its neighbours |
+| Super+Ctrl+Alt+R, C, G | Tidy the windows on screen as a row, a column or a grid |
+
+A full-screen recording draws nothing on screen, so nothing ends up in the video; an area recording shows its frame and controls outside the area. Finished recordings convert to GIF or MP3 from the preview card. The full list of keys is in `~/.config/hypr/shortcuts.md`.
+
+## Configure
+
+Open the workshop (Settings in the launcher). Each page writes `~/.config/raccon/config.json`:
+
+- **Music**: indicator style (bars, mirror, dots, beams, pulse), colour, bands, width.
+- **Tools**: launcher results, web search engine, recording audio.
+- **Canvas**: marks behind the windows (dots, crosses, lines; solid, dashed, dotted), spacing, weight, strength, and the minimap.
+- **Plugins**: switch plugins on and tune their settings.
+
+Alignment distance, gap and grid size live in `~/.config/hypr-canvas/config` (`snap`, `gap`, `grid`).
+
+### Plugins
+
+A plugin is a folder in `~/.config/raccon/plugins/<name>/` with a `plugin.json`:
+
+```json
+{
+  "name": "Hello",
+  "launcher": [{ "title": "Say hello", "words": "hello greet", "command": ["notify-send", "Hello"] }],
+  "visualizers": ["Ribbon"],
+  "main": "Main.qml",
+  "settings": [{ "key": "loud", "label": "Loud greeting", "type": "switch", "default": false }]
+}
+```
+
+`visualizers/Ribbon.qml` becomes a music style. `Main.qml` runs inside the shell and receives `api` (`setting`, `run`, `notify`) once `onApiChanged` fires. Plugins run with your user's permissions, so each one is off until you switch it on.
 
 ## Docs
 
