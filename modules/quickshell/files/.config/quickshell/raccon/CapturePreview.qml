@@ -4,7 +4,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 
 // Soft preview of the newest capture: glides in above the bar, waits while hovered
-// and glides out by itself. A click opens the file; the pencil edits it.
+// and glides out by itself. A click opens the file; the pencil edits it; on videos GIF and MP3 convert it.
 PanelWindow {
   id: root
   signal closeRequested
@@ -14,6 +14,7 @@ PanelWindow {
   property string thumb: ""
   property bool leaving: false
   readonly property bool video: file.endsWith(".mp4")
+  readonly property bool animated: file.endsWith(".gif")
   readonly property string shown: video ? thumb : file
 
   function leave() { if (!leaving) { leaving = true; outAnim.start(); } }
@@ -106,20 +107,25 @@ PanelWindow {
       spacing: 6
       Repeater {
         model: [
-          { glyph: "\uf044", edit: true },
-          { glyph: "\uf07b", edit: false }
+          { glyph: "\uf044", kind: "edit" },
+          { glyph: "GIF", kind: "gif" },
+          { glyph: "MP3", kind: "mp3" },
+          { glyph: "\uf07b", kind: "folder" }
         ]
         Rectangle {
           required property var modelData
-          visible: !(modelData.edit && root.video)
-          width: 28; height: 28; radius: 14
+          readonly property bool label: modelData.glyph.length === 3
+          visible: modelData.kind === "folder" || (modelData.kind === "edit" ? !root.video && !root.animated : root.video)
+          width: label ? 36 : 28; height: 28; radius: 14
           color: Theme.surface_container_high
-          Text { anchors.centerIn: parent; text: parent.modelData.glyph; color: Theme.on_surface; font { family: Theme.fontMono; pixelSize: 13 } }
+          Text { anchors.centerIn: parent; text: parent.modelData.glyph; color: Theme.on_surface; font { family: Theme.fontMono; pixelSize: parent.label ? 10 : 13; weight: parent.label ? Font.Bold : Font.Normal } }
           MouseArea {
             anchors.fill: parent; cursorShape: Qt.PointingHandCursor
             onClicked: {
-              if (parent.modelData.edit) Quickshell.execDetached(["swappy", "-f", root.file, "-o", root.file]);
-              else Quickshell.execDetached([root.bin, "folder"]);
+              const kind = parent.modelData.kind;
+              if (kind === "edit") Quickshell.execDetached(["swappy", "-f", root.file, "-o", root.file]);
+              else if (kind === "folder") Quickshell.execDetached([root.bin, "folder"]);
+              else Quickshell.execDetached([root.bin, "convert", root.file, kind]);
               root.leave();
             }
           }

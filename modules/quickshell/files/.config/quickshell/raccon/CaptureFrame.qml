@@ -3,15 +3,18 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 
-// Recording indicator: a small pill above the bar (click to stop) and, for area recordings, a thin
-// neutral frame just outside the region so it never appears in the video.
-// Opened and closed by raccon-capture; it polls the status once a second only while it exists.
+// Recording controls. Area recordings get a frame just outside the region and a control pill placed
+// outside it too, so neither appears in the video. Full-screen recordings show nothing at all
+// (anything drawn would be recorded); use the shortcuts instead.
+// Opened and closed by raccon-rec; it polls the status once a second only while it exists.
 PanelWindow {
   id: root
   signal closeRequested
 
   readonly property string bin: Quickshell.env("HOME") + "/.local/bin/raccon-capture"
   property int seconds: 0
+  property bool paused: false
+  property string audio: "none"
   property real gx: 0
   property real gy: 0
   property real gw: 0
@@ -33,11 +36,13 @@ PanelWindow {
     stdout: SplitParser {
       onRead: line => {
         const parts = line.split(" ");
-        if (parts[0] !== "recording") return;
+        if (parts[0] !== "recording" && parts[0] !== "paused") return;
+        root.paused = parts[0] === "paused";
         root.seconds = parseInt(parts[1]) || 0;
-        if (parts.length < 4) { root.gw = 0; return; }
-        const pos = parts[2].split(",");
-        const size = parts[3].split("x");
+        root.audio = parts[2] || "none";
+        if (parts.length < 5) { root.gw = 0; return; }
+        const pos = parts[3].split(",");
+        const size = parts[4].split("x");
         root.gx = parseFloat(pos[0]); root.gy = parseFloat(pos[1]);
         root.gw = parseFloat(size[0]); root.gh = parseFloat(size[1]);
       }
@@ -55,29 +60,57 @@ PanelWindow {
     border.color: Theme.tertiary
   }
 
+  // Below the region when it fits, otherwise above; hidden when the region leaves no room.
+  readonly property real pillY: gy + gh + gap + 10 + pill.height <= height ? gy + gh + gap + 10
+    : (gy - gap - 10 - pill.height >= 0 ? gy - gap - 10 - pill.height : -1)
+
   Rectangle {
     id: pill
-    height: 26; width: label.implicitWidth + 38; radius: 13
-    // Sits right above the bar's right pill.
-    x: root.width - width - 40
-    y: root.height - 64 - 10 - height - 10
+    visible: root.gw > 0 && root.pillY >= 0
+    height: 30; width: controls.implicitWidth + 24; radius: 15
+    x: Math.max(8, Math.min(root.width - width - 8, root.gx + root.gw / 2 - width / 2))
+    y: root.pillY
     color: Theme.tone("primary").bg
 
-    Rectangle {
-      width: 8; height: 8; radius: 4; color: Theme.error
-      anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
-    }
-    Text {
-      id: label
-      anchors { left: parent.left; leftMargin: 24; verticalCenter: parent.verticalCenter }
-      text: String(Math.floor(root.seconds / 60)).padStart(2, "0") + ":" + String(root.seconds % 60).padStart(2, "0")
-        + (root.gw > 0 ? "  " + Math.round(root.gw) + "×" + Math.round(root.gh) : "")
-      color: Theme.tone("primary").fg
-      font { family: Theme.fontDisplay; pixelSize: 11; weight: Font.Bold }
-    }
-    MouseArea {
-      anchors.fill: parent; cursorShape: Qt.PointingHandCursor
-      onClicked: Quickshell.execDetached([root.bin, "rec", "stop"])
+    Row {
+      id: controls
+      anchors.centerIn: parent
+      spacing: 10
+
+      Rectangle {
+        width: 8; height: 8; radius: 4; anchors.verticalCenter: parent.verticalCenter
+        color: root.paused ? "transparent" : Theme.error
+        border { width: root.paused ? 2 : 0; color: Theme.error }
+      }
+      Text {
+        anchors.verticalCenter: parent.verticalCenter
+        text: String(Math.floor(root.seconds / 60)).padStart(2, "0") + ":" + String(root.seconds % 60).padStart(2, "0")
+          + "  " + Math.round(root.gw) + "×" + Math.round(root.gh)
+        color: Theme.tone("primary").fg
+        font { family: Theme.fontDisplay; pixelSize: 11; weight: Font.Bold }
+      }
+      Text {
+        visible: root.audio !== "none"
+        anchors.verticalCenter: parent.verticalCenter
+        text: root.audio === "mic" ? "󰍬" : "󰓃"
+        color: Theme.tone("primary").fg
+        font { family: Theme.fontMono; pixelSize: 13 }
+      }
+      Repeater {
+        model: [
+          { glyph: root.paused ? "\uf04b" : "\uf04c", args: ["pause-toggle"] },
+          { glyph: "\uf04d", args: ["stop"] }
+        ]
+        Item {
+          required property var modelData
+          width: 22; height: 22; anchors.verticalCenter: parent.verticalCenter
+          Text { anchors.centerIn: parent; text: parent.modelData.glyph; color: Theme.tone("primary").fg; font { family: Theme.fontMono; pixelSize: 13 } }
+          MouseArea {
+            anchors.fill: parent; cursorShape: Qt.PointingHandCursor
+            onClicked: Quickshell.execDetached([root.bin, "rec", ...parent.modelData.args])
+          }
+        }
+      }
     }
   }
 }

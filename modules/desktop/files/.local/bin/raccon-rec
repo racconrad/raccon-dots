@@ -1,0 +1,143 @@
+#!/usr/bin/env bash
+# Screen recording with pause, audio source choice and conversion.
+#   raccon-rec start area|screen
+#   raccon-rec stop|pause|resume|toggle|pause-toggle
+#   raccon-rec status              idle | recording|paused <seconds> <audio> [x,y WxH]
+#   raccon-rec audio [get|none|system|mic|next]
+#   raccon-rec convert <video> gif|mp4|mp3
+# Nothing is drawn or notified while a recording runs, so no indicator can end up in the video.
+set -euo pipefail
+
+vids="${XDG_VIDEOS_DIR:-$HOME/Videos}/Recordings"
+dir="${XDG_RUNTIME_DIR:-/tmp}/raccon-rec"
+meta="$dir/meta"
+audio_file="${XDG_STATE_HOME:-$HOME/.local/state}/raccon/capture-audio"
+notify() { notify-send -a capture "$@" 2>/dev/null || true; }
+frame() { qs -c raccon ipc call raccon "$1" captureframe >/dev/null 2>&1 || true; }
+preview() { qs -c raccon ipc call raccon "$1" capturepreview >/dev/null 2>&1; }
+
+audio_mode() { cat -- "$audio_file" 2>/dev/null || echo none; }
+
+# Meta is shell-sourceable and only ever written by save().
+file="" geom="" audio=none acc=0 seg_start="" pid="" n=0
+load() { [ -f "$meta" ] && . "$meta"; }
+save() { declare -p file geom audio acc seg_start pid n | sed 's/^declare -[-a-z]* //' > "$meta"; }
+
+alive() { [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; }
+active() { load || return 1; [ -n "$file" ]; }
+
+launch_segment() {
+  local args=()
+  case "$audio" in
+    system) args+=("--audio=$(pactl get-default-sink).monitor") ;;
+    mic) args+=(--audio) ;;
+  esac
+  [ -n "$geom" ] && args+=(-g "$geom")
+  n=$((n + 1))
+  setsid wf-recorder "${args[@]}" -f "$dir/seg-$n.mp4" >/dev/null 2>&1 &
+  pid=$!
+  seg_start="$(date +%s)"
+  save
+}
+
+end_segment() {
+  # The recorder may not have installed its handler yet, so the signal is repeated until it exits.
+  if alive; then
+    local tries=0
+    while kill -0 "$pid" 2>/dev/null; do
+      [ $((tries % 10)) -eq 0 ] && kill -INT "$pid" 2>/dev/null
+      [ "$tries" -ge 100 ] && kill -KILL "$pid" 2>/dev/null
+      tries=$((tries + 1)); sleep 0.1
+    done
+  fi
+  [ -n "$seg_start" ] && acc=$((acc + $(date +%s) - seg_start))
+  seg_start="" pid=""
+  save
+}
+
+start() {
+  active && { echo "already recording" >&2; exit 1; }
+  mkdir -p -- "$vids" "$dir"
+  file="$vids/recording-$(date +%Y%m%d-%H%M%S).mp4" geom="" audio="$(audio_mode)" acc=0 n=0
+  if [ "$1" = area ]; then
+    geom="$(slurp -d -b '#00000066' -c '#ffffffcc' -w 2)" || { rm -rf -- "$dir"; exit 0; }
+    [ -n "$geom" ] || { rm -rf -- "$dir"; exit 0; }
+  fi
+  launch_segment
+  frame open
+}
+
+stop() {
+  active || { echo "not recording" >&2; exit 1; }
+  frame close
+  end_segment
+  local segs=()
+  for i in $(seq "$n"); do [ -s "$dir/seg-$i.mp4" ] && segs+=("$dir/seg-$i.mp4"); done
+  if [ "${#segs[@]}" -eq 0 ]; then
+    rm -rf -- "$dir"; notify "Recording failed" "Nothing was captured"; exit 1
+  elif [ "${#segs[@]}" -eq 1 ]; then
+    mv -- "${segs[0]}" "$file"
+  else
+    printf "file '%s'\n" "${segs[@]}" > "$dir/list"
+    ffmpeg -nostdin -loglevel error -y -f concat -safe 0 -i "$dir/list" -c copy "$file"
+  fi
+  rm -rf -- "$dir"
+  preview close || true
+  preview open || notify "Recording saved" "$(basename -- "$file")"
+}
+
+pause() { active && alive || { echo "not recording" >&2; exit 1; }; end_segment; }
+resume() { active && ! alive || { echo "not paused" >&2; exit 1; }; launch_segment; }
+
+status() {
+  active || { echo idle; return; }
+  local secs="$acc" state=paused
+  if alive; then state=recording; secs=$((acc + $(date +%s) - seg_start)); fi
+  echo "$state $secs $audio $geom"
+}
+
+set_audio() {
+  local cur next
+  cur="$(audio_mode)"
+  case "${1:-next}" in
+    get) echo "$cur"; return ;;
+    none|system|mic) next="$1" ;;
+    next) case "$cur" in none) next=system ;; system) next=mic ;; *) next=none ;; esac ;;
+    *) echo "usage: raccon-rec audio none|system|mic|next" >&2; exit 1 ;;
+  esac
+  mkdir -p -- "$(dirname -- "$audio_file")"
+  echo "$next" > "$audio_file"
+  echo "$next"
+}
+
+convert() {
+  local src="$1" fmt="$2" out
+  [ -f "$src" ] || { echo "no such file: $src" >&2; exit 1; }
+  out="${src%.*}.$fmt"
+  if [ "$fmt" = mp3 ] && [ -z "$(ffprobe -v error -select_streams a -show_entries stream=index -of csv=p=0 "$src")" ]; then
+    notify "No audio to convert" "Record with computer audio or the microphone first"
+    exit 1
+  fi
+  case "$fmt" in
+    gif) ffmpeg -nostdin -loglevel error -y -i "$src" -an \
+           -vf "fps=15,scale='min(iw,720)':-1:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse" "$out" ;;
+    mp3) ffmpeg -nostdin -loglevel error -y -i "$src" -vn -c:a libmp3lame -q:a 2 "$out" ;;
+    mp4) ffmpeg -nostdin -loglevel error -y -i "$src" -c:v libx264 -crf 23 -pix_fmt yuv420p -c:a aac "$out" ;;
+    *) echo "usage: raccon-rec convert <video> gif|mp4|mp3" >&2; exit 1 ;;
+  esac
+  notify "Converted to ${fmt^^}" "$(basename -- "$out")"
+  echo "$out"
+}
+
+case "${1:-}" in
+  start) start "${2:?usage: raccon-rec start area|screen}" ;;
+  stop) stop ;;
+  pause) pause ;;
+  resume) resume ;;
+  pause-toggle) if load && alive; then pause; else resume; fi ;;
+  toggle) if active; then stop; else start screen; fi ;;
+  status) status ;;
+  audio) set_audio "${2:-next}" ;;
+  convert) convert "${2:?usage: raccon-rec convert <video> gif|mp4|mp3}" "${3:?usage: raccon-rec convert <video> gif|mp4|mp3}" ;;
+  *) echo "usage: raccon-rec start|stop|pause|resume|toggle|pause-toggle|status|audio|convert" >&2; exit 1 ;;
+esac
