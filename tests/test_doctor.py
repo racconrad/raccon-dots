@@ -118,6 +118,27 @@ class DoctorTests(unittest.TestCase):
         self.assertEqual(result, 1)
         self.assertTrue(any(c['category'] == 'Quickshell' and c['name'] == 'shell.qml' and c['status'] == 'fail' for c in checks))
 
+    def test_quickshell_version_compat_reports_ok_and_warn(self):
+        self.receipt(['quickshell'], {
+            '.config/quickshell/raccon/shell.qml': 'ShellRoot {}',
+            '.config/quickshell/raccon/release.json': '{"version":"1.1.0","quickshell":">=0.3.0 <0.4.0"}',
+        })
+        qs = self.bin / 'qs'
+        qs.write_text('#!/bin/sh\necho "Quickshell 0.3.2 (revision , distributed by Arch Linux)"\n')
+        qs.chmod(0o755)
+        result, checks = self.report()
+        self.assertEqual(result, 0)
+        self.assertTrue(any(c['category'] == 'Quickshell' and c['name'] == 'Version' and c['status'] == 'ok' for c in checks))
+
+        qs.write_text('#!/bin/sh\necho "Quickshell 0.4.0 (revision , distributed by Arch Linux)"\n')
+        result, checks = self.report()
+        self.assertEqual(result, 0)
+        self.assertTrue(any(
+            c['category'] == 'Quickshell' and c['name'] == 'Version' and c['status'] == 'warn'
+            and 'outside the tested range' in c['detail']
+            for c in checks
+        ))
+
     def test_selected_hyprland_process_observation_is_not_functional_health_claim(self):
         self.receipt(['hyprland'])
         self.executable('Hyprland')

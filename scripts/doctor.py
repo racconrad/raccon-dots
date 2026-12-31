@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 
@@ -87,6 +88,69 @@ def unit_checks(units, add):
                 'Review the unit, then run: systemctl --user daemon-reload')
 
 
+def parse_semver(raw):
+    match = re.search(r'\bv?(\d+)\.(\d+)(?:\.(\d+))?', raw or '')
+    if not match:
+        return None
+    return tuple(int(part or 0) for part in match.groups())
+
+
+def version_satisfies(version, spec):
+    clauses = [item for item in re.split(r'[\s,]+', (spec or '').strip()) if item]
+    if not clauses:
+        return False
+    ops = {
+        '>=': lambda a, b: a >= b,
+        '<=': lambda a, b: a <= b,
+        '>': lambda a, b: a > b,
+        '<': lambda a, b: a < b,
+        '=': lambda a, b: a == b,
+    }
+    for clause in clauses:
+        op = next((prefix for prefix in ('>=', '<=', '>', '<', '=') if clause.startswith(prefix)), '=')
+        target = parse_semver(clause[len(op):] if clause.startswith(op) else clause)
+        if target is None or not ops[op](version, target):
+            return False
+    return True
+
+
+def expected_quickshell_compat(home):
+    release = home / '.config/quickshell/raccon/release.json'
+    try:
+        spec = json.loads(release.read_text()).get('quickshell', '').strip()
+        if spec:
+            return spec
+    except (OSError, ValueError, AttributeError):
+        pass
+    return install.CATALOG['modules'].get('quickshell', {}).get('quickshell_compat', '>=0.3.0 <0.4.0')
+
+
+def quickshell_version_check(home, add):
+    spec = expected_quickshell_compat(home)
+    qs_bin = shutil.which('qs')
+    if not qs_bin:
+        add('Quickshell', 'Version', 'warn', 'Unknown: qs is not in PATH.', f'Expected Quickshell {spec}.')
+        return
+    try:
+        result = subprocess.run([qs_bin, '--version'], capture_output=True, text=True, timeout=2)
+    except (OSError, subprocess.TimeoutExpired) as error:
+        add('Quickshell', 'Version', 'warn', f'Could not run qs --version: {error}', f'Expected Quickshell {spec}.')
+        return
+    combined = f'{result.stdout} {result.stderr}'.strip()
+    version = parse_semver(combined)
+    if version is None:
+        add('Quickshell', 'Version', 'warn', f'Unrecognized qs --version output: {combined or "(empty)"}',
+            f'Expected Quickshell {spec}.')
+        return
+    label = '.'.join(str(part) for part in version)
+    if version_satisfies(version, spec):
+        add('Quickshell', 'Version', 'ok', f'Quickshell {label} satisfies {spec}.')
+    else:
+        add('Quickshell', 'Version', 'warn',
+            f'Quickshell {label} is outside the tested range ({spec}).',
+            'Update raccon-dots or check QML compatibility for this Quickshell release.')
+
+
 def collect(home):
     checks = []
 
@@ -112,6 +176,7 @@ def collect(home):
         add('Quickshell', 'shell.qml', 'ok' if shell.is_file() else 'fail',
             str(shell) if shell.is_file() else 'Missing ~/.config/quickshell/raccon/shell.qml.',
             '' if shell.is_file() else 'Install the quickshell module.')
+        quickshell_version_check(home, add)
     records = receipt.get('files', {})
     if not isinstance(records, dict) or not records:
         add('Files', 'Managed files', 'warn', 'Unknown: receipt has no file hashes.')

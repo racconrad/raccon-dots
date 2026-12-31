@@ -390,6 +390,7 @@
         "inter-font",
         "ttf-jetbrains-mono-nerd"
       ],
+      "quickshell_compat": ">=0.3.0 <0.4.0",
       "description": "Resident QML shell in ~/.config/quickshell/raccon, themed by matugen and driven over `qs ipc`."
     },
     "git": {

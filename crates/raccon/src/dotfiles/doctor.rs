@@ -174,6 +174,7 @@ pub fn diagnose(home: &Path) -> Vec<DiagnosticCheck> {
                 "Install the quickshell module.".into()
             },
         });
+        checks.push(crate::dotfiles::quickshell::version_check(home));
     }
 
     // Keyed on the config, not the receipt: a hand-copied or older install still needs the check.
